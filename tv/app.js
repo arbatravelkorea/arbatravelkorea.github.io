@@ -360,22 +360,41 @@
     document.addEventListener('click', function (ev) { var b = ev.target.closest('.cp'); if (!b) return; ev.preventDefault(); var lab = b.dataset.label || L.copy; copyText(b.dataset.copy).then(function () { b.textContent = b.dataset.label ? '✅ ' + L.copiedGreet : L.copied; setTimeout(function () { b.textContent = lab; }, 2500); }).catch(function () { }); });
     // 항공 실시간
     var LV = [].slice.call(document.querySelectorAll('.live[data-f]')); if (!LV.length) return;
+    // 연착 시간은 빨간 글씨 (대표 11/29). 조회가 잠깐 실패해도 마지막으로 확인된 값은 지우지 않음
+    function lvKey(el) { return 'atkfl:' + el.dataset.f; }
+    function lvShow(el, d, stale) {
+      var st = el.parentNode.querySelector('.st'), est = el.querySelector('.est');
+      var late = d.estimated && d.estimated !== d.scheduled, bad = d.status === 'cancel' || d.status === 'divert' || (d.status === 'delay' && d.delayMin > 0) || (late && d.delayMin >= 15);
+      est.textContent = late ? d.estimated : (d.estimated ? '=' : '—');
+      est.className = 'est' + (bad && late ? ' late' : ''); est.parentNode.className = bad && late ? 'latebox' : '';
+      if (d.terminal) el.querySelector('.term').textContent = d.terminal === '탑승동' ? (EN ? 'T1 (Concourse)' : 'T1 (탑승동)') : d.terminal;
+      el.querySelector('.exit').textContent = (d.dir === 'A' ? d.exit : d.counter) || L.tba;
+      var txt = L.status[d.status] || d.status;
+      if (d.status === 'delay' && d.delayMin > 0) txt += ' ' + (d.delayMin >= 60 ? Math.floor(d.delayMin / 60) + L.h : '') + (d.delayMin % 60) + L.m;
+      if (d.belt) txt += ' · ' + L.belt + d.belt;
+      txt += ' · ' + d.fetchedAt + (stale ? (EN ? ' (last check — retrying)' : ' (마지막 확인 — 다시 조회 중)') : '');
+      st.className = 'st ' + d.status; st.textContent = txt;
+    }
+    function lvMiss(el, fail) {
+      var saved = null; try { saved = JSON.parse(localStorage.getItem(lvKey(el)) || 'null'); } catch (e) { }
+      if (saved && saved.found) { lvShow(el, saved, true); return; }
+      var st = el.parentNode.querySelector('.st'), p = el.dataset.f.split('|'), dt = new Date(+p[1].slice(0, 4), +p[1].slice(4, 6) - 1, +p[1].slice(6, 8)), days = Math.round((dt - new Date(new Date().toDateString())) / 86400000);
+      st.className = 'st na'; st.textContent = fail ? L.liveFail : (days > 3 ? L.notYet : (EN ? 'Airport lookup failed for now — retrying' : '공항 조회가 잠깐 안 됨 — 다시 조회 중'));
+    }
+    var lvTimer = null;
     function go() {
       fetch(API + '?flights=' + encodeURIComponent(LV.map(function (x) { return x.dataset.f; }).join('~'))).then(function (r) { return r.json(); }).then(function (j) {
-        (j.list || []).forEach(function (d, i) {
-          var el = LV[i]; if (!el) return; var st = el.parentNode.querySelector('.st');
-          if (!d.ok || !d.found) { st.className = 'st na'; st.textContent = L.notYet; return; }
-          el.querySelector('.est').textContent = d.estimated && d.estimated !== d.scheduled ? d.estimated : (d.estimated ? '=' : '—');
-          if (d.terminal) el.querySelector('.term').textContent = d.terminal === '탑승동' ? (EN ? 'T1 (Concourse)' : 'T1 (탑승동)') : d.terminal;
-          el.querySelector('.exit').textContent = (d.dir === 'A' ? d.exit : d.counter) || L.tba;
-          var txt = L.status[d.status] || d.status;
-          if (d.status === 'delay' && d.delayMin > 0) txt += ' ' + (d.delayMin >= 60 ? Math.floor(d.delayMin / 60) + L.h : '') + (d.delayMin % 60) + L.m;
-          if (d.belt) txt += ' · ' + L.belt + d.belt;
-          txt += ' · ' + d.fetchedAt; st.className = 'st ' + d.status; st.textContent = txt;
+        var miss = false;
+        LV.forEach(function (el, i) {
+          var d = (j.list || [])[i];
+          if (!d || !d.ok || !d.found) { miss = true; lvMiss(el, false); return; }
+          try { localStorage.setItem(lvKey(el), JSON.stringify(d)); } catch (e) { }
+          lvShow(el, d, false);
         });
-      }).catch(function () { LV.forEach(function (el) { var st = el.parentNode.querySelector('.st'); st.className = 'st na'; st.textContent = L.liveFail; }); });
+        clearTimeout(lvTimer); lvTimer = setTimeout(go, miss ? 20000 : 60000);
+      }).catch(function () { LV.forEach(function (el) { lvMiss(el, true); }); clearTimeout(lvTimer); lvTimer = setTimeout(go, 20000); });
     }
-    go(); setInterval(go, 60000);
+    go();
   }
   /* ───────── 📅 일정 변경 (2026-11-09 대표 지시) ─────────
      원본 JSON은 그대로, 변경분(ov)만 Apps Script 스크립트 속성에 저장 → 열 때 applyChg로 덮어씀.
