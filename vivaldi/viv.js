@@ -19,12 +19,26 @@
     return { we: we, special: isSpecial(s.date || ''), ski: ski, snow: snow, pSki: pSki, pSnow: pSnow,
       cash: so * P.onSki + no * P.onSnow, ticket: (ski - cs) * pSki + (snow - cn) * pSnow, cs: cs, cn: cn, shop: ski * P.shop, total: ski + snow };
   }
-  // 지침서에서 넘어왔으면(?v=슬러그) 가이드 이름·전화·Trip을 지침서 자료에서 채움 — 가이드가 고친 값은 덮어쓰지 않음
+  // 지침서에서 넘어왔으면(?v=슬러그) 가이드 이름·전화·Trip + 사전 신청 인원(D.viv)을 지침서 자료에서 채움
+  // D.viv = { ski: 10, snow: 20 } 또는 날짜별 { "2026-12-08": { ski: 10, snow: 20 } } — 단체는 FINAL 명단, 프라이빗은 견적 포함 인원 (회사가 지침서 자료에 넣음)
+  // 가이드가 직접 고친 숫자는 덮어쓰지 않음. 회사 숫자가 바뀌면(명단 변경) 손대지 않은 칸만 따라 바뀜
   function prefill(s, cb) {
-    if (!SLUG || s._pf) return cb(s);
-    fetch(API + '?v=' + encodeURIComponent(SLUG)).then(function (r) { return r.json(); }).then(function (j) {
+    if (!SLUG) return cb(s);
+    fetch(API + '?v=' + encodeURIComponent(SLUG) + '&_=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) {
       var D = (j && j.data) || {}, g = D.guide || {};
-      if (!s.guide) s.guide = g.name || ''; if (!s.gphone) s.gphone = g.phone || ''; s.trip = D.tripId || ''; s._pf = 1; save(s); cb(s);
+      if (!s._pf) { if (!s.guide) s.guide = g.name || ''; if (!s.gphone) s.gphone = g.phone || ''; }
+      s.trip = D.tripId || ''; s._pf = 1;
+      var V = D.viv || null; if (V && s.date && V[s.date]) V = V[s.date]; else if (V && V.ski == null && V.snow == null) V = null;
+      if (V) {
+        var sv = s._sv || {};
+        [['skiPre', V.ski], ['snowPre', V.snow]].forEach(function (a) {
+          var k = a[0], v = n(a[1]) ? String(n(a[1])) : '';
+          if (sv[k] === undefined ? !s[k] : (s[k] || '') === sv[k]) s[k] = v;
+          sv[k] = v;
+        });
+        s._sv = sv;
+      }
+      save(s); cb(s);
     }).catch(function () { cb(s); });
   }
   function link(path) { return path + (SLUG ? '?v=' + encodeURIComponent(SLUG) + (QD ? '&d=' + QD : '') : (QD ? '?d=' + QD : '')); }
