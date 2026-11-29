@@ -6,7 +6,7 @@
   // 26/27 시즌 (소노 인바운드 요금안 2026.08, 12/1~3/1) — 대/소인 구분 없음
   var P = { ski: { wd: 37000, we: 42000 }, snow: { wd: 35000, we: 38000 }, shop: 44000, onSki: 150000, onSnow: 50000 };
   var HOL = ['2026-12-25', '2027-01-01', '2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09', '2027-03-01'];
-  var SPECIAL = [['2026-12-24', '2026-12-26'], ['2026-12-31', '2027-01-02'], ['2027-02-05', '2027-02-08']];
+  var SPECIAL = []; // 별도 요금 기간(12/24~26·12/31~1/2·2/5~8)은 객실에만 적용 — 스키·스노위랜드는 해당 없음 (대표 2026-11-29)
   function isWe(d) { if (!d) return false; var t = new Date(d + 'T00:00:00'), w = t.getDay(); return w === 0 || w === 6 || HOL.indexOf(d) >= 0; }
   function isSpecial(d) { return SPECIAL.some(function (r) { return d >= r[0] && d <= r[1]; }); }
   function load() { var s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { } if (!s.date && QD) s.date = QD; s.slug = SLUG; return s; }
