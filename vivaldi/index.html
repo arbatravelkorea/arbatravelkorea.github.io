@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>비발디 스키투어 진행 방법 (26/27) — ARBA 투어지침서</title>
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--red:#BE1E2D;--fg:#1C1716;--mut:#6B6360;--line:#E7E1DE;--bg:#FAF7F5;--card:#fff;--green:#1F7A4D;--amber:#8A5A00;--amber-bg:#FFF4D6;--blue:#1A5FD0;--blue-bg:#EAF1FF;--pink-bg:#FFF0F2;--soft:#F7F4F2}
+@media (prefers-color-scheme:dark){:root{--fg:#F3EDEA;--mut:#B5ABA7;--line:#3a3331;--bg:#171313;--card:#221d1c;--blue:#8FB4FF;--blue-bg:#1f2a40;--pink-bg:#3a1f23;--amber-bg:#3a2e12;--amber:#F3D08A;--soft:#2a2423;--green:#6FCB9B}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 60px}
+header{background:var(--red);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
+header .t{font-size:11px;letter-spacing:.12em;opacity:.85}
+header h1{margin:6px 0 4px;font-size:22px;font-weight:800;line-height:1.25}
+header p{margin:0;font-size:14px;line-height:1.5;opacity:.95}
+h2{font-size:16px;margin:20px 2px 8px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.key{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.key div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.key b:first-child{display:block;font-size:15px;margin-bottom:2px}
+.key .me{border-color:var(--green)}.key .me b{color:var(--green)}
+.key .co{border-color:var(--red)}.key .co b:first-child{color:var(--red)}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:7px 0 7px 34px;font-size:14.5px;line-height:1.5;border-top:1px solid var(--line)}
+ol.steps li:first-child{border-top:0}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:7px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.when{font-size:12px;font-weight:800;color:var(--red);letter-spacing:.04em;margin:2px 0 4px}
+ul{margin:4px 0 0;padding-left:18px}li{font-size:14.5px;line-height:1.55;margin:2px 0}
+b.imp{color:var(--red)}
+.x{color:var(--mut);font-size:13px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th{font-size:12.5px;color:var(--mut);font-weight:700}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{flex:1 1 30%;min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-weight:700;font-size:14.5px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;font-family:inherit}
+.btn.p{background:var(--red);border-color:var(--red);color:#fff;font-weight:800}
+.go{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:17px;text-decoration:none}
+/* 계산기 */
+.cnt{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px 8px;align-items:end}
+.cnt label{font-size:12.5px;color:var(--mut);font-weight:600}
+.cnt b{font-size:14px;padding-bottom:10px}
+input{width:100%;min-height:42px;border:1px solid #D9D2CE;border-radius:9px;padding:6px 10px;font:inherit;font-size:16px;background:#fff;color:#1C1716}
+.day{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.day input{flex:1}.tag{font-size:12.5px;font-weight:800;border-radius:7px;padding:4px 8px;background:var(--blue-bg);color:var(--blue);white-space:nowrap}
+.tag.we{background:var(--amber-bg);color:var(--amber)}
+.res{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+.res .r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.res .r:last-child{border-bottom:0}
+.res .r span{line-height:1.4}.res .r small{display:block;color:var(--mut);font-size:12.5px}
+.res .r b{font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.res .cash b{color:var(--green)}
+.warn{background:var(--amber-bg);color:var(--amber);border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.5;margin-top:8px}
+.say{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55;margin-top:8px;white-space:pre-line}
+.copy{margin-top:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:9px;min-height:36px;padding:0 12px;font:inherit;font-size:13.5px;font-weight:700}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+summary{cursor:pointer;padding:13px 14px;font-weight:800;font-size:15.5px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}summary::after{content:"▾";color:var(--mut)}
+details[open] summary::after{content:"▴"}
+details .in{padding:0 14px 14px}
+.foot{color:var(--mut);font-size:12px;line-height:1.5;margin-top:18px;text-align:center}
+</style></head><body>
+<div class="wrap">
+<header><div class="t">ARBA TRAVEL KOREA · 가이드용</div><h1>⛷ 비발디 스키투어 진행 방법</h1><p>26/27 시즌 (12/1 ~ 3/1) · 단체·프라이빗 공통</p></header>
+
+<div class="key">
+  <div class="co"><b>회사 몫</b>리프트·스노위랜드·스키복·헬멧 (사전 신청 + 현장 신청)<br>→ 가이드님 <b>법인카드</b>로 결제, 현장 신청 현금은 투어 뒤 회사로 입금</div>
+  <div class="me"><b>가이드님 몫</b>장갑 판매 수수료<br>→ 손님이 카운터에서 직접 결제, 회사가 수량 확인 뒤 <b>일비와 함께 입금</b></div>
+</div>
+
+<h2>📋 순서대로 하면 됩니다</h2>
+<div class="card">
+  <div class="when">전날까지</div>
+  <ol class="steps">
+    <li><b>신청자 확인</b> — 사전 신청자는 Final 명단(네임리스트)에 적혀 있습니다. 인솔자(프라이빗은 손님)와 명단을 같이 확인하세요.</li>
+    <li><b>현장 신청 받기</b> — 왓츠앱방에 아래 요금을 안내하고, 신청자에게 <b class="imp">현금</b>을 받아 보관합니다.</li>
+    <li><b>강산스키에 예약 연락</b> — 방문 시간·스키 인원을 한진 이사님께 미리 알립니다.</li>
+    <li><b>점심 신촌버거 포장 주문</b> — 지침서 일정 줄의 버튼으로 주문합니다.</li>
+    <li><b>여행사 확인증</b> — 아래 버튼에서 인원을 넣어 두세요 (인쇄 없이 휴대폰으로).</li>
+  </ol>
+  <div class="when" style="margin-top:12px">당일</div>
+  <ol class="steps" style="counter-reset:s 5">
+    <li><b>출발</b> — 스키 손님이 있으면 호텔 07:30, 없으면 08:00 <span class="x">(작년 기준 · 지침서 시간이 우선)</span>. 출발 전 날씨 확인.</li>
+    <li><b>강산스키</b> — 스키 손님 스키복·헬멧 대여 (법인카드). <span class="x">스키 손님이 없으면 들르지 않아도 됩니다.</span></li>
+    <li><b>비발디 매표소</b> — 확인증을 보여주고 리프트권·스노위랜드를 법인카드로 발권. <b>15명당 1명 무료(COMP)</b>를 꼭 물어보세요.</li>
+    <li><b>기도실 확인</b> → 손님 왓츠앱방에 위치 안내.</li>
+    <li><b>서울 복귀</b> — 비발디에서 15:00 이후 출발.</li>
+  </ol>
+  <div class="when" style="margin-top:12px">투어가 끝나면</div>
+  <ol class="steps" style="counter-reset:s 10">
+    <li><b>현장 신청 현금 전액</b>을 회사 계좌로 입금 (한복과 같은 방식).</li>
+    <li><b>장갑 판매 수량</b>을 회사에 알려주세요 (일반 몇 개 · 고급 몇 개).</li>
+    <li>정산하기에 매표소·강산스키·신촌버거 <b>영수증</b> 올리기.</li>
+  </ol>
+</div>
+
+<h2>🧮 오늘 얼마 걷고, 얼마 결제하나</h2>
+<div class="card">
+  <div class="day"><input id="date" type="date"><span class="tag" id="daytag">날짜 선택</span></div>
+  <div class="cnt">
+    <span></span><label>사전 신청</label><label>현장 신청</label>
+    <b>⛷ 스키</b><input id="skiPre" inputmode="numeric" placeholder="0"><input id="skiOn" inputmode="numeric" placeholder="0">
+    <b>☃️ 스노위랜드</b><input id="snowPre" inputmode="numeric" placeholder="0"><input id="snowOn" inputmode="numeric" placeholder="0">
+  </div>
+  <div class="res" id="res"></div>
+  <div class="warn" id="special" hidden>⚠️ 이 날짜는 비발디 <b>별도 요금 기간</b>(크리스마스·연말·구정 연휴)입니다. 매표소 금액이 다를 수 있으니 회사에 먼저 확인하세요.</div>
+  <div class="btnrow"><a class="btn p" id="toconf" href="confirm/">📄 여행사 확인증 열기</a></div>
+  <p class="x" style="margin:8px 2px 0">여기 넣은 인원이 확인증에 그대로 들어갑니다. 인원이 바뀌면 숫자만 고치세요. 입력한 내용은 이 휴대폰에만 저장됩니다.</p>
+</div>
+
+<h2>💵 손님께 받는 요금 (현장 신청)</h2>
+<div class="card">
+  <table>
+    <tr><th>상품</th><th>1인 (성인·아동 같음)</th></tr>
+    <tr><td><b>스키 패키지</b><div class="x">장비 렌탈 + 무빙워크 + 스키복 상하의 + 헬멧</div></td><td><b>150,000원</b></td></tr>
+    <tr><td><b>스노위랜드</b><div class="x">종일권</div></td><td><b>50,000원</b></td></tr>
+  </table>
+  <ul>
+    <li>현장 신청은 <b class="imp">가이드님께 현금</b>으로만 받습니다. 결제는 가이드님이 법인카드로 합니다.</li>
+    <li><b>사전 예약가는 한국 출발 전에 결제한 손님만</b> 가능합니다. 한국에 온 뒤 말레이시아로 송금하겠다는 요청은 받지 않습니다 → 현장 요금으로 안내.</li>
+    <li>손님이 "미리 냈는데 명단에 없다"고 하면 본사 누락일 수 있으니 <b>회사에 바로 확인</b>하세요 (이 경우만 예외).</li>
+    <li>장갑은 포함이 아닙니다. 강산스키에서 손님이 직접 삽니다.</li>
+  </ul>
+  <div class="say" id="say">Ski &amp; Snowyland at Vivaldi Park (optional, pay on the spot in cash – KRW)
+⛷ Ski package: KRW 150,000 per person
+ (ski equipment rental + beginner moving walk + ski jacket &amp; pants + helmet)
+☃️ Snowyland (full day): KRW 50,000 per person
+Same price for adults and children. Gloves are not included – you can buy them at the rental shop.
+Please tell me by tonight if you would like to join 🙏</div>
+  <button class="copy" id="copy">📋 왓츠앱 안내문 복사</button>
+</div>
+
+<h2>🎿 강산스키 (스키복·헬멧)</h2>
+<div class="card">
+  <div style="font-size:14.5px;line-height:1.55"><b>한진 이사</b> · 010-4780-6129 · 매장 033-435-5999<br>강원 홍천군 서면 팔봉리 888 <span class="x">— 올해 새로 연 렌탈샵, 단체·프라이빗 모두 여기로</span></div>
+  <div class="btnrow">
+    <a class="btn" href="tel:01047806129">📞 전화</a>
+    <a class="btn" id="shopsms" href="sms:01047806129">💬 예약 문자</a>
+    <a class="btn" target="_blank" rel="noopener" href="https://map.naver.com/p/search/%EA%B0%95%EC%9B%90%20%ED%99%8D%EC%B2%9C%EA%B5%B0%20%EC%84%9C%EB%A9%B4%20%ED%8C%94%EB%B4%89%EB%A6%AC%20888">📍 지도</a>
+  </div>
+  <table style="margin-top:12px">
+    <tr><th>ARBA 전용 요금</th><th>금액</th><th>가이드 수수료</th></tr>
+    <tr><td><b>스키복 + 헬멧</b><div class="x">스키 패키지 손님 (사전·현장)</div></td><td><b>44,000원</b><div class="x">부가세 포함 · 법인카드</div></td><td>—</td></tr>
+    <tr><td>일반 장갑 (판매)</td><td>20,000원</td><td><b style="color:var(--green)">7,000원</b></td></tr>
+    <tr><td>고급 장갑 (판매)</td><td>30,000원</td><td><b style="color:var(--green)">10,000원</b></td></tr>
+  </table>
+  <ul>
+    <li>스키 패키지 손님의 스키복·헬멧은 <b>가이드님이 법인카드로 한 번에</b> 결제합니다 (1인 44,000원).</li>
+    <li>장갑이나 그 밖에 손님이 따로 사거나 빌리는 것은 <b>손님이 카운터에서 직접</b> 결제합니다 (카드·현금 모두 가능). 가이드님이 돈을 받아 대신 내지 않습니다.</li>
+    <li>장갑 수수료는 매장에서 직접 받지 않습니다. <b>판매 수량을 회사에 알려주시면</b> 회사가 매장과 수량을 맞춰 본 뒤 일비와 함께 입금합니다.</li>
+    <li>스키복 수수료는 올해부터 없습니다 (작년과 다름).</li>
+  </ul>
+</div>
+
+<details><summary>🎫 매표소 · 여행사 확인증</summary><div class="in">
+  <ul>
+    <li>확인증은 "이 가이드가 아르바트래블 가이드가 맞다"는 증명입니다. 있어야 여행사 요금으로 발권됩니다.</li>
+    <li>위 계산기에 인원을 넣고 <b>여행사 확인증 열기 → 매표소에 보여주기</b>. 확인증에는 사전 + 현장 합계 인원이 들어갑니다.</li>
+    <li>매표소에서 종이를 요구하면 같은 화면의 <b>인쇄 · PDF 저장</b>을 쓰고, 회사에 알려주세요.</li>
+    <li>결제는 전부 법인카드. <b>스키·스노위랜드 15명당 1명 무료(COMP)</b>는 작년 기준이라 발권할 때 꼭 물어보세요.</li>
+    <li>가이드 스키학교 완장 대여소는 작년과 같은 위치입니다.</li>
+  </ul>
+  <table style="margin-top:8px">
+    <tr><th>매표소 요금 (법인카드)</th><th>주중</th><th>토·일·공휴일</th></tr>
+    <tr><td>렌탈 + 무빙워크</td><td>37,000원</td><td>42,000원</td></tr>
+    <tr><td>스노위랜드 종일권</td><td>35,000원</td><td>38,000원</td></tr>
+  </table>
+  <p class="x">대인·소인 같은 요금 · 크리스마스(12/24~26)·연말(12/31~1/2)·구정 연휴(2/5~8)는 별도 요금</p>
+</div></details>
+
+<details><summary>🍔 점심 — 신촌버거 포장</summary><div class="in">
+  <ul>
+    <li>올해는 비발디 안 식당 쿠폰(동문익스프레스) 대신 <b>신촌버거를 포장</b>해 갑니다.</li>
+    <li>스노위랜드는 곤돌라를 타고 올라가면 할랄 식당이 없습니다 → 위에서도 바로 먹을 수 있게 나눠 드리세요.</li>
+    <li>스키 손님은 락커에 넣어 두었다가 스키가 끝나면 드시면 됩니다.</li>
+    <li>주문 수량·시간은 지침서 일정 줄의 안내대로 (손님 수 + 가이드, 유아 제외).</li>
+  </ul>
+</div></details>
+
+<details><summary>🕌 기도실</summary><div class="in">
+  <ul>
+    <li>작년 위치: <b>소노벨타워 A 세이지홀 1·2</b> / <b>소노벨타워 B 라벤더홀 1</b>.</li>
+    <li>정식 기도실이 아니라 무슬림 손님을 위해 임시로 열어 주는 공간입니다. 도착하면 그 홀에 <b>회의가 잡혀 있는지 먼저 확인</b>하세요.</li>
+    <li>확인한 뒤 손님 왓츠앱방에 위치를 안내합니다.</li>
+    <li><b class="imp">올 시즌 처음 가는 가이드님</b>은 올해도 같은 곳인지 확인해서 회사에 알려주세요 (사진 1장이면 됩니다).</li>
+  </ul>
+  <div class="btnrow"><a class="btn" target="_blank" rel="noopener" href="https://url.kr/5t3j5r">📍 기도실 위치 보기 (작년 안내)</a></div>
+</div></details>
+
+<details><summary>📝 올 시즌 첫 방문 때 확인해서 회사에 알려줄 것</summary><div class="in">
+  <ul>
+    <li>기도실이 작년과 같은 곳인지, 쓸 수 있는 시간</li>
+    <li>15명당 1명 무료(COMP)가 올해도 되는지, 스키·스노위랜드를 합쳐서 세는지</li>
+    <li>휴대폰 화면 확인증으로 발권이 되는지</li>
+    <li>완장 대여소 위치, 강산스키 주차·소요 시간</li>
+  </ul>
+  <div class="btnrow"><a class="btn" target="_blank" rel="noopener" href="https://pf.kakao.com/_xmAlwj/chat">💬 회사에 알리기 (카카오톡 채널)</a></div>
+</div></details>
+
+<p class="foot">ARBA Travel Korea · 2026-11-29 기준 · 내용이 바뀌면 이 페이지가 바뀝니다</p>
+</div>
+<script src="viv.js?v=1"></script>
+<script>
+(function(){
+  var S=VIV.load(), $=function(i){return document.getElementById(i)}, F=['date','skiPre','skiOn','snowPre','snowOn'], W=VIV.won;
+  $('toconf').href=VIV.link('confirm/');
+  function row(cls,t,sub,v){return '<div class="r '+cls+'"><span>'+t+(sub?'<small>'+sub+'</small>':'')+'</span><b>'+v+'</b></div>'}
+  function draw(){
+    var c=VIV.calc(S), P=VIV.P, tg=$('daytag');
+    tg.textContent=S.date?(c.we?'주말·공휴일 요금':'주중 요금'):'날짜 선택'; tg.className='tag'+(c.we?' we':'');
+    $('special').hidden=!c.special;
+    var so=VIV.n(S.skiOn), no=VIV.n(S.snowOn), h='';
+    h+=row('cash','① 손님께 걷을 현금','현장 스키 '+so+'명 × 150,000 + 현장 스노위 '+no+'명 × 50,000 → 투어 뒤 회사 입금',W(c.cash));
+    h+=row('','② 강산스키 법인카드','스키 '+c.ski+'명 × 44,000 (스키복 + 헬멧)',W(c.shop));
+    h+=row('','③ 매표소 법인카드','스키 '+c.ski+'명 × '+c.pSki.toLocaleString()+' + 스노위 '+c.snow+'명 × '+c.pSnow.toLocaleString()+(c.total>=15?' · <b class="imp">'+c.total+'명 → COMP 꼭 확인</b>':''),W(c.ticket));
+    $('res').innerHTML=h;
+    var dl=S.date?(+S.date.slice(5,7))+'월 '+(+S.date.slice(8))+'일':'';
+    $('shopsms').href='sms:01047806129?&body='+encodeURIComponent('안녕하세요 이사님\n아르바트래블 '+(S.guide?S.guide+' ':'')+'가이드입니다.\n스키복·헬멧 예약 부탁드립니다.\n\n· 날짜: '+dl+'\n· 도착 예정: \n· 인원: '+(c.ski?c.ski+'명':'')+' (스키복 + 헬멧)\n· 결제: 법인카드\n\n감사합니다.');
+  }
+  F.forEach(function(k){$(k).value=S[k]||''; $(k).addEventListener('input',function(){S[k]=this.value.trim();VIV.save(S);draw()})});
+  $('copy').onclick=function(){var t=$('say').textContent,b=this;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='✅ 복사됨'},function(){var r=document.createRange();r.selectNodeContents($('say'));var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');b.textContent='✅ 복사됨'})};
+  draw(); VIV.prefill(S,function(s){S=s;draw()});
+})();
+</script>
+</body></html>

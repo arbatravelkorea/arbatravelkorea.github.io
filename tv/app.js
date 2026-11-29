@@ -134,15 +134,18 @@
     var r = EN
       ? [['Tell the guests', ['Take off thick padded coats before entering', 'If you touch a strawberry, pick it', 'No eating in the field', 'Nothing in pockets']],
          ['On-site sales (guests pay, cash · card +10%)', ['Organic strawberry jam, 2 jars — KRW 20,000', 'Strawberries, 1 pack (400g) — KRW 20,000']],
-         ['Commission', ['Jam and pack: KRW 5,000 each — 100% to the guide']],
+         ['Commission (yours)', ['Jam and pack: KRW 5,000 each', 'Do not take it from the farm — tell the company how many were sold; we check with the farm and pay it with your daily fee']],
          ['Payment', ['Picking: KRW 12,000 per person (adult/child same), company card — group and private tours alike']]]
       : [['손님 안내', ['두꺼운 롱패딩·외투는 벗어두고 입장', '한번 만진 딸기는 꼭 따기', '딸기밭에서 시식 금지', '주머니에 넣기 금지']],
          ['현장 판매 (손님이 직접 결제 · 현금, 카드는 +10%)', ['유기농 딸기잼 2병 20,000원', '딸기 1팩(400g) 20,000원']],
-         ['커미션', ['잼·딸기 각 5,000원 — 100% 가이드님 수령']],
+         ['커미션 (가이드님 몫)', ['잼·딸기 각 5,000원', '농장에서 직접 받지 않습니다 — 판매 수량을 회사에 알려주시면 회사가 농장과 수량을 맞춰 본 뒤 일비와 함께 입금']],
          ['결제', ['체험비 1인 12,000원 (성인·아동 동일) 법인카드 — 단체·프라이빗 동일']]];
     return '<details class="sbx"><summary>🍓 ' + (EN ? 'Strawberry farm guide' : '딸기체험 안내') + '</summary>' + r.map(function (g) { return '<b>' + esc(g[0]) + '</b><ul>' + g[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; }).join('') +
       '<div>' + esc(SB.addr) + ' · <a target="_blank" rel="noopener" href="' + SB.photo + '">' + (EN ? '📷 Cup photo' : '📷 체험컵 사진') + '</a></div></details>';
   }
+  // ⛷ 비발디 스키투어 — 일정 줄에서 진행 방법·여행사 확인증 페이지로 (대표 2026-11-29, claude/tour_voucher/지침서규칙_비발디스키투어_2627.md)
+  var VV_RE = /비발디|vivaldi|스노위랜드|snowyland/i;
+  function vvHtml(it, d) { if (!VV_RE.test(String(it.text || ''))) return ''; return '<a class="vvbtn" href="/vivaldi/?v=' + encodeURIComponent(SLUG || '') + '&d=' + esc((d && d.d) || '') + '">⛷ ' + (EN ? 'Vivaldi ski tour — how to run it · agency confirmation' : '비발디 진행 방법 · 여행사 확인증') + ' ›</a>'; }
   function smsHref(c, d) { return 'sms:' + num(c.phone) + '?&body=' + encodeURIComponent(smsBody(c, d)); }
   function who(c, d) {
     if (!c) return '';
@@ -280,7 +283,7 @@
       var meals = d.meals || {};
       function mealSpan(i, key) { var mm = meals[key]; if (!mm) return '<span class="no">' + L.meal[i] + '</span>'; if (mm.ok === false) return '<span class="no">' + L.meal[i] + (mm.txt ? ' — ' + esc(mm.txt) : ' — ' + L.free) + '</span>'; return '<span class="' + (mm.alt ? 'alt' : '') + '">' + L.meal[i] + (mm.txt ? ' ' + esc(mm.txt) : '') + '</span>'; }
       h += '<details class="day" data-d="' + esc(d.d) + '" data-loc="' + esc(d.loc || D.loc || 'SEL') + '"><summary><span class="d" data-today="' + L.today + '">' + esc(d.label) + '</span><span class="s">' + esc(d.summary) + '</span><span class="ar">▶</span></summary><div class="body">' +
-        '<ul class="tl" data-d="' + esc(d.d) + '">' + (d.items || []).map(function (it, ii) { it = sbFix(it); return '<li data-i="' + ii + '" data-r="' + esc(it._r || (d.d + ':' + ii)) + '"' + (it.chg ? ' class="chg"' : '') + (mealKey(it.text) && it.phone ? ' data-meal="1"' : '') + '><span class="tm">' + esc(it.tm || '') + '</span><span>' + esc(it.text) + (it.chg ? ' <span class="chgb" title="' + (EN ? 'changed by guide' : '가이드가 변경') + '">✎</span>' : '') + (it.cnote ? '<span class="x cnote">📝 ' + esc(it.cnote) + '</span>' : '') + who(it, d) + (it.x ? '<span class="x">' + nl(it.x).replace(/\*\*(.+?)\*\*/g, '<b class="imp">$1</b>') + '</span>' : '') + (it.sb ? sbHtml() : '') + (it.jt && d.joint ? jointHtml(d.joint, d, it.jt, it) : '') + '</span></li>'; }).join('') + '</ul>' +
+        '<ul class="tl" data-d="' + esc(d.d) + '">' + (d.items || []).map(function (it, ii) { it = sbFix(it); return '<li data-i="' + ii + '" data-r="' + esc(it._r || (d.d + ':' + ii)) + '"' + (it.chg ? ' class="chg"' : '') + (mealKey(it.text) && it.phone ? ' data-meal="1"' : '') + '><span class="tm">' + esc(it.tm || '') + '</span><span>' + esc(it.text) + (it.chg ? ' <span class="chgb" title="' + (EN ? 'changed by guide' : '가이드가 변경') + '">✎</span>' : '') + (it.cnote ? '<span class="x cnote">📝 ' + esc(it.cnote) + '</span>' : '') + who(it, d) + (it.x ? '<span class="x">' + nl(it.x).replace(/\*\*(.+?)\*\*/g, '<b class="imp">$1</b>') + '</span>' : '') + (it.sb ? sbHtml() : '') + vvHtml(it, d) + (it.jt && d.joint ? jointHtml(d.joint, d, it.jt, it) : '') + '</span></li>'; }).join('') + '</ul>' +
         (D.reorder ? '<div class="reo"><button type="button" class="rbtn" data-reo="' + esc(d.d) + '">✏️ ' + (EN ? 'Change order' : '순서 바꾸기') + '</button><span class="rst" data-rst="' + esc(d.d) + '"></span></div>' : '') +
         '<div class="row"><span class="i">🍽</span><div class="meal">' + mealSpan(0, 'b') + mealSpan(1, 'l') + mealSpan(2, 'd') + '</div></div>' +
         (d.move ? '<div class="row"><span class="i">🚐</span><div>' + esc(d.move) + who(d.moveWho, d) + (d.moveSub ? '<br><span class="x">' + esc(d.moveSub) + '</span>' : '') + '</div></div>' : '') +
