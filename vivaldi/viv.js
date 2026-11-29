@@ -9,7 +9,12 @@
   var SPECIAL = []; // 별도 요금 기간(12/24~26·12/31~1/2·2/5~8)은 객실에만 적용 — 스키·스노위랜드는 해당 없음 (대표 2026-11-29)
   function isWe(d) { if (!d) return false; var t = new Date(d + 'T00:00:00'), w = t.getDay(); return w === 0 || w === 6 || HOL.indexOf(d) >= 0; }
   function isSpecial(d) { return SPECIAL.some(function (r) { return d >= r[0] && d <= r[1]; }); }
-  function load() { var s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { } if (!s.date && QD) s.date = QD; s.slug = SLUG; return s; }
+  var CNT = ['skiPre', 'skiOn', 'snowPre', 'snowOn', 'skiComp', 'snowComp'];
+  // 카카오톡 안 브라우저 → 휴대폰 기본 브라우저로 넘어갈 때 입력한 인원을 주소(?s=10.2.20.0.0.0)로 넘김 (저장 공간이 브라우저마다 달라서). 인원 숫자만 들어감
+  function load() { var s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { } if (!s.date && QD) s.date = QD; s.slug = SLUG;
+    var qs = Q.get('s'); if (qs && !s._qs) { var a = qs.split('.'); CNT.forEach(function (k, i) { var v = n(a[i]); s[k] = v ? String(v) : ''; }); s._sv = { skiPre: s.skiPre, snowPre: s.snowPre }; s._svq = 1; s._qs = 1; save(s); }
+    return s; }
+  function pack(s) { return CNT.map(function (k) { return n(s[k]); }).join('.'); }
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } }
   function n(v) { v = parseInt(v, 10); return v > 0 ? v : 0; }
   function won(v) { return (v || 0).toLocaleString('ko-KR') + '원'; }
@@ -37,7 +42,7 @@
       s.lunch = !dy || !lt ? '' : (/불포함|손님 결제|not included|own expense|excluded/i.test(lt) ? 'exc' : 'inc');
       var V = D.viv || null; if (V && s.date && V[s.date]) V = V[s.date]; else if (V && V.ski == null && V.snow == null) V = null;
       if (V) {
-        var sv = s._sv || {};
+        var sv = s._svq ? {} : (s._sv || {}); if (s._svq) { sv = {}; ['skiPre','snowPre'].forEach(function (k) { var v = n(k === 'skiPre' ? V.ski : V.snow); sv[k] = v ? String(v) : ''; }); s._svq = 0; s._sv = sv; save(s); return cb(s); }
         [['skiPre', V.ski], ['snowPre', V.snow]].forEach(function (a) {
           var k = a[0], v = n(a[1]) ? String(n(a[1])) : '';
           if (sv[k] === undefined ? !s[k] : (s[k] || '') === sv[k]) s[k] = v;
@@ -49,5 +54,5 @@
     }).catch(function () { cb(s); });
   }
   function link(path) { return path + (SLUG ? '?v=' + encodeURIComponent(SLUG) + (QD ? '&d=' + QD : '') : (QD ? '?d=' + QD : '')); }
-  window.VIV = { API: API, P: P, load: load, save: save, calc: calc, n: n, won: won, isWe: isWe, prefill: prefill, link: link, slug: SLUG };
+  window.VIV = { API: API, P: P, load: load, save: save, calc: calc, n: n, won: won, isWe: isWe, prefill: prefill, link: link, slug: SLUG, pack: pack, date: QD };
 })();

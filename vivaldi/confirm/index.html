@@ -32,7 +32,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
 @media print{body{background:#fff}.top,.live,.wm,.note,.hint,.ov{display:none!important}.wrap{max-width:none;padding:0}.doc{border:0;width:100%}@page{size:A4;margin:0}}
 .top .btns{display:flex;gap:6px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:50;overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
-.ov[hidden]{display:none}.ov img{width:100%;max-width:560px;background:#fff;border-radius:6px;-webkit-touch-callout:default;user-select:auto}
+.ov[hidden]{display:none}#ovk:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:10px}.ov .row a.go{background:#FEE500;font-size:16px;padding:14px 18px}.ov img{width:auto;max-width:100%;max-height:72vh;background:#fff;border-radius:6px;-webkit-touch-callout:default;user-select:auto}
 .ov p{color:#fff;font-size:14.5px;line-height:1.55;margin:0;max-width:560px;text-align:center}.ov .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .ov .row a,.ov .row button{font:inherit;font-size:14px;font-weight:800;border:0;border-radius:10px;padding:10px 14px;background:#fff;color:#1C1716;text-decoration:none}
 </style></head><body>
@@ -56,14 +56,19 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
     <div class="live"><span><i></i>ARBA Travel Korea · 실시간 화면</span><span id="clock"></span></div>
   </div>
   <div class="ov" id="ov" hidden>
-    <p><b>사진을 꾹 누르면</b> 「이미지 저장」이 나옵니다.<br>저장한 뒤 메일이나 모바일팩스 앱에서 사진첩의 이 사진을 골라 보내세요.</p>
+    <div id="ovk" hidden>
+      <p><b>카카오톡 안에서는 저장·보내기가 막혀 있습니다.</b><br>아래 노란 버튼을 누르면 휴대폰 브라우저(Chrome·Safari)에서 이 확인증이 다시 열립니다. 거기서 <b>📤 보내기</b>를 누르면 메일·모바일팩스 앱을 고를 수 있습니다.</p>
+      <div class="row"><a class="go" id="ovext">🌐 브라우저로 열어서 보내기</a></div>
+      <p style="font-size:13px;opacity:.85">버튼이 안 되면: 아래 확인증이 화면에 다 보이는 상태에서 <b>화면 캡처</b> → 사진첩의 캡처를 메일·모바일팩스 앱에서 골라 보내세요.</p>
+    </div>
+    <p id="ovn"><b>사진을 꾹 누르면</b> 「이미지 저장」이 나옵니다.<br>저장한 뒤 메일이나 모바일팩스 앱에서 사진첩의 이 사진을 골라 보내세요.</p>
     <img id="ovimg" alt="비발디파크 여행사 확인증">
-    <div class="row"><button type="button" id="ovprint">🖨 인쇄 · PDF로 저장</button><a id="ovext" hidden>🌐 다른 브라우저로 열기</a><button type="button" id="ovclose">닫기</button></div>
+    <div class="row"><button type="button" id="ovprint">🖨 인쇄 · PDF로 저장</button><button type="button" id="ovclose">닫기</button></div>
     <p id="ovtip" style="font-size:13px;opacity:.85"></p>
   </div>
-  <p class="hint">매표소에는 이 화면을 그대로 보여주세요. 종이를 요구하면 <b>🖼 이미지로 저장</b>을 눌러 사진첩에 저장한 뒤, 매표소가 알려 주는 메일 주소로 보내거나 모바일팩스 앱에서 그 사진을 골라 팩스로 보냅니다 (호텔 프런트·편의점에서 인쇄도 가능). 인원이 바뀌면 왼쪽 위 <b>인원 수정</b>에서 숫자를 고치고 다시 열면 됩니다.</p>
+  <p class="hint">매표소에는 이 화면을 그대로 보여주세요. 종이를 요구하면 <b>📤 보내기</b>를 눌러 매표소가 알려 주는 메일 주소로 보내거나 모바일팩스 앱을 골라 팩스로 보냅니다. 카카오톡에서 연 화면이면 브라우저로 여는 버튼이 먼저 나옵니다. 인원이 바뀌면 왼쪽 위 <b>인원 수정</b>에서 숫자를 고치고 다시 열면 됩니다.</p>
 </div>
-<script src="../viv.js?v=5"></script>
+<script src="../viv.js?v=6"></script>
 <script>
 (function(){
   var S=VIV.load(), $=function(i){return document.getElementById(i)}, STAMP=null;
@@ -96,17 +101,19 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
     }; bg.src='form.png';
   }
   // 종이를 요구할 때: ① 이미지로 저장(사진을 꾹 눌러 저장 — 카카오톡 안 브라우저에서도 됨) ② 공유 창 ③ 인쇄·PDF
-  var KAKAO=/KAKAOTALK/i.test(navigator.userAgent);
-  function showImg(msg){toBlob(function(blob){var r=new FileReader(); r.onload=function(){ $('ovimg').src=r.result; $('ovtip').textContent=msg||(KAKAO?'카카오톡 안에서 열면 공유·인쇄가 막혀 있습니다. 사진 저장이 안 되면 「다른 브라우저로 열기」를 눌러 주세요.':''); $('ovext').hidden=!KAKAO; $('ov').hidden=false}; r.readAsDataURL(blob)})}
-  $('ovext').href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+  var KAKAO=/KAKAOTALK/i.test(navigator.userAgent), INAPP=KAKAO||/NAVER\(inapp|Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+  function extUrl(){return location.origin+location.pathname+'?v='+encodeURIComponent(VIV.slug)+(S.date?'&d='+S.date:'')+'&s='+VIV.pack(S)+'&go=1'}
+  function showImg(msg){toBlob(function(blob){var r=new FileReader(); r.onload=function(){ $('ovimg').src=r.result; $('ovtip').textContent=msg||'';
+    $('ovk').hidden=!KAKAO; $('ovn').hidden=KAKAO; $('ovprint').hidden=INAPP; if(KAKAO)$('ovext').href='kakaotalk://web/openExternal?url='+encodeURIComponent(extUrl()); $('ov').hidden=false}; r.readAsDataURL(blob)})}
   $('ovclose').onclick=function(){$('ov').hidden=true};
   $('ovprint').onclick=function(){$('ov').hidden=true; setTimeout(function(){try{window.print()}catch(e){}},200)};
   $('saveimg').onclick=function(){showImg()};
-  $('send').onclick=function(){var b=this; b.disabled=true; toBlob(function(blob){ b.disabled=false;
+  $('send').onclick=function(){ if(KAKAO)return showImg(); var b=this; b.disabled=true; toBlob(function(blob){ b.disabled=false;
     var name='ARBA_Vivaldi_'+(S.date||'')+'.png', f; try{f=new File([blob],name,{type:'image/png'})}catch(e){}
     if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'비발디파크 인바운드 여행사 확인증',text:'아르바트래블(Booking No. 57071300) 여행사 확인증입니다.'}).catch(function(e){if(!e||e.name!=='AbortError')showImg('이 휴대폰은 바로 보내기가 안 됩니다. 사진을 꾹 눌러 저장한 뒤 첨부해 보내주세요.')})}
     else showImg('이 휴대폰은 바로 보내기가 안 됩니다. 사진을 꾹 눌러 저장한 뒤 메일이나 모바일팩스 앱에 첨부해 보내주세요.')
   })};
+  if(new URLSearchParams(location.search).get('go')&&!KAKAO){$('note').hidden=false;$('note').innerHTML='✅ 브라우저에서 열렸습니다. 오른쪽 위 <b>📤 보내기</b>를 누르고 메일이나 모바일팩스 앱을 고르세요.';var _d=draw;draw=function(){var t=$('note').innerHTML;_d();if($('note').hidden){$('note').hidden=false;$('note').innerHTML=t}}}
   draw(); VIV.prefill(S,function(s){S=s;draw()});
 })();
 </script>
