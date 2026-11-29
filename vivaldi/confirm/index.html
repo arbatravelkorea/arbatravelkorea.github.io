@@ -9,28 +9,18 @@
 :root{--red:#BE1E2D;--fg:#1C1716;--mut:#6B6360;--line:#E7E1DE;--bg:#FAF7F5;--card:#fff}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif;-webkit-text-size-adjust:100%}
-.wrap{max-width:640px;margin:0 auto;padding:14px 14px 48px}
-.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.top a{color:var(--red);font-weight:700;text-decoration:none;font-size:14px}
-.top h1{font-size:18px;margin:0 0 0 auto;font-weight:800}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
-label{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
-input{width:100%;min-height:42px;border:1px solid #D9D2CE;border-radius:9px;padding:6px 10px;font:inherit;font-size:16px;margin-top:3px;background:#fff;color:var(--fg)}
-.cnt{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px 8px;align-items:end;margin-top:10px}
-.cnt b{font-size:14px;padding-bottom:10px}
-.btns{display:flex;gap:8px;margin:10px 0 0}
-.btn{flex:1;min-height:46px;border-radius:11px;border:1px solid var(--red);background:#fff;color:var(--red);font-weight:800;font-size:15px;font-family:inherit}
-.btn.p{background:var(--red);color:#fff}
+.wrap{max-width:640px;margin:0 auto;padding:10px 10px 40px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.top a{color:var(--red);font-weight:800;text-decoration:none;font-size:14.5px;min-height:40px;display:flex;align-items:center}
+.btn{margin-left:auto;min-height:40px;border-radius:10px;border:1px solid var(--red);background:var(--red);color:#fff;font-weight:800;font-size:14.5px;font-family:inherit;padding:0 14px}
+.note{background:#FFF4D6;color:#8A5A00;border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.5;margin-bottom:8px}
 .hint{font-size:12.5px;color:var(--mut);line-height:1.5;margin:8px 2px 0}
-/* 확인증 */
 .doc{position:relative;width:100%;aspect-ratio:1075/1520;background:#fff url(form.png) center/100% 100% no-repeat;border:1px solid var(--line);overflow:hidden;container-type:inline-size}
 .doc .v{position:absolute;transform:translate(-50%,-50%);font-weight:700;color:#111;white-space:nowrap;font-size:2.5cqw;text-align:center;line-height:1.25}
 .doc .big{font-size:3.6cqw;font-weight:800}
 .doc .bk{font-size:3cqw;letter-spacing:.06em}
-.doc .stamp{position:absolute;left:67%;top:84.6%;width:11cqw;height:11cqw;transform:translate(-50%,-50%)}
+.doc .stamp{position:absolute;left:68%;top:84.4%;width:10.5cqw;height:10.5cqw;transform:translate(-50%,-50%)}
 .doc .stamp img{width:100%;height:100%;object-fit:contain}
-.doc .stamp .ph{width:100%;height:100%;border:1.5px dashed #c33;border-radius:50%;display:grid;place-items:center;color:#c33;font-size:2cqw;font-weight:700}
 /* 움직이는 원본 표시 — 화면 캡처·복사본과 구분 */
 .wm{position:absolute;inset:-40%;pointer-events:none;display:flex;flex-direction:column;justify-content:space-around;transform:rotate(-24deg);opacity:.085}
 .wm div{white-space:nowrap;font-weight:800;font-size:4.2cqw;color:var(--red);animation:mv 16s linear infinite}
@@ -39,30 +29,11 @@ input{width:100%;min-height:42px;border:1px solid #D9D2CE;border-radius:9px;padd
 .live{position:absolute;left:0;right:0;bottom:0;background:var(--red);color:#fff;font-size:2.3cqw;font-weight:700;padding:.8cqw 2cqw;display:flex;justify-content:space-between;gap:8px}
 .live i{font-style:normal;display:inline-block;width:1.6cqw;height:1.6cqw;border-radius:50%;background:#fff;margin-right:1cqw;animation:bl 1s steps(2) infinite}
 @keyframes bl{50%{opacity:.2}}
-body.full .edit,body.full .top{display:none}
-body.full .wrap{max-width:none;padding:0}
-body.full .doc{border:0}
-.exit{display:none}
-body.full .exit{display:block;position:fixed;right:10px;top:10px;z-index:5;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:20px;padding:8px 14px;font:inherit;font-weight:700}
-@media print{body{background:#fff}.edit,.top,.exit,.live,.wm{display:none!important}.wrap{max-width:none;padding:0}.doc{border:0;width:100%}@page{size:A4;margin:0}}
+@media print{body{background:#fff}.top,.live,.wm,.note,.hint{display:none!important}.wrap{max-width:none;padding:0}.doc{border:0;width:100%}@page{size:A4;margin:0}}
 </style></head><body>
 <div class="wrap">
-  <div class="top"><a id="back" href="../">‹ 비발디 진행 방법</a><h1>여행사 확인증</h1></div>
-  <div class="card edit">
-    <div class="grid">
-      <div><label>방문 날짜<input id="date" type="date"></label></div>
-      <div><label>가이드 이름<input id="guide" autocomplete="off"></label></div>
-      <div style="grid-column:1/3"><label>가이드 연락처<input id="gphone" inputmode="tel" autocomplete="off" placeholder="010-0000-0000"></label></div>
-    </div>
-    <div class="cnt">
-      <span></span><label>사전 신청</label><label>현장 신청</label>
-      <b>⛷ 렌탈+무빙워크</b><input id="skiPre" inputmode="numeric" placeholder="0"><input id="skiOn" inputmode="numeric" placeholder="0">
-      <b>☃️ 스노위랜드(종일)</b><input id="snowPre" inputmode="numeric" placeholder="0"><input id="snowOn" inputmode="numeric" placeholder="0">
-    </div>
-    <p class="hint">인원이 바뀌면 숫자만 고치면 확인증에 바로 반영됩니다. 확인증에는 <b>사전 + 현장 합계</b>가 들어갑니다. 입력한 내용은 이 휴대폰에만 저장됩니다.</p>
-    <div class="btns"><button class="btn p" id="show">📱 매표소에 보여주기</button><button class="btn" id="print">🖨 인쇄 · PDF 저장</button></div>
-  </div>
-  <button class="exit" id="exit">✕ 닫기 · 수정</button>
+  <div class="top"><a id="back" href="../">‹ 인원 수정 · 진행 방법</a><button class="btn" id="send">📤 메일·팩스로 보내기</button></div>
+  <div class="note" id="note" hidden></div>
   <div class="doc" id="doc">
     <div class="wm" id="wm"></div>
     <span class="v bk" style="left:74%;top:10.9%">57071300</span>
@@ -76,33 +47,49 @@ body.full .exit{display:block;position:fixed;right:10px;top:10px;z-index:5;backg
     <span class="v" id="o-y" style="left:42.4%;top:84.6%;font-size:2.7cqw"></span>
     <span class="v" id="o-m" style="left:50.5%;top:84.6%;font-size:2.7cqw"></span>
     <span class="v" id="o-d" style="left:58.3%;top:84.6%;font-size:2.7cqw"></span>
-    <div class="stamp" id="stamp"><div class="ph">(인)</div></div>
+    <div class="stamp" id="stamp"></div>
     <div class="live"><span><i></i>ARBA Travel Korea · 실시간 화면</span><span id="clock"></span></div>
   </div>
+  <p class="hint">매표소에는 이 화면을 그대로 보여주세요. 종이를 요구하면 <b>메일·팩스로 보내기</b>를 눌러 매표소가 알려 주는 메일 주소로 보내거나, 모바일팩스 앱을 골라 팩스로 보냅니다. 인원이 바뀌면 왼쪽 위 <b>인원 수정</b>에서 숫자를 고치고 다시 열면 됩니다.</p>
 </div>
-<script src="../viv.js?v=1"></script>
+<script src="../viv.js?v=2"></script>
 <script>
 (function(){
-  var S=VIV.load(), $=function(i){return document.getElementById(i)}, F=['date','guide','gphone','skiPre','skiOn','snowPre','snowOn'];
+  var S=VIV.load(), $=function(i){return document.getElementById(i)}, STAMP=null;
   $('back').href=VIV.link('../');
+  function parts(){var d=S.date?S.date.split('-'):['','',''], c=VIV.calc(S);
+    return {date:S.date?d[0]+'.'+d[1]+'.'+d[2]:'', guide:S.guide||'', gphone:S.gphone||'', ski:c.ski?c.ski+'명':'', snow:c.snow?c.snow+'명':'', y:d[0]?d[0].slice(3):'', m:d[1]?String(+d[1]):'', d:d[2]?String(+d[2]):''}}
   function draw(){
-    var c=VIV.calc(S), d=S.date?S.date.split('-'):['','',''];
-    $('o-date').textContent=S.date?d[0]+'.'+d[1]+'.'+d[2]:'';
-    $('o-guide').textContent=S.guide||''; $('o-gphone').textContent=S.gphone||'';
-    $('o-ski').textContent=c.ski?c.ski+'명':''; $('o-snow').textContent=c.snow?c.snow+'명':'';
-    $('o-y').textContent=d[0]?d[0].slice(3):''; $('o-m').textContent=d[1]?+d[1]:''; $('o-d').textContent=d[2]?+d[2]:'';
+    var p=parts(); $('o-date').textContent=p.date; $('o-guide').textContent=p.guide; $('o-gphone').textContent=p.gphone;
+    $('o-ski').textContent=p.ski; $('o-snow').textContent=p.snow; $('o-y').textContent=p.y; $('o-m').textContent=p.m; $('o-d').textContent=p.d;
+    var miss=[]; if(!S.date)miss.push('방문 날짜'); if(!S.guide)miss.push('가이드 이름'); if(!p.ski&&!p.snow)miss.push('인원');
+    $('note').hidden=!miss.length; $('note').innerHTML='⚠️ <b>'+miss.join(' · ')+'</b>이(가) 비어 있습니다. 투어지침서의 비발디 일정 줄 버튼으로 들어와, 진행 방법 화면에서 인원을 넣은 뒤 다시 열어주세요.';
   }
-  function fill(){F.forEach(function(k){$(k).value=S[k]||''})}
-  F.forEach(function(k){$(k).addEventListener('input',function(){S[k]=this.value.trim();VIV.save(S);draw()})});
-  // 도장: 저장소에 올리지 않음 — 회사가 준비한 도장 이미지가 있으면 /vivaldi/confirm/stamp.png 를 씀
-  var im=new Image(); im.onload=function(){$('stamp').innerHTML='';$('stamp').appendChild(im)}; im.src='stamp.png';
+  // 도장 이미지는 공개 저장소에 두지 않고 회사 자료 폴더에서 불러옴
+  fetch(VIV.API+'?v=vivaldi-stamp').then(function(r){return r.json()}).then(function(j){var u=j&&j.data&&j.data.png; if(!u)return; var im=new Image(); im.onload=function(){STAMP=im;$('stamp').appendChild(im)}; im.src=u}).catch(function(){});
   var wm=$('wm'); for(var i=0;i<9;i++){var r=document.createElement('div'); r.textContent=Array(8).join('ARBA TRAVEL KOREA · 57071300 · 원본 ORIGINAL · '); wm.appendChild(r)}
   function tick(){var t=new Date(),p=function(x){return(x<10?'0':'')+x}; $('clock').textContent=t.getFullYear()+'.'+p(t.getMonth()+1)+'.'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())+':'+p(t.getSeconds())}
   tick(); setInterval(tick,1000);
-  $('show').onclick=function(){document.body.classList.add('full');scrollTo(0,0)};
-  $('exit').onclick=function(){document.body.classList.remove('full')};
-  $('print').onclick=function(){print()};
-  fill(); draw(); VIV.prefill(S,function(s){S=s;fill();draw()});
+  // 메일·팩스: 확인증을 이미지 파일로 만들어 휴대폰 공유 창으로 넘김 (메일 앱·모바일팩스 앱 선택)
+  function toBlob(cb){
+    var bg=new Image(); bg.onload=function(){
+      var W=1240,H=Math.round(W*1520/1075),c=document.createElement('canvas'); c.width=W;c.height=H; var x=c.getContext('2d');
+      x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(bg,0,0,W,H);x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';
+      var F='Pretendard,"Noto Sans KR",sans-serif', p=parts();
+      function T(s,l,t,sz,w){x.font=(w||700)+' '+Math.round(W*sz/100)+'px '+F;x.fillText(s,W*l/100,H*t/100)}
+      T('57071300',74,10.9,3,700); T('아르바트래블',28.8,34.4,2.5); T('문병준',28.8,36.5,2.5); T(p.date,47.8,35.3,2.5); T('010-9744-4574',68.7,35.3,2.5);
+      T(p.guide,33.5,43,3.6,800); T(p.gphone,66.3,43,3.6,800); T(p.ski,40.7,52.2,3.6,800); T(p.snow,74.6,52.2,3.6,800);
+      T(p.y,42.4,84.6,2.7); T(p.m,50.5,84.6,2.7); T(p.d,58.3,84.6,2.7);
+      if(STAMP){var s=W*.105; x.drawImage(STAMP,W*.68-s/2,H*.844-s/2,s,s)}
+      c.toBlob(cb,'image/png');
+    }; bg.src='form.png';
+  }
+  $('send').onclick=function(){var b=this; b.disabled=true; toBlob(function(blob){ b.disabled=false;
+    var name='ARBA_Vivaldi_확인증_'+(S.date||'')+'.png', f=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'비발디파크 인바운드 여행사 확인증',text:'아르바트래블(Booking No. 57071300) 여행사 확인증입니다.'}).catch(function(){})}
+    else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();$('note').hidden=false;$('note').textContent='이 기기는 바로 보내기가 안 되어 확인증 이미지를 저장했습니다. 메일이나 모바일팩스 앱에 첨부해 보내주세요.'}
+  })};
+  draw(); VIV.prefill(S,function(s){S=s;draw()});
 })();
 </script>
 </body></html>

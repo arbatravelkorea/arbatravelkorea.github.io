@@ -15,9 +15,9 @@
   function won(v) { return (v || 0).toLocaleString('ko-KR') + '원'; }
   function calc(s) {
     var we = isWe(s.date), sp = n(s.skiPre), so = n(s.skiOn), np = n(s.snowPre), no = n(s.snowOn);
-    var ski = sp + so, snow = np + no, pSki = we ? P.ski.we : P.ski.wd, pSnow = we ? P.snow.we : P.snow.wd;
+    var ski = sp + so, snow = np + no, cs = Math.min(n(s.skiComp), ski), cn = Math.min(n(s.snowComp), snow), pSki = we ? P.ski.we : P.ski.wd, pSnow = we ? P.snow.we : P.snow.wd;
     return { we: we, special: isSpecial(s.date || ''), ski: ski, snow: snow, pSki: pSki, pSnow: pSnow,
-      cash: so * P.onSki + no * P.onSnow, ticket: ski * pSki + snow * pSnow, shop: ski * P.shop, total: ski + snow };
+      cash: so * P.onSki + no * P.onSnow, ticket: (ski - cs) * pSki + (snow - cn) * pSnow, cs: cs, cn: cn, shop: ski * P.shop, total: ski + snow };
   }
   // 지침서에서 넘어왔으면(?v=슬러그) 가이드 이름·전화·Trip을 지침서 자료에서 채움 — 가이드가 고친 값은 덮어쓰지 않음
   function prefill(s, cb) {
@@ -28,5 +28,5 @@
     }).catch(function () { cb(s); });
   }
   function link(path) { return path + (SLUG ? '?v=' + encodeURIComponent(SLUG) + (QD ? '&d=' + QD : '') : (QD ? '?d=' + QD : '')); }
-  window.VIV = { P: P, load: load, save: save, calc: calc, n: n, won: won, isWe: isWe, prefill: prefill, link: link, slug: SLUG };
+  window.VIV = { API: API, P: P, load: load, save: save, calc: calc, n: n, won: won, isWe: isWe, prefill: prefill, link: link, slug: SLUG };
 })();

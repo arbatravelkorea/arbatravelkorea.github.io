@@ -134,11 +134,11 @@
     var r = EN
       ? [['Tell the guests', ['Take off thick padded coats before entering', 'If you touch a strawberry, pick it', 'No eating in the field', 'Nothing in pockets']],
          ['On-site sales (guests pay, cash · card +10%)', ['Organic strawberry jam, 2 jars — KRW 20,000', 'Strawberries, 1 pack (400g) — KRW 20,000']],
-         ['Commission (yours)', ['Jam and pack: KRW 5,000 each', 'Do not take it from the farm — tell the company how many were sold; we check with the farm and pay it with your daily fee']],
+         ['Commission (yours)', ['Jam and pack: KRW 5,000 each', 'Do not take it from the farm — the farm reports the sales to the company; we confirm the numbers with you and pay it with your daily fee']],
          ['Payment', ['Picking: KRW 12,000 per person (adult/child same), company card — group and private tours alike']]]
       : [['손님 안내', ['두꺼운 롱패딩·외투는 벗어두고 입장', '한번 만진 딸기는 꼭 따기', '딸기밭에서 시식 금지', '주머니에 넣기 금지']],
          ['현장 판매 (손님이 직접 결제 · 현금, 카드는 +10%)', ['유기농 딸기잼 2병 20,000원', '딸기 1팩(400g) 20,000원']],
-         ['커미션 (가이드님 몫)', ['잼·딸기 각 5,000원', '농장에서 직접 받지 않습니다 — 판매 수량을 회사에 알려주시면 회사가 농장과 수량을 맞춰 본 뒤 일비와 함께 입금']],
+         ['커미션 (가이드님 몫)', ['잼·딸기 각 5,000원', '농장에서 직접 받지 않습니다 — 농장이 회사로 판매 내역을 보내면, 회사가 가이드님과 수량을 확인한 뒤 일비와 함께 입금']],
          ['결제', ['체험비 1인 12,000원 (성인·아동 동일) 법인카드 — 단체·프라이빗 동일']]];
     return '<details class="sbx"><summary>🍓 ' + (EN ? 'Strawberry farm guide' : '딸기체험 안내') + '</summary>' + r.map(function (g) { return '<b>' + esc(g[0]) + '</b><ul>' + g[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; }).join('') +
       '<div>' + esc(SB.addr) + ' · <a target="_blank" rel="noopener" href="' + SB.photo + '">' + (EN ? '📷 Cup photo' : '📷 체험컵 사진') + '</a></div></details>';
