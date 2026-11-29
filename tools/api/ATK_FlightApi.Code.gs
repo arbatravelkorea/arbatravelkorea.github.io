@@ -21,7 +21,9 @@ function doGet(e) {
     if (vj.ok) { vj.chg = chgGet_(p.v); vj.rt = rtGet_(p.v); try { vj.gexp = gexp_(p.v, vj.data); } catch (ge) { vj.gexp = null; } vj.own = (staff || !sec) ? true : devCheck_(p.v, p.dv, vj.data); }
     return ContentService.createTextOutput(JSON.stringify(vj)).setMimeType(ContentService.MimeType.JSON);
   }
+  if (p.shok) return shApprove_(p.shok, p.t);
   if (p.chglog) return ContentService.createTextOutput(JSON.stringify(chgLog_(p.since, p.k))).setMimeType(ContentService.MimeType.JSON);
+  if (p.ck) { var C = CacheService.getScriptCache(), k0 = 'fs:' + (p.dir || 'A') + ':' + p.ck + ':' + p.date; var hv = C.get(k0); C.remove(k0); return ContentService.createTextOutput(JSON.stringify({ key: k0, had: hv })).setMimeType(ContentService.MimeType.JSON); }
   if (p.dbg) return ContentService.createTextOutput(JSON.stringify(fsDbg_(p.dbg, p.q || 'KUL', p.dir))).setMimeType(ContentService.MimeType.JSON);
   try { r = p.flights ? { ok: true, list: flightStatusMany(p.flights) } : flightStatus(p.flight, p.date, p.dir, p.t); } catch (err) { r = { ok: false, error: String(err) }; }
   return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
@@ -46,25 +48,37 @@ function flightStatus(flight, date, dir, t) {
   var hit = cache.get(ck); if (hit) return JSON.parse(hit);
   var fn = dir === 'D' ? 'getPassengerDeparturesDeOdp' : 'getPassengerArrivalsDeOdp';
   t = String(t || '').replace(/:/g, '');
-  var url = FS_BASE_ + fn + '?serviceKey=' + encodeURIComponent(fsKey_()) + '&type=json&pageNo=1&lang=K&searchday=' + date;
-  if (dir === 'D') url += '&numOfRows=50&flight_id=' + encodeURIComponent(fsPad_(flight));
-  else if (/^\d{4}$/.test(t)) { var h = +t.slice(0, 2); url += '&numOfRows=600&from_time=' + fsHm_(h - 3) + '&to_time=' + fsHm_(h + 3); }
-  else url += '&numOfRows=2000';
-  var res, body;
-  try {
-    res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
-    body = res.getContentText();
-  } catch (err) { return { ok: false, error: 'fetch ' + err }; }
-  var j; try { j = JSON.parse(body); } catch (e2) { return { ok: false, error: 'API 응답 ' + res.getResponseCode() + ' ' + body.slice(0, 160) }; }
-  var hdr = (j.response && j.response.header) || {};
-  if (hdr.resultCode && hdr.resultCode !== '00') return { ok: false, error: 'API ' + hdr.resultCode + ' ' + (hdr.resultMsg || '') };
-  var items = (j.response && j.response.body && j.response.body.items) || [];
-  if (items.item) items = items.item;
-  if (!Array.isArray(items)) items = items ? [items] : [];
-  // 편명 정확히 일치 (코드셰어 제외) 우선, 없으면 첫 항목
-  var it = null;
-  for (var i = 0; i < items.length; i++) { if (fsSame_(items[i].flightId, flight)) { it = items[i]; break; } }
-  if (!it && dir === 'D' && items.length) it = items[0];
+  var base = FS_BASE_ + fn + '?serviceKey=' + encodeURIComponent(fsKey_()) + '&type=json&pageNo=1&lang=K&searchday=' + date;
+  // 2026-11-29 대표 지시: 조회 안 되면 다른 방법으로 다시 조회 (OD820 11/29 05:50→11:15 +325분 지연이 예정 ±3시간 범위 밖이라 못 찾은 사고)
+  //   출국: 0 채운 편명(OD0820) → 그대로(OD820) → 하루 전체 / 입국: 예정 ±3시간 → 하루 전체. 편명 비교(fsSame_)는 0 유무 무시
+  var tries = [];
+  if (dir === 'D') {
+    tries.push(base + '&numOfRows=50&flight_id=' + encodeURIComponent(fsPad_(flight)));
+    if (fsPad_(flight) !== flight) tries.push(base + '&numOfRows=50&flight_id=' + encodeURIComponent(flight));
+    tries.push(base + '&numOfRows=2000');
+  } else {
+    // 시간 범위 없이 조회하면 0건 (11/29 확인) → 예정 ±3시간 먼저, 없으면 6시간 구간으로 하루 전체를 차례로
+    var h0 = /^\d{4}$/.test(t) ? +t.slice(0, 2) : -99;
+    if (h0 >= 0) tries.push(base + '&numOfRows=600&from_time=' + fsHm_(h0 - 3) + '&to_time=' + fsHm_(h0 + 3));
+    [[0, 5], [6, 11], [12, 17], [18, 23]].forEach(function (w) { if (h0 < 0 || w[1] > h0 + 3 || w[0] < h0 - 3) tries.push(base + '&numOfRows=600&from_time=' + fsHm_(w[0]) + '&to_time=' + (w[1] < 10 ? '0' : '') + w[1] + '59'); });
+  }
+  var it = null, res, body, j, lastErr = null, tried = 0;
+  for (var q = 0; q < tries.length && !it; q++) {
+    tried = q + 1;
+    try { res = UrlFetchApp.fetch(tries[q], { muteHttpExceptions: true, followRedirects: true }); body = res.getContentText(); }
+    catch (err) { lastErr = 'fetch ' + err; continue; }
+    try { j = JSON.parse(body); } catch (e2) { lastErr = 'API 응답 ' + res.getResponseCode() + ' ' + body.slice(0, 160); continue; }
+    var hdr = (j.response && j.response.header) || {};
+    if (hdr.resultCode && hdr.resultCode !== '00') { lastErr = 'API ' + hdr.resultCode + ' ' + (hdr.resultMsg || ''); continue; }
+    lastErr = null;
+    var items = (j.response && j.response.body && j.response.body.items) || [];
+    if (items.item) items = items.item;
+    if (!Array.isArray(items)) items = items ? [items] : [];
+    // 편명 정확히 일치 (0 유무 무시, 코드셰어 제외) 우선. 출국 flight_id 조회는 일치가 없으면 첫 항목
+    for (var i = 0; i < items.length; i++) { if (fsSame_(items[i].flightId, flight)) { it = items[i]; break; } }
+    if (!it && dir === 'D' && /flight_id=/.test(tries[q]) && items.length) it = items[0];
+  }
+  if (!it && lastErr) return fsLast_(ck, { ok: false, error: lastErr });
   var out;
   if (!it) out = { ok: true, found: false, dir: dir, flight: flight, date: fsDate_(date), note: '조회 결과 없음 (D-3~D+6 밖이거나 편명·날짜 확인)' };
   else {
@@ -79,8 +93,14 @@ function flightStatus(flight, date, dir, t) {
       airline: String(it.airline || ''), codeshare: String(it.codeshare || ''), master: String(it.masterflight || it.masterflightid || '').replace(/\s+/g, ''),
       fetchedAt: Utilities.formatDate(new Date(), 'Asia/Seoul', 'HH:mm') };
   }
-  cache.put(ck, JSON.stringify(out), 300);
+  if (!out.found) return fsLast_(ck, out);  // 못 찾으면 캐시하지 않고 마지막 정상 값(stale) (11/29)
+  cache.put(ck, JSON.stringify(out), 120);
+  try { PropertiesService.getScriptProperties().setProperty('last:' + ck, JSON.stringify(out)); } catch (e) { }
   return out;
+}
+/** 조회 실패·결과 없음 → 마지막 정상 값에 stale:true, 없으면 그대로 (11/29) */
+function fsLast_(ck, fail) {
+  try { var s = PropertiesService.getScriptProperties().getProperty('last:' + ck); if (!s) return fail; var o = JSON.parse(s); o.stale = true; return o; } catch (e) { return fail; }
 }
 /** MH38 → MH038 (API 표기) */
 function fsPad_(f) { var m = String(f).match(/^([A-Z0-9]{2})(\d+)([A-Z]?)$/); if (!m) return f; var n = m[2]; while (n.length < 3) n = '0' + n; return m[1] + n + m[3]; }
@@ -160,9 +180,9 @@ function chgSave_(b) {
     log.push({ at: now, slug: slug, trip: (vj.data || {}).tripId || '', by: ov ? ov.by : String(((vj.data || {}).guide || {}).name || ''), reset: !ov, diff: lines, warn: (b.warn || []).map(String).slice(0, 10), imp: !!b.imp });
     while (JSON.stringify(log).length > 8500 && log.length > 1) log.shift();
     P.setProperty('chglog', JSON.stringify(log));
-    // 텔레그램 일정 변경 알림 끔 (대표 11/10 18:56 "수정하면 텔레그램 알림은 보낼 필요 없음") — chgTg_는 남겨둠
-    var sync = null; try { sync = shSync_(slug, vj.data); } catch (err) { sync = { ok: false, error: String(err) }; }
-    log[log.length - 1].sheet = sync && sync.ok ? (sync.cells || 0) : ('ERR ' + (sync && sync.error)); P.setProperty('chglog', JSON.stringify(log));
+    // 11/29 대표: 가이드가 일정 변경 → 텔레그램 "기존 > 변경" + 승인 버튼 → 승인하면 그때 시트 반영 (자동 반영·알림 끔 규칙 대체)
+    var sync = null; try { sync = chgAsk_(slug, vj.data, ov, now); } catch (err) { sync = { ok: false, error: String(err) }; }
+    log[log.length - 1].sheet = sync && sync.ok ? ('승인 대기 ' + (sync.cells || 0) + '칸') : ('ERR ' + (sync && sync.error)); P.setProperty('chglog', JSON.stringify(log));
     return { ok: true, at: now, sheet: sync };
   } finally { lock.releaseLock(); }
 }
@@ -236,69 +256,137 @@ function rtSave_(b) {
     if (tm) o[r] = tm; else delete o[r];
     if (Object.keys(o).length) P.setProperty('rt:' + slug, JSON.stringify(o)); else P.deleteProperty('rt:' + slug);
     var now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'), log = []; try { log = JSON.parse(P.getProperty('chglog') || '[]'); } catch (x) { }
-    var sync = null; try { sync = shSync_(slug, vj.data); } catch (err) { sync = { ok: false, error: String(err) }; }
+    var sync = null; // 예약 시간은 지침서에만 바로 보임 — 시트는 다음 일정 변경 승인 때 같이 (11/29)
     log.push({ at: now, slug: slug, trip: vj.data.tripId || '', by: String((vj.data.guide || {}).name || ''), reset: false, diff: ['📞 예약 시간 ' + dd.slice(5).replace('-', '/') + ' ' + mealName_(it.text) + ' ' + (tm || '삭제')], warn: [], imp: false, sheet: sync && sync.ok ? (sync.cells || 0) : ('ERR ' + (sync && sync.error)) });
     while (JSON.stringify(log).length > 8500 && log.length > 1) log.shift();
     P.setProperty('chglog', JSON.stringify(log));
     return { ok: true, rt: o, sheet: sync };
   } finally { lock.releaseLock(); }
 }
-function shSync_(slug, D) {
-  if (!D || D.sheet !== true || !D.tripId) return { ok: true, skip: 'no sheet tags' };
-  var P = PropertiesService.getScriptProperties(), trip = String(D.tripId);
+/* ── 시트 반영 (11/29 다시 씀: 원래 값 보관 없이, 지침서의 "지금 일정"과 시트를 맞춤 → 몇 번 돌려도 같은 결과) ──
+   · 일정 칸(s1~s7): 지침서 항목 → 시트 표기는 ① 항목 sh 태그 ② 블록 안에 이미 있는 값 중 별칭이 맞는 것(Namdaemun, SeoulTower·ByEV Bus …) ③ 다른 날에서 옮겨온 항목만 기본 표기/한글
+     항공·시간·Sending·콜밴처럼 지침서 항목과 안 맞는 칸은 제자리. 바뀐 날(또는 다른 날 값이 섞인 날)만 다시 씀
+   · L/D 칸: 블록 안 기존 표기와 맞는 식당이면 그 표기, 옮겨왔거나 가이드가 바꾼 식당은 기본 표기/한글. 시간 칸은 시간 형식일 때만
+   · 다른 가이드 담당일(other, unlock 아님)은 건너뜀. dry=true 면 바꿀 칸 목록만 */
+var EXEC_URL_ = 'https://script.google.com/macros/s/AKfycbysvuoEsBZzKvuVvfSqg3P7rqQcaaLyUz1U-gwm11YwkIaC86-v5vQRE9Kb2WPoGvzfRA/exec';
+var SH_SKIP_ = /체크인|체크아웃|호텔|공항|미팅|콜밴|출발|김밥|발권 시간|check-?in|check-?out|hotel|airport/i;
+var SH_PLACE_ = [[/남이섬/, /nami/i, 'Nami'], [/별마당|스타필드/, /starfield|library/i, 'Starfield'], [/코엑스/, /coex/i, 'Coex'], [/경복궁/, /gyeongbok/i, 'Gyeongbok'], [/한복/, /hanbok/i, 'Hanbok'],
+  [/광화문/, /gwanghwa/i, 'Gwanghwa'], [/세종이야기/, /sejong/i, 'Sejong M'], [/청계천/, /cheonggye/i, 'Cheonggye'], [/HiKR|하이커/i, /hi ?(kr|rk)/i, 'HiKR'], [/인사동/, /insa/i, 'Insadong'],
+  [/남대문/, /namdaemun/i, 'Namdaemun'], [/성수/, /seongsu/i, 'Seongsu'], [/명동/, /myeong/i, 'Myeongdong'], [/남산타워|남산 케이블|서울타워|케이블카|N타워/, /seoul ?tower|namsan|cable|byev|n ?tower/i, 'SeoulTower'],
+  [/이태원|모스크|중앙성원/, /itaewon|mosque/i, 'Itaewon'], [/홍대/, /hongdae/i, 'Hongdae'], [/동대문|DDP|두타/, /dongdaemun|ddp|doota|아리랑/i, 'Dongdaemun'], [/에버랜드/, /everland/i, 'Everland'],
+  [/비발디|스노위|스키/, /vivaldi|snowy|ski/i, 'Snowyland'], [/롯데월드/, /lotte/i, 'LotteWorld'], [/딸기/, /strawberry|딸기/i, 'Strawberry'], [/북촌/, /bukchon/i, 'Bukchon'], [/한강|반포/, /hangang|han ?river|banpo/i, 'Hangang'],
+  [/민속촌/, /folk/i, 'FolkVillage'], [/수원|화성행궁/, /suwon|hwaseong/i, 'Suwon'], [/쁘띠/, /petite/i, 'PetiteFrance'], [/아침고요/, /morning/i, 'MorningCalm'], [/레일바이크/, /rail/i, 'RailBike'],
+  [/강남/, /gangnam/i, 'Gangnam'], [/여의도/, /yeouido/i, 'Yeouido'], [/성산/, /seongsan/i, 'Seongsan'], [/우도/, /udo/i, 'Udo'], [/오설록/, /osulloc/i, 'Osulloc'], [/용머리/, /yongmeori/i, 'Yongmeori'],
+  [/천제연/, /cheonjeyeon/i, 'Cheonjeyeon'], [/섭지/, /seopji/i, 'Seopjikoji'], [/성읍/, /seongeup/i, 'Seongeup'], [/김녕/, /gimnyeong/i, 'Gimnyeong']];
+var SH_MEAL_ = [[/통나무/, /tongnamu|통나무/i, 'Tongnamu'], [/신당동/, /sindang|신당/i, 'Ilovesindang'], [/EID|이드/, /^eid/i, 'EID'], [/고려삼계탕/, /goryeo|고려/i, 'Goryeo'], [/고삼이/, /gosam|고삼/i, 'Gosami'],
+  [/캄풍쿠|깜풍/, /kampung|캄풍/i, 'Kampungku'], [/채움/, /chaeum|채움/i, 'Chaeum'], [/무진장/, /mujin|무진장/i, 'Mujinjang'], [/리틀인디아/, /little|리틀/i, 'LittleIndia'], [/부산집/, /busanjib|부산집/i, 'Busanjib'],
+  [/양국/, /yang ?good|양국/i, 'YangGood'], [/동문/, /dongmun|동문/i, 'Dongmun'], [/영희네/, /younghee|영희/i, 'Younghee']];
+function shTerms_(text, pool, list, poolOnly) {
+  var out = []; text = String(text || '');
+  list.forEach(function (a) { if (!a[0].test(text)) return; var m = pool.filter(function (v) { return a[1].test(v); }); if (!m.length && !poolOnly) m = [a[2]]; m.forEach(function (v) { if (out.indexOf(v) < 0) out.push(v); }); });
+  return out;
+}
+function shShort_(t) { return String(t || '').replace(/\s[—–-]\s.*$/, '').replace(/\s*\(.*?\)/g, '').trim(); }
+function shSync_(slug, D, dry) {
+  if (!D || !D.tripId) return { ok: false, error: 'no trip' };
+  var trip = String(D.tripId);
   var sh = SpreadsheetApp.openById(OPS_SS_).getSheets().filter(function (x) { return x.getSheetId() === OPS_GID_; })[0];
   if (!sh) return { ok: false, error: 'sheet' };
-  // 블록 제목 칸 찾기 ("<TripID> · 18Pax+1TL", /CX 같은 다른 레인 제외)
   var cell = null, hits = sh.createTextFinder(trip).matchCase(true).findAll();
   hits.forEach(function (c) { var v = String(c.getValue()); if (!cell && (v === trip || v.indexOf(trip + ' ·') === 0)) cell = c; });
-  if (!cell) return { ok: false, error: 'block not found' };
+  if (!cell) return { ok: false, error: '시트에서 이 팀 블록을 못 찾음' };
   var r0 = cell.getRow(), c0 = cell.getColumn(), days = D.days || [], n = days.length;
-  var mr = cell.getMergedRanges(); if (mr.length && mr[0].getNumColumns() !== n) return { ok: false, error: 'block width ' + mr[0].getNumColumns() + ' ≠ days ' + n };
-  // 원래 값 보관 (TripID 기준 — 같은 블록을 쓰는 교대 가이드 지침서와 공유)
-  var RW = [2, 3, 4, 5, 6, 7, 8, 16, 17, 18, 19], key = 'shorig:' + trip.replace(/[^A-Za-z0-9]/g, '');
-  var rng = sh.getRange(r0 + 2, c0, 18, n), dv = rng.getDisplayValues(), nt = rng.getNotes();
-  var orig = null; try { orig = JSON.parse(P.getProperty(key) || 'null'); } catch (x) { }
-  if (!orig || orig.n !== n || orig.r0 !== r0 || orig.c0 !== c0) {
-    orig = { n: n, r0: r0, c0: c0, v: RW.map(function (k) { return dv[k - 2].slice(); }), t: RW.map(function (k) { return nt[k - 2].map(function (x) { return String(x || '').slice(0, 300); }); }) };
-    P.setProperty(key, JSON.stringify(orig));
-  }
-  var ov = chgGet_(slug), rt = rtGet_(slug) || {}, M = {}, ALL = {};
-  days.forEach(function (d) { (d.items || []).forEach(function (it, i) { M[d.d + ':' + i] = it; (it.sh || []).forEach(function (s) { ALL[s] = 1; }); }); });
-  var who = String((D.guide || {}).name || '가이드'), stamp = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MM/dd HH:mm'), cells = 0, out = [];
+  var mr = cell.getMergedRanges(), wid = mr.length ? mr[0].getNumColumns() : 1; if (wid !== n) return { ok: false, error: '블록 ' + wid + '칸 ≠ 지침서 ' + n + '일 (가이드 일부 날짜 지침서는 자동 반영 안 됨)' };
+  var rng = sh.getRange(r0 + 2, c0, 18, n), dv = rng.getDisplayValues(), nt = rng.getNotes(); // 행: 0~6 일정 · 14 L · 15 L시간 · 16 D · 17 D시간
+  var ov = chgGet_(slug), rt = rtGet_(slug) || {}, M = {}, pool = [], mpool = [];
+  for (var c = 0; c < n; c++) { for (var r = 0; r < 7; r++) { var v0 = dv[r][c]; if (v0 && pool.indexOf(v0) < 0) pool.push(v0); } [14, 16].forEach(function (r2) { var v1 = dv[r2][c]; if (v1 && mpool.indexOf(v1) < 0) mpool.push(v1); }); }
+  var claimed = {};
+  days.forEach(function (d) { (d.items || []).forEach(function (it, i) { M[d.d + ':' + i] = it; if (mealKey_(it.text) || SH_SKIP_.test(it.text)) return; (it.sh || shTerms_(it.text, pool, SH_PLACE_, true)).forEach(function (v) { claimed[v] = 1; }); }); });
+  var who = String((D.guide || {}).name || '가이드'), stamp = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MM/dd HH:mm'), out = [], writes = [];
+  function put(row, ci, w) { var cur = dv[row][ci]; if (cur === w) return; writes.push({ row: row, ci: ci, w: w, cur: cur }); }
   days.forEach(function (d, ci) {
-    if (d.other && !d.unlock) return; // 다른 가이드 날은 그 가이드 지침서가
+    if (d.other && !d.unlock) return;
     var list = (ov && ov.days && ov.days[d.d]) || (d.items || []).map(function (it, i) { return { r: d.d + ':' + i }; });
-    var ov0 = orig.v.map(function (row) { return row[ci]; }), want = ov0.slice();
-    var changed = !(ov && ov.days && ov.days[d.d]) ? false : list.some(function (x, i) { return x.r !== d.d + ':' + i || x.tm !== undefined || x.rest || x.note; }) || list.length !== (d.items || []).length;
-    var hasRt = list.some(function (x) { return rt[x.r]; });
-    if (changed) {
-      var s = ov0.slice(0, 7), idx = []; s.forEach(function (v, k) { if (ALL[v]) idx.push(k); });
-      var first = idx.length ? idx[0] : s.filter(function (v) { return v !== ''; }).length, last = idx.length ? idx[idx.length - 1] : first - 1;
-      var pre = s.slice(0, first), suf = s.slice(last + 1).filter(function (v) { return v !== '' && !ALL[v]; }), mov = [];
-      list.forEach(function (x) { var it = M[x.r]; if (!it || mealKey_(it.text) || x.rest) return; (it.sh || []).forEach(function (v) { mov.push(v); }); });
-      var ns = pre.concat(mov, suf); while (ns.length > 7) { var z = ns.pop(); ns[6] = ns[6] + ' / ' + z; } while (ns.length < 7) ns.push('');
-      for (var k = 0; k < 7; k++) want[k] = ns[k];
+    var changed = list.length !== (d.items || []).length || list.some(function (x, i) { return x.r !== d.d + ':' + i; });
+    // 일정 칸
+    var cur = []; for (var r = 0; r < 7; r++) cur.push(dv[r][ci]);
+    var T = [];
+    list.forEach(function (x) {
+      var it = M[x.r]; if (!it || mealKey_(it.text) || x.rest) return; var moved = x.r.split(':')[0] !== d.d;
+      if (SH_SKIP_.test(it.text)) return;
+      var t = it.sh || shTerms_(it.text, pool, SH_PLACE_, !moved); if (!t.length && moved) t = [shShort_(it.text)];
+      t.forEach(function (v) { if (T.indexOf(v) < 0) T.push(v); });
+    });
+    var curP = cur.filter(function (v) { return v && claimed[v]; });
+    var need = changed ? curP.join('|') !== T.join('|') : curP.slice().sort().join('|') !== T.slice().sort().join('|');
+    if (need) {
+      var fi = -1; cur.forEach(function (v, k) { if (fi < 0 && v && claimed[v]) fi = k; });
+      var pre = fi < 0 ? cur.filter(String) : cur.slice(0, fi), suf = fi < 0 ? [] : cur.slice(fi).filter(function (v) { return v && !claimed[v]; });
+      var ns = pre.concat(T, suf); while (ns.length > 7) { var z = ns.pop(); ns[6] = ns[6] + ' / ' + z; } while (ns.length < 7) ns.push('');
+      for (var k = 0; k < 7; k++) put(k, ci, ns[k]);
     }
-    if (changed || hasRt) {
-      [['l', 7, 8], ['d', 9, 10]].forEach(function (q) {
-        var its = list.filter(function (x) { var it = M[x.r]; return it && mealKey_((x.rest && x.rest.text) || it.text) === q[0]; });
-        if (changed) { if (its.length) want[q[1]] = its.map(function (x) { var it = M[x.r]; return x.rest ? mealName_(x.rest.text) : ((it.sh || [])[0] || mealName_(it.text)); }).join(' / '); else if (ALL[ov0[q[1]]]) want[q[1]] = ''; }
-        var tms = its.map(function (x) { return x.tm || rt[x.r] || ''; }).filter(String); if (tms.length) want[q[2]] = tms[0];
-        else if (changed && !its.length && ALL[ov0[q[1]]]) want[q[2]] = '';
-      });
-    }
-    RW.forEach(function (row, k) {
-      var cur = dv[row - 2][ci], w = want[k], c = sh.getRange(r0 + row, c0 + ci);
-      var note0 = orig.t[k][ci], wantNote = w === ov0[k] ? note0 : ('[' + stamp + ' ' + who + ' 가이드 지침서 변경] 원래: ' + (ov0[k] || '(빈칸)') + (note0 ? '\n' + note0 : ''));
-      if (cur === w && (w === ov0[k] ? String(nt[row - 2][ci] || '') === String(note0 || '') : String(nt[row - 2][ci] || '').indexOf('원래: ' + (ov0[k] || '(빈칸)')) >= 0)) return;
-      if (cur !== w) {
-        if (row === 17 || row === 19) { c.setNumberFormat('h:mm'); }
-        c.setValue(w); c.setFontFamily('Arial').setFontSize(6).setHorizontalAlignment('center').setVerticalAlignment('middle').setWrap(true);
-      }
-      c.setNote(wantNote); cells++; out.push(c.getA1Notation() + ' ' + (cur || '∅') + '→' + (w || '∅'));
+    // 식사 칸
+    [['l', 14, 15], ['d', 16, 17]].forEach(function (q) {
+      var its = list.filter(function (x) { var it = M[x.r]; return it && mealKey_((x.rest && x.rest.text) || it.text) === q[0]; }); if (!its.length) return;
+      var x = its[0], it = M[x.r], text = (x.rest && x.rest.text) || it.text, moved = !!x.rest || x.r.split(':')[0] !== d.d;
+      var t = (!x.rest && it.sh) ? [it.sh[0]] : shTerms_(text, mpool, SH_MEAL_, !moved), want = t[0] || (moved ? mealName_(text) : null);
+      if (want !== null) put(q[1], ci, want);
+      var curT = dv[q[2]][ci], isT = curT === '' || /^\d{1,2}:\d\d$/.test(curT), eff = (x.tm !== undefined ? x.tm : '') || rt[x.r] || (moved && !x.rest ? (it.tm || '') : '');
+      if (isT && eff && normTm_(eff) !== normTm_(curT)) put(q[2], ci, normTm_(eff) || eff);
+      else if (isT && !eff && moved && curT) put(q[2], ci, '');
     });
   });
-  return { ok: true, cells: cells, changes: out.slice(0, 40) };
+  writes.forEach(function (w) {
+    var c = sh.getRange(r0 + 2 + w.row, c0 + w.ci), a1 = c.getA1Notation();
+    out.push(a1 + ' ' + (w.cur || '∅') + ' → ' + (w.w || '∅'));
+    if (dry) return;
+    c.setValue(w.w); c.setFontFamily('Arial').setFontSize(6).setHorizontalAlignment('center').setVerticalAlignment('middle').setWrap(true);
+    var note0 = String(nt[w.row][w.ci] || ''); c.setNote('[' + stamp + ' ' + who + ' 가이드 지침서 변경 · 대표 승인] 이전: ' + (w.cur || '(빈칸)') + (note0 ? '\n' + note0 : ''));
+  });
+  return { ok: true, cells: out.length, changes: out.slice(0, 40), dry: !!dry };
+}
+/* ── 일정 변경 승인 (11/29 대표): 가이드 적용 → 텔레그램 "기존 › 변경" + [✅ 승인 — 시트 반영] 버튼(이 웹앱 주소 ?shok=<슬러그>&t=<1회용>) → 누르면 shSync_ ── */
+function tgEsc_(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function chgNames_(D, ov, d) {
+  var M = {}; (D.days || []).forEach(function (x) { (x.items || []).forEach(function (it, i) { M[x.d + ':' + i] = it; }); });
+  function nm(it, x) { x = x || {}; var text = (x.rest && x.rest.text) || it.text, k = mealKey_(text), tm = (x.tm !== undefined ? x.tm : it.tm) || ''; return k ? ((k === 'l' ? '점심 ' : '저녁 ') + mealName_(text) + (tm ? ' ' + tm : '')) : shShort_(text).slice(0, 16); }
+  var base = (d.items || []).filter(function (it) { return !SH_SKIP_.test(it.text) || mealKey_(it.text); }).map(function (it) { return nm(it); });
+  var list = (ov && ov.days && ov.days[d.d]) || null;
+  var eff = list ? list.filter(function (x) { var it = M[x.r]; return it && (!SH_SKIP_.test(it.text) || mealKey_(it.text)); }).map(function (x) { return nm(M[x.r], x) + (x.note ? ' 📝' + String(x.note).slice(0, 30) : ''); }) : base;
+  return { base: base, eff: eff };
+}
+function chgAsk_(slug, D, ov, now) {
+  var P = PropertiesService.getScriptProperties(), tok = P.getProperty('TG_TOKEN'), chat = P.getProperty('TG_CHAT');
+  var g = (D.guide || {}), blocks = [];
+  (D.days || []).forEach(function (d) { var x = chgNames_(D, ov, d); if (x.base.join('›') !== x.eff.join('›')) blocks.push('<b>' + tgEsc_(d.label || d.d) + '</b>\n기존: ' + tgEsc_(x.base.join(' › ')) + '\n변경: ' + tgEsc_(x.eff.join(' › '))); });
+  var dry = null; try { dry = shSync_(slug, D, true); } catch (e) { dry = { ok: false, error: String(e) }; }
+  var cells = dry && dry.ok ? dry.cells : 0, t = Utilities.getUuid().replace(/-/g, '').slice(0, 16), kb = [];
+  if (cells) { P.setProperty('shpend:' + slug, JSON.stringify({ t: t, at: now })); kb.push([{ text: '✅ 승인 — 시트 반영 (' + cells + '칸)', url: EXEC_URL_ + '?shok=' + slug + '&t=' + t }]); }
+  else P.deleteProperty('shpend:' + slug);
+  kb.push([{ text: '📄 지침서 보기', url: 'https://arbatravelkorea.github.io/v/' + slug + '/?r=' + String(now).replace(/\D/g, '').slice(4) }]);
+  var txt = '📅 <b>일정 변경 — 승인 요청</b> (' + String(now).slice(11) + ')\n<b>' + tgEsc_(D.tripId) + '</b> · ' + tgEsc_(g.name || '') + ' 가이드\n\n' +
+    (!ov ? '↩ 원래 일정으로 되돌림\n' : blocks.length ? blocks.join('\n\n') + '\n' : '순서·시간 외 바뀐 일정 없음\n') +
+    '\n' + (dry && dry.ok ? (cells ? '📋 시트에서 바뀔 칸 ' + cells + '개\n' + tgEsc_(dry.changes.slice(0, 16).join('\n')) + (cells > 16 ? '\n…' : '') + '\n\n지침서에는 이미 반영됐습니다. 승인하면 Schedule-Tour가 바뀝니다.' : '📋 시트는 바꿀 칸 없음 (이미 같음)') : '⚠️ 시트 자동 반영 불가: ' + tgEsc_(dry && dry.error) + ' — 직접 고쳐야 합니다');
+  if (tok && chat) { try { UrlFetchApp.fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'post', payload: { chat_id: chat, text: txt.slice(0, 3900), parse_mode: 'HTML', disable_web_page_preview: 'true', reply_markup: JSON.stringify({ inline_keyboard: kb }) }, muteHttpExceptions: true }); } catch (e2) { } }
+  return { ok: !!(dry && dry.ok), cells: cells, error: dry && dry.error, pending: !!cells };
+}
+function shApprove_(slug, t) {
+  slug = String(slug || '').replace(/[^A-Za-z0-9_-]/g, '');
+  function page(h) { return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width,initial-scale=1"><div style="font:16px/1.6 -apple-system,sans-serif;padding:28px 20px;max-width:560px;margin:auto">' + h + '</div>').setTitle('ARBA 일정 변경 승인'); }
+  var P = PropertiesService.getScriptProperties(), pend = null; try { pend = JSON.parse(P.getProperty('shpend:' + slug) || 'null'); } catch (e) { }
+  if (!pend || !t || String(t) !== pend.t) return page('<h3>이미 처리됐거나 지난 승인 링크입니다</h3><p>가이드가 다시 변경하면 새 승인 요청이 텔레그램으로 옵니다.</p>');
+  var vj = voucherJson_(slug, 'ko'); if (!vj.ok) return page('<h3>지침서를 찾을 수 없습니다</h3>');
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var r; try { r = shSync_(slug, vj.data, false); } catch (err) { r = { ok: false, error: String(err) }; }
+    if (!r.ok) return page('<h3>⚠️ 시트 반영 실패</h3><p>' + tgEsc_(r.error) + '</p><p>링크는 그대로 다시 누를 수 있습니다.</p>');
+    P.deleteProperty('shpend:' + slug);
+    var now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'), log = []; try { log = JSON.parse(P.getProperty('chglog') || '[]'); } catch (x) { }
+    log.push({ at: now, slug: slug, trip: vj.data.tripId || '', by: '대표 승인', reset: false, diff: ['✅ 시트 반영 ' + r.cells + '칸'].concat(r.changes.slice(0, 12)), warn: [], imp: false, sheet: r.cells });
+    while (JSON.stringify(log).length > 8500 && log.length > 1) log.shift();
+    P.setProperty('chglog', JSON.stringify(log));
+    return page('<h3>✅ Schedule-Tour 반영 완료 — ' + r.cells + '칸</h3><p><b>' + tgEsc_(vj.data.tripId) + '</b></p><p style="font-size:14px;color:#444">' + r.changes.map(tgEsc_).join('<br>') + '</p><p style="font-size:13px;color:#888">바뀐 칸마다 메모에 이전 값을 남겼습니다. 이 창은 닫으셔도 됩니다.</p>');
+  } finally { lock.releaseLock(); }
 }
 /** 편집기에서 한 번 실행 → 시트 접근 권한 허용 (11/10) */
 function shAuth() { Logger.log(SpreadsheetApp.openById(OPS_SS_).getName()); }
