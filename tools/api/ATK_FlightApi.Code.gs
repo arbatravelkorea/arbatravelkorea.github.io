@@ -280,7 +280,7 @@ var SH_PLACE_ = [[/남이섬/, /nami/i, 'Nami'], [/별마당|스타필드/, /sta
   [/천제연/, /cheonjeyeon/i, 'Cheonjeyeon'], [/섭지/, /seopji/i, 'Seopjikoji'], [/성읍/, /seongeup/i, 'Seongeup'], [/김녕/, /gimnyeong/i, 'Gimnyeong']];
 var SH_MEAL_ = [[/통나무/, /tongnamu|통나무/i, 'Tongnamu'], [/신당동/, /sindang|신당/i, 'Ilovesindang'], [/EID|이드/, /^eid/i, 'EID'], [/고려삼계탕/, /goryeo|고려/i, 'Goryeo'], [/고삼이/, /gosam|고삼/i, 'Gosami'],
   [/캄풍쿠|깜풍/, /kampung|캄풍/i, 'Kampungku'], [/채움/, /chaeum|채움/i, 'Chaeum'], [/무진장/, /mujin|무진장/i, 'Mujinjang'], [/리틀인디아/, /little|리틀/i, 'LittleIndia'], [/부산집/, /busanjib|부산집/i, 'Busanjib'],
-  [/양국/, /yang ?good|양국/i, 'YangGood'], [/동문/, /dongmun|동문/i, 'Dongmun'], [/영희네/, /younghee|영희/i, 'Younghee']];
+  [/양국/, /yang ?good|양국/i, 'YangGood'], [/동문/, /dongmun|동문/i, 'Dongmun'], [/영희네/, /younghee|영희/i, 'Younghee'], [/체리가든/, /cherry|체리/i, 'CherryGarden']];
 function shTerms_(text, pool, list, poolOnly) {
   var out = []; text = String(text || '');
   list.forEach(function (a) { if (!a[0].test(text)) return; var m = pool.filter(function (v) { return a[1].test(v); }); if (!m.length && !poolOnly) m = [a[2]]; m.forEach(function (v) { if (out.indexOf(v) < 0) out.push(v); }); });
@@ -296,7 +296,12 @@ function shSync_(slug, D, dry) {
   hits.forEach(function (c) { var v = String(c.getValue()); if (!cell && (v === trip || v.indexOf(trip + ' ·') === 0)) cell = c; });
   if (!cell) return { ok: false, error: '시트에서 이 팀 블록을 못 찾음' };
   var r0 = cell.getRow(), c0 = cell.getColumn(), days = D.days || [], n = days.length;
-  var mr = cell.getMergedRanges(), wid = mr.length ? mr[0].getNumColumns() : 1; if (wid !== n) return { ok: false, error: '블록 ' + wid + '칸 ≠ 지침서 ' + n + '일 (가이드 일부 날짜 지침서는 자동 반영 안 됨)' };
+  var mr = cell.getMergedRanges(), wid = mr.length ? mr[0].getNumColumns() : 1;
+  // 지침서 날짜 → 블록 열: 1행 날짜(12/7)로 맞춤 → 일부 날짜만 맡는 교대 가이드 지침서도 반영 (11/29)
+  var hdr = sh.getRange(1, c0, 1, wid).getDisplayValues()[0].map(function (h) { var m = String(h).match(/(\d{1,2})\s*\/\s*(\d{1,2})/); return m ? (+m[1]) + '/' + (+m[2]) : ''; });
+  var cols = days.map(function (d) { return hdr.indexOf((+String(d.d).slice(5, 7)) + '/' + (+String(d.d).slice(8, 10))); });
+  if (cols.some(function (x) { return x < 0; })) { if (wid === n) cols = days.map(function (d, i) { return i; }); else return { ok: false, error: '블록 날짜와 지침서 날짜가 안 맞음 (블록 ' + wid + '칸 · 지침서 ' + n + '일)' }; }
+  n = wid;
   var rng = sh.getRange(r0 + 2, c0, 18, n), dv = rng.getDisplayValues(), nt = rng.getNotes(); // 행: 0~6 일정 · 14 L · 15 L시간 · 16 D · 17 D시간
   var ov = chgGet_(slug), rt = rtGet_(slug) || {}, M = {}, pool = [], mpool = [];
   for (var c = 0; c < n; c++) { for (var r = 0; r < 7; r++) { var v0 = dv[r][c]; if (v0 && pool.indexOf(v0) < 0) pool.push(v0); } [14, 16].forEach(function (r2) { var v1 = dv[r2][c]; if (v1 && mpool.indexOf(v1) < 0) mpool.push(v1); }); }
@@ -304,7 +309,8 @@ function shSync_(slug, D, dry) {
   days.forEach(function (d) { (d.items || []).forEach(function (it, i) { M[d.d + ':' + i] = it; if (mealKey_(it.text) || SH_SKIP_.test(it.text)) return; (it.sh || shTerms_(it.text, pool, SH_PLACE_, true)).forEach(function (v) { claimed[v] = 1; }); }); });
   var who = String((D.guide || {}).name || '가이드'), stamp = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MM/dd HH:mm'), out = [], writes = [];
   function put(row, ci, w) { var cur = dv[row][ci]; if (cur === w) return; writes.push({ row: row, ci: ci, w: w, cur: cur }); }
-  days.forEach(function (d, ci) {
+  days.forEach(function (d, di) {
+    var ci = cols[di];
     if (d.other && !d.unlock) return;
     var list = (ov && ov.days && ov.days[d.d]) || (d.items || []).map(function (it, i) { return { r: d.d + ':' + i }; });
     var changed = list.length !== (d.items || []).length || list.some(function (x, i) { return x.r !== d.d + ':' + i; });
