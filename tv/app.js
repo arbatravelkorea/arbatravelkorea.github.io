@@ -33,6 +33,8 @@
     var dt = d && d.d ? new Date(d.d + 'T00:00:00') : null;
     var t = String(c.text || ''), mm = t.match(/^(점심|저녁|아침|Lunch|Dinner|Breakfast)/), gim = !mm && /김밥|gimbap/i.test(t);
     if (gim) mm = [0, EN ? 'Breakfast' : '아침'];
+    if (c.sb) { var sg = (+px.total || 0) - (+px.inf || 0), sd = dt ? (EN ? dt.toDateString().slice(0, 10) : (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일(' + '일월화수목금토'.charAt(dt.getDay()) + ')') : '', st0 = /^\d\d:\d\d$/.test(c.tm || '') ? c.tm : '';
+      return '안녕하세요 사장님\n아르바트래블코리아 ' + (g.ko || g.name || '') + ' 가이드입니다.\n딸기체험 예약 부탁드립니다.\n\n· 날짜: ' + sd + '\n· 도착 예정: ' + st0 + '\n· 인원: ' + (sg > 0 ? sg + '명' : '') + ' (150g 체험)\n· 결제: 법인카드\n\n감사합니다.'; }
     if (!mm) return EN ? 'Hello,\nThis is ' + nm + ', tour guide from ARBA Travel' + (D.tripId ? ' (' + D.tripId + ')' : '') + '.' : '안녕하세요\n아르바트래블 ' + nm + ' 가이드입니다.' + (D.tripId ? '\n' + D.tripId + ' 팀 관련 연락드립니다.' : '');
     var meal = { 점심: 'L', Lunch: 'L', 저녁: 'D', Dinner: 'D', 아침: 'B', Breakfast: 'B' }[mm[1]];
     var dl = /배달|delivery/i.test(t), tl = +px.tl || 0, inf = +px.inf || 0, H = null, tm = /^\d\d:\d\d$/.test(c.tm || '') ? c.tm : '';
@@ -117,6 +119,29 @@
     var wm = document.createElement('div'); wm.id = 'atkwm'; wm.className = OWN ? 'wm own' : 'wm other'; wm.style.backgroundImage = svg(OWN ? 0.008 : 0.24, !OWN); document.body.appendChild(wm);
     var st = document.getElementById('atkwmp'); if (!st) { st = document.createElement('style'); st.id = 'atkwmp'; document.head.appendChild(st); }
     st.textContent = '@media print{#atkwm{background-image:' + svg(0.22, true) + ' !important;position:fixed;-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+  }
+  // 🍓 딸기체험 = 윤기네 유기농 딸기농장 (대표 2026-11-29: 올해는 윤기네만, 1인 12,000원 법인카드, 가이드가 미리 예약 — claude/tour_voucher/지침서규칙_딸기체험_윤기네.md)
+  var SB_RE = /딸기|strawberr/i, SB = { phone: '010-9918-8270', addr: '경기 남양주시 조안면 북한강로 545', photo: 'https://vvd.bz/cErR' };
+  function sbFix(it) {
+    if (!it || !SB_RE.test(String(it.text || ''))) return it;
+    var o = {}; for (var k in it) o[k] = it[k];
+    o.phone = SB.phone; o.sms = true; o.sb = 1; o.contact = ''; o.callLabel = EN ? 'Book' : '예약';
+    o.map = 'https://map.naver.com/p/search/' + encodeURIComponent(SB.addr);
+    o.note = (/윤기네|yungi/i.test(o.text) ? '' : (EN ? "Yungi's Organic Strawberry Farm · " : '윤기네 유기농 딸기농장 · ')) + (EN ? '150g cup · KRW 12,000 per person, company card · **book in advance**' : '체험 150g · 1인 12,000원 법인카드 · **미리 예약**');
+    return o;
+  }
+  function sbHtml() {
+    var r = EN
+      ? [['Tell the guests', ['Take off thick padded coats before entering', 'If you touch a strawberry, pick it', 'No eating in the field', 'Nothing in pockets']],
+         ['On-site sales (guests pay, cash · card +10%)', ['Organic strawberry jam, 2 jars — KRW 20,000', 'Strawberries, 1 pack (400g) — KRW 20,000']],
+         ['Commission', ['Jam and pack: KRW 5,000 each — 100% to the guide']],
+         ['Payment', ['Picking: KRW 12,000 per person (adult/child same), company card — group and private tours alike']]]
+      : [['손님 안내', ['두꺼운 롱패딩·외투는 벗어두고 입장', '한번 만진 딸기는 꼭 따기', '딸기밭에서 시식 금지', '주머니에 넣기 금지']],
+         ['현장 판매 (손님이 직접 결제 · 현금, 카드는 +10%)', ['유기농 딸기잼 2병 20,000원', '딸기 1팩(400g) 20,000원']],
+         ['커미션', ['잼·딸기 각 5,000원 — 100% 가이드님 수령']],
+         ['결제', ['체험비 1인 12,000원 (성인·아동 동일) 법인카드 — 단체·프라이빗 동일']]];
+    return '<details class="sbx"><summary>🍓 ' + (EN ? 'Strawberry farm guide' : '딸기체험 안내') + '</summary>' + r.map(function (g) { return '<b>' + esc(g[0]) + '</b><ul>' + g[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; }).join('') +
+      '<div>' + esc(SB.addr) + ' · <a target="_blank" rel="noopener" href="' + SB.photo + '">' + (EN ? '📷 Cup photo' : '📷 체험컵 사진') + '</a></div></details>';
   }
   function smsHref(c, d) { return 'sms:' + num(c.phone) + '?&body=' + encodeURIComponent(smsBody(c, d)); }
   function who(c, d) {
@@ -255,7 +280,7 @@
       var meals = d.meals || {};
       function mealSpan(i, key) { var mm = meals[key]; if (!mm) return '<span class="no">' + L.meal[i] + '</span>'; if (mm.ok === false) return '<span class="no">' + L.meal[i] + (mm.txt ? ' — ' + esc(mm.txt) : ' — ' + L.free) + '</span>'; return '<span class="' + (mm.alt ? 'alt' : '') + '">' + L.meal[i] + (mm.txt ? ' ' + esc(mm.txt) : '') + '</span>'; }
       h += '<details class="day" data-d="' + esc(d.d) + '" data-loc="' + esc(d.loc || D.loc || 'SEL') + '"><summary><span class="d" data-today="' + L.today + '">' + esc(d.label) + '</span><span class="s">' + esc(d.summary) + '</span><span class="ar">▶</span></summary><div class="body">' +
-        '<ul class="tl" data-d="' + esc(d.d) + '">' + (d.items || []).map(function (it, ii) { return '<li data-i="' + ii + '" data-r="' + esc(it._r || (d.d + ':' + ii)) + '"' + (it.chg ? ' class="chg"' : '') + (mealKey(it.text) && it.phone ? ' data-meal="1"' : '') + '><span class="tm">' + esc(it.tm || '') + '</span><span>' + esc(it.text) + (it.chg ? ' <span class="chgb" title="' + (EN ? 'changed by guide' : '가이드가 변경') + '">✎</span>' : '') + (it.cnote ? '<span class="x cnote">📝 ' + esc(it.cnote) + '</span>' : '') + who(it, d) + (it.x ? '<span class="x">' + nl(it.x).replace(/\*\*(.+?)\*\*/g, '<b class="imp">$1</b>') + '</span>' : '') + (it.jt && d.joint ? jointHtml(d.joint, d, it.jt, it) : '') + '</span></li>'; }).join('') + '</ul>' +
+        '<ul class="tl" data-d="' + esc(d.d) + '">' + (d.items || []).map(function (it, ii) { it = sbFix(it); return '<li data-i="' + ii + '" data-r="' + esc(it._r || (d.d + ':' + ii)) + '"' + (it.chg ? ' class="chg"' : '') + (mealKey(it.text) && it.phone ? ' data-meal="1"' : '') + '><span class="tm">' + esc(it.tm || '') + '</span><span>' + esc(it.text) + (it.chg ? ' <span class="chgb" title="' + (EN ? 'changed by guide' : '가이드가 변경') + '">✎</span>' : '') + (it.cnote ? '<span class="x cnote">📝 ' + esc(it.cnote) + '</span>' : '') + who(it, d) + (it.x ? '<span class="x">' + nl(it.x).replace(/\*\*(.+?)\*\*/g, '<b class="imp">$1</b>') + '</span>' : '') + (it.sb ? sbHtml() : '') + (it.jt && d.joint ? jointHtml(d.joint, d, it.jt, it) : '') + '</span></li>'; }).join('') + '</ul>' +
         (D.reorder ? '<div class="reo"><button type="button" class="rbtn" data-reo="' + esc(d.d) + '">✏️ ' + (EN ? 'Change order' : '순서 바꾸기') + '</button><span class="rst" data-rst="' + esc(d.d) + '"></span></div>' : '') +
         '<div class="row"><span class="i">🍽</span><div class="meal">' + mealSpan(0, 'b') + mealSpan(1, 'l') + mealSpan(2, 'd') + '</div></div>' +
         (d.move ? '<div class="row"><span class="i">🚐</span><div>' + esc(d.move) + who(d.moveWho, d) + (d.moveSub ? '<br><span class="x">' + esc(d.moveSub) + '</span>' : '') + '</div></div>' : '') +

@@ -138,3 +138,5 @@ ul.memo li::marker{color:var(--red)}
 .wm{position:fixed;inset:0;pointer-events:none;z-index:45;background-repeat:repeat}.secure{margin:18px 2px 28px;padding:12px 14px;border:1px solid #E7D6DB;border-radius:10px;background:#FBF4F6;font-size:12.5px;line-height:1.6;color:#6b5560}.secure span{color:#999}
 
 .live .est.late{color:var(--red);font-weight:900}.live .latebox{background:var(--pink-bg);outline:2px solid var(--red)}.live .latebox small{color:var(--red);font-weight:800}
+
+.sbx{display:block;margin-top:6px;border:1px solid var(--line,#e5e5e5);border-radius:10px;padding:6px 10px;font-size:.92em;font-weight:400}.sbx summary{cursor:pointer;font-weight:700;color:var(--red)}.sbx b{display:block;margin-top:8px}.sbx ul{margin:2px 0 0;padding-left:18px;list-style:disc}.sbx li{display:list-item;padding:1px 0;border:0;font-size:13px}.sbx div{margin-top:8px;color:var(--mut);font-size:13px}
