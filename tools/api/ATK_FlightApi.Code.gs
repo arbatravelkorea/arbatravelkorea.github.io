@@ -160,7 +160,7 @@ function doPost(e) {
   var r;
   try {
     var b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (b.act === 'chg') r = chgSave_(b); else if (b.act === 'rt') r = rtSave_(b); else r = { ok: false, error: 'act' };
+    if (b.act === 'chg') r = chgSave_(b); else if (b.act === 'rt') r = rtSave_(b); else if (b.act === 'vivmail') r = vivMail_(b); else r = { ok: false, error: 'act' };
   } catch (err) { r = { ok: false, error: String(err) }; }
   return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -432,3 +432,37 @@ function gexp_(slug, D) {
   cache.put(ck, JSON.stringify(r2), 21600);
   return r2;
 }
+
+// ✉️ 비발디 여행사 확인증 — 회사 메일로 바로 발송 (대표 2026-11-29: 매표소가 종이를 요구할 때 가이드가 버튼 한 번으로)
+// 가이드 본인 확인 = 지침서 가이드 휴대폰 뒤 4자리(일정 변경과 같음) · 비발디 일정이 있는 지침서만 · 지침서당 하루 5통 · 회사로 숨은 사본
+var VIV_BCC_ = 'korea@arbatravel.com';
+function vivMail_(b) {
+  var slug = String(b.slug || '').replace(/[^A-Za-z0-9_-]/g, '');
+  var vj = voucherJson_(slug, 'ko'); if (!vj.ok) return { ok: false, error: 'voucher' };
+  var D = vj.data || {}, g = D.guide || {}, ph = String(g.phone || '').replace(/\D/g, '');
+  if (!ph || String(b.pin || '').replace(/\D/g, '') !== ph.slice(-4)) return { ok: false, error: 'pin' };
+  var to = String(b.to || '').trim();
+  if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(to) || to.length > 120) return { ok: false, error: 'to' };
+  var date = String(b.date || ''), day = (D.days || []).filter(function (x) { return x.d === date; })[0];
+  var has = day && (day.items || []).some(function (it) { return /비발디|vivaldi|스노위|snowy|스키/i.test(String(it.text || '')); });
+  if (!has) return { ok: false, error: 'date' };
+  var m = String(b.png || '').match(/^data:image\/png;base64,([A-Za-z0-9+\/=]+)$/);
+  if (!m || m[1].length > 2000000) return { ok: false, error: 'png' };
+  var ski = parseInt(b.ski, 10) || 0, snow = parseInt(b.snow, 10) || 0; if (ski < 0 || snow < 0 || ski + snow < 1 || ski + snow > 400) return { ok: false, error: 'pax' };
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var P = PropertiesService.getScriptProperties(), k = 'vm:' + slug + ':' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd'), cnt = parseInt(P.getProperty(k), 10) || 0;
+    if (cnt >= 5) return { ok: false, error: 'limit' };
+    var dl = date.replace(/-/g, '.'), blob = Utilities.newBlob(Utilities.base64Decode(m[1]), 'image/png', 'ARBA_Vivaldi_' + date + '.png');
+    var esc = function (t) { return String(t || '').replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
+    var rows = [['Booking No.', '57071300'], ['여행사', '아르바트래블 (ARBA Travel Korea) · 대표 문병준 010-9744-4574'], ['방문일', dl], ['가이드', esc(g.name) + ' ' + esc(g.phone)], ['인원', '스키(렌탈+무빙워크) ' + ski + '명 · 스노위랜드 ' + snow + '명']];
+    var html = '<p>안녕하세요, 아르바트래블입니다.<br>비발디파크 인바운드 여행사 확인증을 보내드립니다. (첨부 파일)</p><table cellpadding="6" style="border-collapse:collapse;font-size:14px">' +
+      rows.map(function (r) { return '<tr><td style="border:1px solid #ccc;background:#f6f6f6"><b>' + r[0] + '</b></td><td style="border:1px solid #ccc">' + r[1] + '</td></tr>'; }).join('') +
+      '</table><p>확인이 필요하시면 대표 문병준 010-9744-4574 로 연락 부탁드립니다.<br>감사합니다.</p><p style="color:#888;font-size:12px">ARBA Travel Korea · korea@arbatravel.com</p>';
+    MailApp.sendEmail({ to: to, bcc: VIV_BCC_, replyTo: VIV_BCC_, name: 'ARBA Travel Korea', subject: '[아르바트래블] 비발디파크 인바운드 여행사 확인증 · ' + dl + ' · Booking No. 57071300', htmlBody: html, attachments: [blob] });
+    P.setProperty(k, String(cnt + 1));
+    return { ok: true, left: 4 - cnt };
+  } finally { lock.releaseLock(); }
+}
+// 편집기에서 한 번 실행 → 메일 발송 권한 승인 (대표가 직접). 실제 메일은 보내지 않음
+function vivMailAuth() { return MailApp.getRemainingDailyQuota(); }

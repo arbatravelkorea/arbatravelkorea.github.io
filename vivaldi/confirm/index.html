@@ -33,7 +33,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
 @media print{body{background:#fff}.top,.live,.wm,.note,.hint,.ov{display:none!important}.wrap{max-width:none;padding:0}.doc{border:0;width:100%}.doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:0}}
 .top .btns{display:flex;gap:6px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:50;overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
-.ov[hidden]{display:none}#ovk:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:10px}.ov .row a.go{background:#FEE500;font-size:16px;padding:14px 18px}.ov img{width:auto;max-width:100%;max-height:72vh;background:#fff;border-radius:6px;-webkit-touch-callout:default;user-select:auto}
+.ov[hidden]{display:none}#ovk:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:10px}.ov .row .go{background:#C4202F;color:#fff;font-size:16px;padding:12px 22px}.mf{background:#fff;color:#1C1716;border-radius:14px;padding:18px 16px;width:100%;max-width:420px;margin-top:8vh;display:flex;flex-direction:column;gap:10px}.mf label{font-size:13px;font-weight:700;display:flex;flex-direction:column;gap:4px}.mf input{font:inherit;font-size:16px;border:1px solid #D9D2CE;border-radius:9px;padding:10px;min-height:44px}.mf .mx{color:#6b625e;font-size:13px;margin:0;text-align:left}.mf .mmsg{font-size:14px;font-weight:700;min-height:20px}.mf .row button{border:1px solid #D9D2CE}.ov img{width:auto;max-width:100%;max-height:72vh;background:#fff;border-radius:6px;-webkit-touch-callout:default;user-select:auto}
 .ov p{color:#fff;font-size:14.5px;line-height:1.55;margin:0;max-width:560px;text-align:center}.ov .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .ov .row a,.ov .row button{font:inherit;font-size:14px;font-weight:800;border:0;border-radius:10px;padding:10px 14px;background:#fff;color:#1C1716;text-decoration:none}
 </style></head><body>
@@ -57,11 +57,16 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
     <div class="live"><span><i></i>ARBA Travel Korea · 실시간 화면</span><span id="clock"></span></div>
   </div>
   <div class="ov" id="ov" hidden>
-    <p><b>카카오톡 안에서는 보내기가 막혀 있습니다.</b><br>아래 노란 버튼을 누르면 휴대폰 브라우저(Chrome·Safari)에서 이 확인증이 다시 열립니다. 거기서 <b>✉️ 메일로 보내기</b>를 누르고 메일 앱을 고르세요.</p>
-    <div class="row"><a class="go" id="ovext">🌐 브라우저로 열어서 보내기</a></div>
-    <div class="row"><button type="button" id="ovclose">닫기</button></div>
+    <div class="mf">
+      <b style="font-size:17px">✉️ 확인증 메일로 보내기</b>
+      <p class="mx">회사 메일(korea@arbatravel.com)에서 확인증이 첨부되어 바로 발송됩니다.</p>
+      <label>매표소 메일 주소<input id="mto" type="email" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="매표소가 알려 준 주소"></label>
+      <label id="mpinw">가이드님 휴대폰 번호 뒤 4자리<input id="mpin" inputmode="numeric" maxlength="4" placeholder="0000"></label>
+      <div class="mmsg" id="mmsg"></div>
+      <div class="row"><button type="button" id="mgo" class="go">보내기</button><button type="button" id="ovclose">닫기</button></div>
+    </div>
   </div>
-  <p class="hint">매표소에는 이 화면을 그대로 보여주세요. 종이를 요구하면 <b>✉️ 메일로 보내기</b>를 눌러 매표소가 알려 주는 메일 주소로 보냅니다.<br><b>매표소에서 받아주지 않으면 바로 대표님께 전화하세요.</b> 인원이 바뀌면 왼쪽 위 <b>인원 수정</b>에서 숫자를 고치고 다시 열면 됩니다.</p>
+  <p class="hint">매표소에는 이 화면을 그대로 보여주세요. 종이를 요구하면 <b>✉️ 메일로 보내기</b>를 눌러 매표소가 알려 주는 메일 주소를 넣으면, 회사 메일에서 확인증이 바로 발송됩니다.<br><b>매표소에서 받아주지 않으면 바로 대표님께 전화하세요.</b> 인원이 바뀌면 왼쪽 위 <b>인원 수정</b>에서 숫자를 고치고 다시 열면 됩니다.</p>
   <div class="hint" style="margin-top:8px"><a class="btn" href="tel:01097444574" style="display:inline-block;text-decoration:none">📞 대표님께 전화 (문병준 010-9744-4574)</a></div>
 </div>
 <script src="../viv.js?v=6"></script>
@@ -96,17 +101,25 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
       c.toBlob(cb,'image/png');
     }; bg.src='form.png';
   }
-  // 종이를 요구할 때: 메일로 보내기만 (휴대폰 공유 창 → 메일 앱). 카카오톡 안에서는 공유가 막혀 있어 기본 브라우저로 먼저 넘김. 매표소가 거부하면 대표에게 전화 (대표 2026-11-29)
-  var KAKAO=/KAKAOTALK/i.test(navigator.userAgent);
-  function extUrl(){return location.origin+location.pathname+'?v='+encodeURIComponent(VIV.slug)+(S.date?'&d='+S.date:'')+'&s='+VIV.pack(S)+'&go=1'}
-  function fail(){$('note').hidden=false;$('note').innerHTML='⚠️ 이 휴대폰에서는 메일로 보내기가 열리지 않습니다. 매표소에 이 화면을 보여주고, 받아주지 않으면 <b>대표님께 전화</b>해 주세요 (010-9744-4574).';window.scrollTo(0,0)}
+  // 종이를 요구할 때: 회사 메일로 바로 발송 (서버가 보냄 — 카카오톡 안에서도 됨). 본인 확인 = 휴대폰 뒤 4자리(한 번 맞으면 이 휴대폰에 기억). 매표소가 거부하면 대표에게 전화 (대표 2026-11-29)
+  var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}};
+  function mm(t,ok){$('mmsg').textContent=t;$('mmsg').style.color=ok?'#1E8E5A':'#C4202F'}
   $('ovclose').onclick=function(){$('ov').hidden=true};
-  $('send').onclick=function(){ if(KAKAO){$('ovext').href='kakaotalk://web/openExternal?url='+encodeURIComponent(extUrl());$('ov').hidden=false;return} var b=this; b.disabled=true; toBlob(function(blob){ b.disabled=false;
-    var name='ARBA_Vivaldi_'+(S.date||'')+'.png', f; try{f=new File([blob],name,{type:'image/png'})}catch(e){}
-    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'비발디파크 인바운드 여행사 확인증',text:'아르바트래블(Booking No. 57071300) 여행사 확인증입니다.'}).catch(function(e){if(!e||e.name!=='AbortError')fail()})}
-    else fail()
-  })};
-  if(new URLSearchParams(location.search).get('go')&&!KAKAO){$('note').hidden=false;$('note').innerHTML='✅ 브라우저에서 열렸습니다. 오른쪽 위 <b>✉️ 메일로 보내기</b>를 누르고 메일 앱을 고르세요.';var _d=draw;draw=function(){var t=$('note').innerHTML;_d();if($('note').hidden){$('note').hidden=false;$('note').innerHTML=t}}}
+  $('send').onclick=function(){ var c=VIV.calc(S); if(!S.date||!S.guide||!c.total){window.scrollTo(0,0);return}
+    $('mto').value=LS('atk:viv:mailto'); var pin=LS('atk:viv:pin:'+VIV.slug); $('mpin').value=pin; $('mpinw').hidden=!!pin; mm(''); $('mgo').disabled=false; $('mgo').textContent='보내기'; $('ov').hidden=false; if(!$('mto').value)$('mto').focus() };
+  $('mgo').onclick=function(){ var b=this, to=$('mto').value.trim(), pin=$('mpin').value.replace(/\D/g,'');
+    if(!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(to))return mm('메일 주소를 확인해 주세요.');
+    if(pin.length!==4){$('mpinw').hidden=false;return mm('휴대폰 번호 뒤 4자리를 넣어 주세요.')}
+    b.disabled=true; mm('보내는 중…',1);
+    toBlob(function(blob){var r=new FileReader(); r.onload=function(){ var c=VIV.calc(S);
+      fetch(VIV.API,{method:'POST',body:JSON.stringify({act:'vivmail',slug:VIV.slug,pin:pin,to:to,date:S.date,ski:c.ski,snow:c.snow,png:r.result})}).then(function(x){return x.json()}).then(function(j){
+        if(j&&j.ok){LS('atk:viv:mailto',to);LS('atk:viv:pin:'+VIV.slug,pin);b.textContent='✅ 보냈습니다';mm('✅ '+to+' 로 보냈습니다. 매표소에 메일을 확인해 달라고 말씀해 주세요.',1);return}
+        b.disabled=false; var e=(j&&j.error)||'';
+        if(e==='pin'){LS('atk:viv:pin:'+VIV.slug,'');$('mpinw').hidden=false;return mm('휴대폰 번호 뒤 4자리가 맞지 않습니다.')}
+        mm(e==='to'?'메일 주소를 확인해 주세요.':e==='limit'?'오늘 보낼 수 있는 횟수(5통)를 넘었습니다. 대표님께 전화해 주세요.':'보내지 못했습니다. 다시 눌러 보고, 안 되면 대표님께 전화해 주세요 (010-9744-4574).')
+      }).catch(function(){b.disabled=false;mm('인터넷 연결을 확인하고 다시 눌러 주세요.')})
+    }; r.readAsDataURL(blob)})
+  };
   draw(); VIV.prefill(S,function(s){S=s;draw()});
 })();
 </script>
