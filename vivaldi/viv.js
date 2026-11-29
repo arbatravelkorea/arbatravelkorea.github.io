@@ -28,6 +28,13 @@
       var D = (j && j.data) || {}, g = D.guide || {};
       if (!s._pf) { if (!s.guide) s.guide = g.name || ''; if (!s.gphone) s.gphone = g.phone || ''; }
       s.trip = D.tripId || ''; s._pf = 1;
+      // 단체/프라이빗 구분 (안내문이 달라짐): 자료에 tourType 이 있으면 그대로, 없으면 /JT/ · 인솔자 있음 · 15명 이상 = 단체
+      var px = D.pax || {};
+      s.kind = D.tourType === 'group' || D.tourType === 'private' ? D.tourType : ((/\/JT\//.test(D.tripId || '') || n(px.tl) > 0 || n(px.total) >= 15) ? 'group' : 'private');
+      // 그날 점심 포함 여부 (프라이빗 안내용)
+      var dy = (D.days || []).filter(function (x) { return x.d === s.date; })[0], lt = dy ? String(((dy.meals || {}).l || {}).txt || '') : '';
+      if (!lt && dy) (dy.items || []).forEach(function (it) { if (/^(점심|Lunch)\s*[—–-]/.test(it.text || '')) lt = it.text; });
+      s.lunch = !dy || !lt ? '' : (/불포함|손님 결제|not included|own expense|excluded/i.test(lt) ? 'exc' : 'inc');
       var V = D.viv || null; if (V && s.date && V[s.date]) V = V[s.date]; else if (V && V.ski == null && V.snow == null) V = null;
       if (V) {
         var sv = s._sv || {};

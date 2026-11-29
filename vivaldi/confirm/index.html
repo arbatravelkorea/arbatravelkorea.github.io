@@ -29,10 +29,15 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
 .live{position:absolute;left:0;right:0;bottom:0;background:var(--red);color:#fff;font-size:2.3cqw;font-weight:700;padding:.8cqw 2cqw;display:flex;justify-content:space-between;gap:8px}
 .live i{font-style:normal;display:inline-block;width:1.6cqw;height:1.6cqw;border-radius:50%;background:#fff;margin-right:1cqw;animation:bl 1s steps(2) infinite}
 @keyframes bl{50%{opacity:.2}}
-@media print{body{background:#fff}.top,.live,.wm,.note,.hint{display:none!important}.wrap{max-width:none;padding:0}.doc{border:0;width:100%}@page{size:A4;margin:0}}
+@media print{body{background:#fff}.top,.live,.wm,.note,.hint,.ov{display:none!important}.wrap{max-width:none;padding:0}.doc{border:0;width:100%}@page{size:A4;margin:0}}
+.top .btns{display:flex;gap:6px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:50;overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ov[hidden]{display:none}.ov img{width:100%;max-width:560px;background:#fff;border-radius:6px;-webkit-touch-callout:default;user-select:auto}
+.ov p{color:#fff;font-size:14.5px;line-height:1.55;margin:0;max-width:560px;text-align:center}.ov .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ov .row a,.ov .row button{font:inherit;font-size:14px;font-weight:800;border:0;border-radius:10px;padding:10px 14px;background:#fff;color:#1C1716;text-decoration:none}
 </style></head><body>
 <div class="wrap">
-  <div class="top"><a id="back" href="../">‹ 인원 수정 · 진행 방법</a><button class="btn" id="send">📤 메일·팩스로 보내기</button></div>
+  <div class="top"><a id="back" href="../">‹ 인원 수정 · 진행 방법</a><span class="btns"><button class="btn" id="saveimg">🖼 이미지로 저장</button><button class="btn" id="send">📤 보내기</button></span></div>
   <div class="note" id="note" hidden></div>
   <div class="doc" id="doc">
     <div class="wm" id="wm"></div>
@@ -50,9 +55,15 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
     <div class="stamp" id="stamp"></div>
     <div class="live"><span><i></i>ARBA Travel Korea · 실시간 화면</span><span id="clock"></span></div>
   </div>
-  <p class="hint">매표소에는 이 화면을 그대로 보여주세요. 종이를 요구하면 <b>메일·팩스로 보내기</b>를 눌러 매표소가 알려 주는 메일 주소로 보내거나, 모바일팩스 앱을 골라 팩스로 보냅니다. 인원이 바뀌면 왼쪽 위 <b>인원 수정</b>에서 숫자를 고치고 다시 열면 됩니다.</p>
+  <div class="ov" id="ov" hidden>
+    <p><b>사진을 꾹 누르면</b> 「이미지 저장」이 나옵니다.<br>저장한 뒤 메일이나 모바일팩스 앱에서 사진첩의 이 사진을 골라 보내세요.</p>
+    <img id="ovimg" alt="비발디파크 여행사 확인증">
+    <div class="row"><button type="button" id="ovprint">🖨 인쇄 · PDF로 저장</button><a id="ovext" hidden>🌐 다른 브라우저로 열기</a><button type="button" id="ovclose">닫기</button></div>
+    <p id="ovtip" style="font-size:13px;opacity:.85"></p>
+  </div>
+  <p class="hint">매표소에는 이 화면을 그대로 보여주세요. 종이를 요구하면 <b>🖼 이미지로 저장</b>을 눌러 사진첩에 저장한 뒤, 매표소가 알려 주는 메일 주소로 보내거나 모바일팩스 앱에서 그 사진을 골라 팩스로 보냅니다 (호텔 프런트·편의점에서 인쇄도 가능). 인원이 바뀌면 왼쪽 위 <b>인원 수정</b>에서 숫자를 고치고 다시 열면 됩니다.</p>
 </div>
-<script src="../viv.js?v=4"></script>
+<script src="../viv.js?v=5"></script>
 <script>
 (function(){
   var S=VIV.load(), $=function(i){return document.getElementById(i)}, STAMP=null;
@@ -84,10 +95,17 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
       c.toBlob(cb,'image/png');
     }; bg.src='form.png';
   }
+  // 종이를 요구할 때: ① 이미지로 저장(사진을 꾹 눌러 저장 — 카카오톡 안 브라우저에서도 됨) ② 공유 창 ③ 인쇄·PDF
+  var KAKAO=/KAKAOTALK/i.test(navigator.userAgent);
+  function showImg(msg){toBlob(function(blob){var r=new FileReader(); r.onload=function(){ $('ovimg').src=r.result; $('ovtip').textContent=msg||(KAKAO?'카카오톡 안에서 열면 공유·인쇄가 막혀 있습니다. 사진 저장이 안 되면 「다른 브라우저로 열기」를 눌러 주세요.':''); $('ovext').hidden=!KAKAO; $('ov').hidden=false}; r.readAsDataURL(blob)})}
+  $('ovext').href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+  $('ovclose').onclick=function(){$('ov').hidden=true};
+  $('ovprint').onclick=function(){$('ov').hidden=true; setTimeout(function(){try{window.print()}catch(e){}},200)};
+  $('saveimg').onclick=function(){showImg()};
   $('send').onclick=function(){var b=this; b.disabled=true; toBlob(function(blob){ b.disabled=false;
-    var name='ARBA_Vivaldi_확인증_'+(S.date||'')+'.png', f=new File([blob],name,{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'비발디파크 인바운드 여행사 확인증',text:'아르바트래블(Booking No. 57071300) 여행사 확인증입니다.'}).catch(function(){})}
-    else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();$('note').hidden=false;$('note').textContent='이 기기는 바로 보내기가 안 되어 확인증 이미지를 저장했습니다. 메일이나 모바일팩스 앱에 첨부해 보내주세요.'}
+    var name='ARBA_Vivaldi_'+(S.date||'')+'.png', f; try{f=new File([blob],name,{type:'image/png'})}catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'비발디파크 인바운드 여행사 확인증',text:'아르바트래블(Booking No. 57071300) 여행사 확인증입니다.'}).catch(function(e){if(!e||e.name!=='AbortError')showImg('이 휴대폰은 바로 보내기가 안 됩니다. 사진을 꾹 눌러 저장한 뒤 첨부해 보내주세요.')})}
+    else showImg('이 휴대폰은 바로 보내기가 안 됩니다. 사진을 꾹 눌러 저장한 뒤 메일이나 모바일팩스 앱에 첨부해 보내주세요.')
   })};
   draw(); VIV.prefill(S,function(s){S=s;draw()});
 })();
