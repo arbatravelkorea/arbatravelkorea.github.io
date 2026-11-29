@@ -15,8 +15,9 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
 .btn{margin-left:auto;min-height:40px;border-radius:10px;border:1px solid var(--red);background:var(--red);color:#fff;font-weight:800;font-size:14.5px;font-family:inherit;padding:0 14px}
 .note{background:#FFF4D6;color:#8A5A00;border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.5;margin-bottom:8px}
 .hint{font-size:12.5px;color:var(--mut);line-height:1.5;margin:8px 2px 0}
-.doc{position:relative;width:100%;aspect-ratio:1075/1520;background:#fff url(form.png) center/100% 100% no-repeat;border:1px solid var(--line);overflow:hidden;container-type:inline-size}
+.doc{position:relative;width:100%;aspect-ratio:1075/1520;background:#fff;border:1px solid var(--line);overflow:hidden;container-type:inline-size}
 .doc .v{position:absolute;transform:translate(-50%,-50%);font-weight:700;color:#111;white-space:nowrap;font-size:2.5cqw;text-align:center;line-height:1.25}
+.doc .formimg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .doc .big{font-size:3.6cqw;font-weight:800}
 .doc .bk{font-size:3cqw;letter-spacing:.06em}
 .doc .stamp{position:absolute;left:68%;top:84.4%;width:10.5cqw;height:10.5cqw;transform:translate(-50%,-50%)}
@@ -29,7 +30,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
 .live{position:absolute;left:0;right:0;bottom:0;background:var(--red);color:#fff;font-size:2.3cqw;font-weight:700;padding:.8cqw 2cqw;display:flex;justify-content:space-between;gap:8px}
 .live i{font-style:normal;display:inline-block;width:1.6cqw;height:1.6cqw;border-radius:50%;background:#fff;margin-right:1cqw;animation:bl 1s steps(2) infinite}
 @keyframes bl{50%{opacity:.2}}
-@media print{body{background:#fff}.top,.live,.wm,.note,.hint,.ov{display:none!important}.wrap{max-width:none;padding:0}.doc{border:0;width:100%}@page{size:A4;margin:0}}
+@media print{body{background:#fff}.top,.live,.wm,.note,.hint,.ov{display:none!important}.wrap{max-width:none;padding:0}.doc{border:0;width:100%}.doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:0}}
 .top .btns{display:flex;gap:6px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:50;overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .ov[hidden]{display:none}#ovk:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:10px}.ov .row a.go{background:#FEE500;font-size:16px;padding:14px 18px}.ov img{width:auto;max-width:100%;max-height:72vh;background:#fff;border-radius:6px;-webkit-touch-callout:default;user-select:auto}
@@ -37,10 +38,10 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
 .ov .row a,.ov .row button{font:inherit;font-size:14px;font-weight:800;border:0;border-radius:10px;padding:10px 14px;background:#fff;color:#1C1716;text-decoration:none}
 </style></head><body>
 <div class="wrap">
-  <div class="top"><a id="back" href="../">‹ 인원 수정 · 진행 방법</a><span class="btns"><button class="btn" id="saveimg">🖼 이미지로 저장</button><button class="btn" id="send">📤 보내기</button></span></div>
+  <div class="top"><a id="back" href="../">‹ 인원 수정 · 진행 방법</a><button class="btn" id="send">✉️ 메일로 보내기</button></div>
   <div class="note" id="note" hidden></div>
   <div class="doc" id="doc">
-    <div class="wm" id="wm"></div>
+    <img class="formimg" src="form.png" alt=""><div class="wm" id="wm"></div>
     <span class="v bk" style="left:74%;top:10.9%">57071300</span>
     <span class="v" style="left:28.8%;top:35.3%">아르바트래블<br>문병준</span>
     <span class="v" id="o-date" style="left:47.8%;top:35.3%"></span>
@@ -56,17 +57,12 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
     <div class="live"><span><i></i>ARBA Travel Korea · 실시간 화면</span><span id="clock"></span></div>
   </div>
   <div class="ov" id="ov" hidden>
-    <div id="ovk" hidden>
-      <p><b>카카오톡 안에서는 저장·보내기가 막혀 있습니다.</b><br>아래 노란 버튼을 누르면 휴대폰 브라우저(Chrome·Safari)에서 이 확인증이 다시 열립니다. 거기서 <b>📤 보내기</b>를 누르면 메일·모바일팩스 앱을 고를 수 있습니다.</p>
-      <div class="row"><a class="go" id="ovext">🌐 브라우저로 열어서 보내기</a></div>
-      <p style="font-size:13px;opacity:.85">버튼이 안 되면: 아래 확인증이 화면에 다 보이는 상태에서 <b>화면 캡처</b> → 사진첩의 캡처를 메일·모바일팩스 앱에서 골라 보내세요.</p>
-    </div>
-    <p id="ovn"><b>사진을 꾹 누르면</b> 「이미지 저장」이 나옵니다.<br>저장한 뒤 메일이나 모바일팩스 앱에서 사진첩의 이 사진을 골라 보내세요.</p>
-    <img id="ovimg" alt="비발디파크 여행사 확인증">
-    <div class="row"><button type="button" id="ovprint">🖨 인쇄 · PDF로 저장</button><button type="button" id="ovclose">닫기</button></div>
-    <p id="ovtip" style="font-size:13px;opacity:.85"></p>
+    <p><b>카카오톡 안에서는 보내기가 막혀 있습니다.</b><br>아래 노란 버튼을 누르면 휴대폰 브라우저(Chrome·Safari)에서 이 확인증이 다시 열립니다. 거기서 <b>✉️ 메일로 보내기</b>를 누르고 메일 앱을 고르세요.</p>
+    <div class="row"><a class="go" id="ovext">🌐 브라우저로 열어서 보내기</a></div>
+    <div class="row"><button type="button" id="ovclose">닫기</button></div>
   </div>
-  <p class="hint">매표소에는 이 화면을 그대로 보여주세요. 종이를 요구하면 <b>📤 보내기</b>를 눌러 매표소가 알려 주는 메일 주소로 보내거나 모바일팩스 앱을 골라 팩스로 보냅니다. 카카오톡에서 연 화면이면 브라우저로 여는 버튼이 먼저 나옵니다. 인원이 바뀌면 왼쪽 위 <b>인원 수정</b>에서 숫자를 고치고 다시 열면 됩니다.</p>
+  <p class="hint">매표소에는 이 화면을 그대로 보여주세요. 종이를 요구하면 <b>✉️ 메일로 보내기</b>를 눌러 매표소가 알려 주는 메일 주소로 보냅니다.<br><b>매표소에서 받아주지 않으면 바로 대표님께 전화하세요.</b> 인원이 바뀌면 왼쪽 위 <b>인원 수정</b>에서 숫자를 고치고 다시 열면 됩니다.</p>
+  <div class="hint" style="margin-top:8px"><a class="btn" href="tel:01097444574" style="display:inline-block;text-decoration:none">📞 대표님께 전화 (문병준 010-9744-4574)</a></div>
 </div>
 <script src="../viv.js?v=6"></script>
 <script>
@@ -100,20 +96,17 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
       c.toBlob(cb,'image/png');
     }; bg.src='form.png';
   }
-  // 종이를 요구할 때: ① 이미지로 저장(사진을 꾹 눌러 저장 — 카카오톡 안 브라우저에서도 됨) ② 공유 창 ③ 인쇄·PDF
-  var KAKAO=/KAKAOTALK/i.test(navigator.userAgent), INAPP=KAKAO||/NAVER\(inapp|Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+  // 종이를 요구할 때: 메일로 보내기만 (휴대폰 공유 창 → 메일 앱). 카카오톡 안에서는 공유가 막혀 있어 기본 브라우저로 먼저 넘김. 매표소가 거부하면 대표에게 전화 (대표 2026-11-29)
+  var KAKAO=/KAKAOTALK/i.test(navigator.userAgent);
   function extUrl(){return location.origin+location.pathname+'?v='+encodeURIComponent(VIV.slug)+(S.date?'&d='+S.date:'')+'&s='+VIV.pack(S)+'&go=1'}
-  function showImg(msg){toBlob(function(blob){var r=new FileReader(); r.onload=function(){ $('ovimg').src=r.result; $('ovtip').textContent=msg||'';
-    $('ovk').hidden=!KAKAO; $('ovn').hidden=KAKAO; $('ovprint').hidden=INAPP; if(KAKAO)$('ovext').href='kakaotalk://web/openExternal?url='+encodeURIComponent(extUrl()); $('ov').hidden=false}; r.readAsDataURL(blob)})}
+  function fail(){$('note').hidden=false;$('note').innerHTML='⚠️ 이 휴대폰에서는 메일로 보내기가 열리지 않습니다. 매표소에 이 화면을 보여주고, 받아주지 않으면 <b>대표님께 전화</b>해 주세요 (010-9744-4574).';window.scrollTo(0,0)}
   $('ovclose').onclick=function(){$('ov').hidden=true};
-  $('ovprint').onclick=function(){$('ov').hidden=true; setTimeout(function(){try{window.print()}catch(e){}},200)};
-  $('saveimg').onclick=function(){showImg()};
-  $('send').onclick=function(){ if(KAKAO)return showImg(); var b=this; b.disabled=true; toBlob(function(blob){ b.disabled=false;
+  $('send').onclick=function(){ if(KAKAO){$('ovext').href='kakaotalk://web/openExternal?url='+encodeURIComponent(extUrl());$('ov').hidden=false;return} var b=this; b.disabled=true; toBlob(function(blob){ b.disabled=false;
     var name='ARBA_Vivaldi_'+(S.date||'')+'.png', f; try{f=new File([blob],name,{type:'image/png'})}catch(e){}
-    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'비발디파크 인바운드 여행사 확인증',text:'아르바트래블(Booking No. 57071300) 여행사 확인증입니다.'}).catch(function(e){if(!e||e.name!=='AbortError')showImg('이 휴대폰은 바로 보내기가 안 됩니다. 사진을 꾹 눌러 저장한 뒤 첨부해 보내주세요.')})}
-    else showImg('이 휴대폰은 바로 보내기가 안 됩니다. 사진을 꾹 눌러 저장한 뒤 메일이나 모바일팩스 앱에 첨부해 보내주세요.')
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'비발디파크 인바운드 여행사 확인증',text:'아르바트래블(Booking No. 57071300) 여행사 확인증입니다.'}).catch(function(e){if(!e||e.name!=='AbortError')fail()})}
+    else fail()
   })};
-  if(new URLSearchParams(location.search).get('go')&&!KAKAO){$('note').hidden=false;$('note').innerHTML='✅ 브라우저에서 열렸습니다. 오른쪽 위 <b>📤 보내기</b>를 누르고 메일이나 모바일팩스 앱을 고르세요.';var _d=draw;draw=function(){var t=$('note').innerHTML;_d();if($('note').hidden){$('note').hidden=false;$('note').innerHTML=t}}}
+  if(new URLSearchParams(location.search).get('go')&&!KAKAO){$('note').hidden=false;$('note').innerHTML='✅ 브라우저에서 열렸습니다. 오른쪽 위 <b>✉️ 메일로 보내기</b>를 누르고 메일 앱을 고르세요.';var _d=draw;draw=function(){var t=$('note').innerHTML;_d();if($('note').hidden){$('note').hidden=false;$('note').innerHTML=t}}}
   draw(); VIV.prefill(S,function(s){S=s;draw()});
 })();
 </script>
