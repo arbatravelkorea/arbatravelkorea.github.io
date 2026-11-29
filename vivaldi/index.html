@@ -19,7 +19,7 @@ h2{font-size:16px;margin:20px 2px 8px;font-weight:800}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
 .key{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .key div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}
-.key b:first-child{display:block;font-size:15px;margin-bottom:2px}
+.key b:first-child{display:block;font-size:15px;margin-bottom:2px}.key div{word-break:keep-all}
 .key .me{border-color:var(--green)}.key .me b{color:var(--green)}
 .key .co{border-color:var(--red)}.key .co b:first-child{color:var(--red)}
 ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
@@ -67,7 +67,7 @@ details .in{padding:0 14px 14px}
 <header><div class="t">ARBA TRAVEL KOREA · 가이드용</div><h1>⛷ 비발디 스키투어 진행 방법</h1><p>26/27 시즌 (12/1 ~ 3/1) · 단체·프라이빗 공통</p></header>
 
 <div class="key">
-  <div class="co"><b>💳 법인카드로 결제</b>렌탈+무빙워크 · 스노위랜드 · 스키복 · 헬멧 (사전 + 현장 신청)<br>→ 현장 신청으로 받은 현금은 투어 뒤 회사로 입금</div>
+  <div class="co"><b>💳 법인카드로 결제</b><b>옵션 A.</b> 렌탈+무빙워크 · 스키복 · 헬멧 (사전 &amp; 현장 신청)<br><b>옵션 B.</b> 스노위랜드 (사전 &amp; 현장 신청)<br>→ 현장 신청으로 받은 현금은 투어 뒤 회사로 입금</div>
   <div class="me"><b>🎁 가이드님 판매 수수료</b>강산스키에서 손님이 사는 장갑·바라클라바·기타 용품 (렌탈 제외)<br>→ 손님이 직접 결제, <b>일비와 함께 입금</b></div>
 </div>
 
@@ -101,8 +101,8 @@ details .in{padding:0 14px 14px}
   <div class="day"><input id="date" type="date"><span class="tag" id="daytag">날짜 선택</span></div>
   <div class="cnt">
     <span></span><label>사전 신청</label><label>현장 신청</label><label>COMP</label>
-    <b>⛷ 스키</b><input id="skiPre" inputmode="numeric" placeholder="0"><input id="skiOn" inputmode="numeric" placeholder="0"><input id="skiComp" inputmode="numeric" placeholder="0">
-    <b>☃️ 스노위랜드</b><input id="snowPre" inputmode="numeric" placeholder="0"><input id="snowOn" inputmode="numeric" placeholder="0"><input id="snowComp" inputmode="numeric" placeholder="0">
+    <b>A ⛷ 스키</b><input id="skiPre" inputmode="numeric" placeholder="0"><input id="skiOn" inputmode="numeric" placeholder="0"><input id="skiComp" inputmode="numeric" placeholder="0">
+    <b>B ☃️ 스노위랜드</b><input id="snowPre" inputmode="numeric" placeholder="0"><input id="snowOn" inputmode="numeric" placeholder="0"><input id="snowComp" inputmode="numeric" placeholder="0">
   </div>
   <div class="res" id="res"></div>
   <div class="warn" id="special" hidden>⚠️ 이 날짜는 비발디 <b>별도 요금 기간</b>(크리스마스·연말·구정 연휴)입니다. 매표소 금액이 다를 수 있으니 회사에 먼저 확인하세요.</div>
@@ -114,21 +114,28 @@ details .in{padding:0 14px 14px}
 <div class="card">
   <table>
     <tr><th>상품</th><th>1인 (성인·아동 같음)</th></tr>
-    <tr><td><b>스키 패키지</b><div class="x">장비 렌탈 + 무빙워크 + 스키복 상하의 + 헬멧</div></td><td><b>150,000원</b></td></tr>
-    <tr><td><b>스노위랜드</b><div class="x">종일권</div></td><td><b>50,000원</b></td></tr>
+    <tr><td><b>옵션 A · 스키 올인원</b><div class="x">초급 무빙워크 + 스키 장비 + 스키복 상하의 + 헬멧 (풀세트로만 판매)</div></td><td><b>150,000원</b></td></tr>
+    <tr><td><b>옵션 B · 스노위랜드</b><div class="x">종일권</div></td><td><b>50,000원</b></td></tr>
   </table>
   <ul>
     <li>현장 신청은 <b class="imp">가이드님께 현금</b>으로만 받습니다. 결제는 가이드님이 법인카드로 합니다.</li>
     <li><b>사전 예약가는 한국 출발 전에 결제한 손님만</b> 가능합니다. 한국에 온 뒤 말레이시아로 송금하겠다는 요청은 받지 않습니다 → 현장 요금으로 안내.</li>
     <li>손님이 "미리 냈는데 명단에 없다"고 하면 본사 누락일 수 있으니 <b>회사에 바로 확인</b>하세요 (이 경우만 예외).</li>
     <li>장갑은 포함이 아닙니다. 강산스키에서 손님이 직접 삽니다.</li>
+    <li><b class="imp">초급은 무빙워크만</b> 탑니다 (리프트 아님). 타다가 잘 탄다고 중급으로 옮길 수 없습니다 — 신청 받을 때 미리 설명해 주세요.</li>
+    <li><b class="imp">스노보드·중급(리프트)은 판매하지 않습니다.</b> 원하는 손님은 현금을 받지 말고, 본인이 매표소에서 직접 결제하고 따로 타도록 안내합니다 (가이드님이 초급·중급을 오갈 수 없고, 전문 강습은 2시간에 20~30만원).</li>
   </ul>
-  <div class="say" id="say">Ski &amp; Snowyland at Vivaldi Park (optional, pay on the spot in cash – KRW)
-⛷ Ski package: KRW 150,000 per person
- (ski equipment rental + beginner moving walk + ski jacket &amp; pants + helmet)
-☃️ Snowyland (full day): KRW 50,000 per person
-Same price for adults and children. Gloves are not included – you can buy them at the rental shop.
-Please tell me by tonight if you would like to join 🙏</div>
+  <div class="say" id="say">Vivaldi Park options (pay to the guide in cash – KRW, same price for adults and children)
+
+⛷ Option A. Ski All-in-One: KRW 150,000 per person
+Beginner moving-walk ticket + ski equipment + ski clothes rental + helmet rental (full set only)
+• Beginner slope with moving walk only – you cannot move to the intermediate lift slope with this ticket.
+• We do not arrange snowboard or the intermediate lift. If you want those, please buy your own ticket at the counter and ride on your own.
+
+☃️ Option B. Snowyland (full day): KRW 50,000 per person
+
+Gloves are not included – you can buy them at the rental shop.
+Please tell me by tonight which option you would like 🙏</div>
   <button class="copy" id="copy">📋 왓츠앱 안내문 복사</button>
 </div>
 
@@ -142,20 +149,42 @@ Please tell me by tonight if you would like to join 🙏</div>
   </div>
   <table style="margin-top:12px">
     <tr><th>ARBA 전용 요금</th><th>금액</th><th>가이드 수수료</th></tr>
-    <tr><td><b>스키복 + 헬멧</b><div class="x">스키 패키지 손님 (사전·현장)</div></td><td><b>44,000원</b><div class="x">부가세 포함 · 법인카드</div></td><td>—</td></tr>
+    <tr><td><b>스키복 + 헬멧</b><div class="x">옵션 A 손님 (사전·현장)</div></td><td><b>44,000원</b><div class="x">부가세 포함 · 법인카드</div></td><td>—</td></tr>
     <tr><td>일반 장갑 (판매)</td><td>20,000원</td><td><b style="color:var(--green)">7,000원</b></td></tr>
     <tr><td>고급 장갑 (판매)</td><td>30,000원</td><td><b style="color:var(--green)">10,000원</b></td></tr>
     <tr><td>바라클라바 (판매)</td><td>20,000원</td><td><b style="color:var(--green)">5,000원</b></td></tr>
     <tr><td>기타 용품 (판매)<div class="x">보호대 · 모자 · 양말 등</div></td><td>—</td><td><b style="color:var(--green)">5,000원</b></td></tr>
   </table>
   <ul>
-    <li>스키 패키지 손님의 스키복·헬멧은 <b>가이드님이 법인카드로 한 번에</b> 결제합니다 (1인 44,000원).</li>
+    <li>옵션 A 손님의 스키복·헬멧은 <b>가이드님이 법인카드로 한 번에</b> 결제합니다 (1인 44,000원).</li>
     <li>장갑·바라클라바 등 손님이 사는 물품은 <b>손님이 카운터에서 직접</b> 결제합니다 (카드·현금 모두 가능). 가이드님이 돈을 받아 대신 내지 않습니다.</li>
     <li>판매 수수료는 매장에서 직접 받지 않습니다. 매장이 회사로 판매 내역을 보내면, 회사가 <b>가이드님과 수량을 확인한 뒤 일비와 함께 입금</b>합니다.</li>
     <li>고글·부츠 같은 추가 렌탈은 안내하지 않습니다 (스키복·헬멧은 이미 포함, 초급 코스라 고글은 필요 없음).</li>
     <li>스키복 수수료는 올해부터 없습니다 (작년과 다름).</li>
   </ul>
 </div>
+
+<details><summary>⛷ 스키 손님 도와주기 (가이드님 역할)</summary><div class="in">
+  <ul>
+    <li><b>장비 렌탈</b>을 같이 가서 도와주세요.</li>
+    <li><b>부츠</b> — 평소 신발보다 10~15mm 크게 빌리는 게 좋습니다. 신는 법을 알려 주고, 혼자 신기 힘든 손님은 도와주세요.</li>
+    <li><b>기본만 알려주면 됩니다</b> — 스키를 부츠에 끼우고 빼는 법 · 멈추는 법 · 넘어지는 법(일어나는 법) · A자 만들기.</li>
+    <li><b>가이드님도 같이 타도 됩니다</b> — 스키를 탈 줄 알고 원하시면 본인 스키복·장비·무빙워크를 법인카드로 결제하세요 (회사 100% 지원).</li>
+    <li>타지 않을 때는 장비 없이 슬로프에 들어갈 수 없으니, 초급 무빙워크 앞 펜스에서 손짓으로 도와주세요. 가이드 완장을 차고 신발로 들어갈 수 있으면 들어가서 넘어진 손님을 일으켜 주세요.</li>
+    <li>인솔자는 보통 스노위랜드로 올라가 그쪽 손님을 챙깁니다.</li>
+  </ul>
+</div></details>
+
+<details><summary>🙋 손님이 "왜 매표소보다 비싸요?"라고 물으면</summary><div class="in">
+  <ul>
+    <li>정말 가끔 있는 일입니다. 다투지 말고 아래처럼 <b>포함된 것</b>을 설명해 주세요.</li>
+    <li>여행사 전용 창구라 <b>줄을 서지 않고</b> 바로 발권합니다.</li>
+    <li>스키는 가이드가 <b>장비 렌탈·신는 법·기본 타는 법</b>까지 도와드리고, 스노위랜드는 <b>인솔자가 같이 올라가</b> 챙겨드립니다.</li>
+    <li>그래도 원하지 않으시면 <b>현금을 받지 말고</b>, 매표소에서 직접 발권하시도록 정중히 안내합니다 (이 경우 가이드·인솔자 도움은 포함되지 않습니다).</li>
+  </ul>
+  <div class="say" id="say2">Our price includes the tour-agency counter (no queue), and our guide and tour leader stay with you – help with rental, how to wear the boots and skis, basic lessons, and care at Snowyland. If you prefer, you are welcome to buy your own ticket at the counter and enjoy it on your own – in that case, the guide's assistance is not included. 🙏</div>
+  <button class="copy" data-t="say2">📋 영어 안내문 복사</button>
+</div></details>
 
 <details><summary>🎫 매표소 · 여행사 확인증</summary><div class="in">
   <ul>
@@ -213,6 +242,7 @@ Please tell me by tonight if you would like to join 🙏</div>
   }
   F.forEach(function(k){$(k).value=S[k]||''; $(k).addEventListener('input',function(){S[k]=this.value.trim();VIV.save(S);draw()})});
   $('copy').onclick=function(){var t=$('say').textContent,b=this;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='✅ 복사됨'},function(){var r=document.createRange();r.selectNodeContents($('say'));var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');b.textContent='✅ 복사됨'})};
+  [].forEach.call(document.querySelectorAll('.copy[data-t]'),function(b){b.onclick=function(){var t=$(b.dataset.t).textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='✅ 복사됨'},function(){})}});
   draw(); VIV.prefill(S,function(s){S=s;draw()});
 })();
 </script>
