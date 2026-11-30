@@ -361,37 +361,60 @@ function chgNames_(D, ov, d) {
   var eff = list ? list.filter(function (x) { var it = M[x.r]; return it && (!SH_SKIP_.test(it.text) || mealKey_(it.text)); }).map(function (x) { return nm(M[x.r], x) + (x.note ? ' 📝' + String(x.note).slice(0, 30) : ''); }) : base;
   return { base: base, eff: eff };
 }
+function tgApi_(method, payload) {
+  var P = PropertiesService.getScriptProperties(), tok = P.getProperty('TG_TOKEN'); if (!tok) return null;
+  try { var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + tok + '/' + method, { method: 'post', payload: payload, muteHttpExceptions: true }); return JSON.parse(r.getContentText() || 'null'); } catch (e) { return null; }
+}
+/* 11/30 대표: 같은 변경이 3통씩 오고(가이드가 '적용'을 연달아 누름 — 저장에 5~9초), 마지막 메시지의 승인만 먹음 →
+   ① 같은 내용(같은 변경 묶음)이 다시 오면 메시지를 새로 보내지 않음  ② 새 요청이 가면 앞 요청 메시지는 버튼을 떼고 "대체됨"으로 고침
+   ③ 어느 요청의 승인 버튼을 눌러도(지난 것 포함, 최근 12개) 항상 "지금 지침서" 기준으로 반영  ④ 승인되면 그 메시지를 "✅ 승인됨"으로 고침 */
 function chgAsk_(slug, D, ov, now) {
-  var P = PropertiesService.getScriptProperties(), tok = P.getProperty('TG_TOKEN'), chat = P.getProperty('TG_CHAT');
+  var P = PropertiesService.getScriptProperties(), chat = P.getProperty('TG_CHAT');
   var g = (D.guide || {}), blocks = [];
   (D.days || []).forEach(function (d) { var x = chgNames_(D, ov, d); if (x.base.join('›') !== x.eff.join('›')) blocks.push('<b>' + tgEsc_(d.label || d.d) + '</b>\n기존: ' + tgEsc_(x.base.join(' › ')) + '\n변경: ' + tgEsc_(x.eff.join(' › '))); });
   var dry = null; try { dry = shSync_(slug, D, true); } catch (e) { dry = { ok: false, error: String(e) }; }
   var cells = dry && dry.ok ? dry.cells : 0, t = Utilities.getUuid().replace(/-/g, '').slice(0, 16), kb = [];
-  if (cells) { P.setProperty('shpend:' + slug, JSON.stringify({ t: t, at: now })); kb.push([{ text: '✅ 승인 — 시트 반영 (' + cells + '칸)', url: EXEC_URL_ + '?shok=' + slug + '&t=' + t }]); }
-  else P.deleteProperty('shpend:' + slug);
+  var prev = null; try { prev = JSON.parse(P.getProperty('shpend:' + slug) || 'null'); } catch (e0) { }
+  var sig = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify([ov ? ov.days : null, cells, dry && dry.ok ? dry.changes : (dry && dry.error)]), Utilities.Charset.UTF_8));
+  // ① 같은 내용이 또 옴 (연달아 누름·다시 저장) → 새 메시지 없음, 기존 승인 버튼 그대로
+  if (prev && prev.sig === sig && prev.mid) return { ok: !!(dry && dry.ok), cells: cells, error: dry && dry.error, pending: !!cells, dup: true };
+  var head = '<b>' + tgEsc_(D.tripId) + '</b> · ' + tgEsc_(g.name || '') + ' 가이드';
+  // ② 앞 요청 메시지는 버튼을 떼고 대체 표시
+  if (prev && prev.mid && chat) tgApi_('editMessageText', { chat_id: chat, message_id: String(prev.mid), parse_mode: 'HTML', disable_web_page_preview: 'true', text: '⏭ <b>일정 변경 요청 (' + String(prev.at || '').slice(11) + ') — 아래 새 요청으로 대체됨</b>\n' + head });
+  var ts = ((prev && prev.ts) || (prev && prev.t ? [prev.t] : [])).concat([t]).slice(-12);
+  if (cells) kb.push([{ text: '✅ 승인 — 시트 반영 (' + cells + '칸)', url: EXEC_URL_ + '?shok=' + slug + '&t=' + t }]);
   kb.push([{ text: '📄 지침서 보기', url: 'https://arbatravelkorea.github.io/v/' + slug + '/?r=' + String(now).replace(/\D/g, '').slice(4) }]);
-  var txt = '📅 <b>일정 변경 — 승인 요청</b> (' + String(now).slice(11) + ')\n<b>' + tgEsc_(D.tripId) + '</b> · ' + tgEsc_(g.name || '') + ' 가이드\n\n' +
+  var txt = '📅 <b>일정 변경 — 승인 요청</b> (' + String(now).slice(11) + ')\n' + head + '\n\n' +
     (!ov ? '↩ 원래 일정으로 되돌림\n' : blocks.length ? blocks.join('\n\n') + '\n' : '순서·시간 외 바뀐 일정 없음\n') +
     '\n' + (dry && dry.ok ? (cells ? '📋 시트에서 바뀔 칸 ' + cells + '개\n' + tgEsc_(dry.changes.slice(0, 16).join('\n')) + (cells > 16 ? '\n…' : '') + '\n\n지침서에는 이미 반영됐습니다. 승인하면 Schedule-Tour가 바뀝니다.' : '📋 시트는 바꿀 칸 없음 (이미 같음)') : '⚠️ 시트 자동 반영 불가: ' + tgEsc_(dry && dry.error) + ' — 직접 고쳐야 합니다');
-  if (tok && chat) { try { UrlFetchApp.fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'post', payload: { chat_id: chat, text: txt.slice(0, 3900), parse_mode: 'HTML', disable_web_page_preview: 'true', reply_markup: JSON.stringify({ inline_keyboard: kb }) }, muteHttpExceptions: true }); } catch (e2) { } }
+  var mid = null;
+  if (chat) { var r = tgApi_('sendMessage', { chat_id: chat, text: txt.slice(0, 3900), parse_mode: 'HTML', disable_web_page_preview: 'true', reply_markup: JSON.stringify({ inline_keyboard: kb }) }); mid = r && r.ok && r.result ? r.result.message_id : null; }
+  P.setProperty('shpend:' + slug, JSON.stringify({ t: t, ts: ts, at: now, sig: sig, mid: mid, open: !!cells, head: head }));
   return { ok: !!(dry && dry.ok), cells: cells, error: dry && dry.error, pending: !!cells };
 }
 function shApprove_(slug, t) {
   slug = String(slug || '').replace(/[^A-Za-z0-9_-]/g, '');
   function page(h) { return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width,initial-scale=1"><div style="font:16px/1.6 -apple-system,sans-serif;padding:28px 20px;max-width:560px;margin:auto">' + h + '</div>').setTitle('ARBA 일정 변경 승인'); }
   var P = PropertiesService.getScriptProperties(), pend = null; try { pend = JSON.parse(P.getProperty('shpend:' + slug) || 'null'); } catch (e) { }
-  if (!pend || !t || String(t) !== pend.t) return page('<h3>이미 처리됐거나 지난 승인 링크입니다</h3><p>가이드가 다시 변경하면 새 승인 요청이 텔레그램으로 옵니다.</p>');
+  var ts = pend ? (pend.ts || (pend.t ? [pend.t] : [])) : [];
+  if (!pend || !t || ts.indexOf(String(t)) < 0) return page('<h3>지난 승인 링크입니다</h3><p>가이드가 다시 변경하면 새 승인 요청이 텔레그램으로 옵니다.</p>');
   var vj = voucherJson_(slug, 'ko'); if (!vj.ok) return page('<h3>지침서를 찾을 수 없습니다</h3>');
   var lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
+    // ③ 어느 요청의 버튼이든 "지금 지침서" 기준으로 반영 (시트와 이미 같으면 0칸)
     var r; try { r = shSync_(slug, vj.data, false); } catch (err) { r = { ok: false, error: String(err) }; }
     if (!r.ok) return page('<h3>⚠️ 시트 반영 실패</h3><p>' + tgEsc_(r.error) + '</p><p>링크는 그대로 다시 누를 수 있습니다.</p>');
-    P.deleteProperty('shpend:' + slug);
-    var now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'), log = []; try { log = JSON.parse(P.getProperty('chglog') || '[]'); } catch (x) { }
+    var now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'), late = String(t) !== pend.t;
+    if (!r.cells) return page('<h3>✅ 이미 시트에 반영되어 있습니다</h3><p><b>' + tgEsc_(vj.data.tripId) + '</b></p><p style="font-size:14px;color:#444">Schedule-Tour가 지금 지침서와 같습니다. 더 누르실 것이 없습니다.</p>');
+    pend.open = false; pend.done = now; P.setProperty('shpend:' + slug, JSON.stringify(pend));
+    var chat = P.getProperty('TG_CHAT');
+    // ④ 마지막 요청 메시지를 "승인됨"으로 고침 (버튼 제거)
+    if (pend.mid && chat) tgApi_('editMessageText', { chat_id: chat, message_id: String(pend.mid), parse_mode: 'HTML', disable_web_page_preview: 'true', text: '✅ <b>승인됨 — 시트 반영 ' + r.cells + '칸</b> (' + now.slice(11) + ')\n' + (pend.head || tgEsc_(vj.data.tripId)) + '\n\n' + tgEsc_(r.changes.slice(0, 16).join('\n')) });
+    var log = []; try { log = JSON.parse(P.getProperty('chglog') || '[]'); } catch (x) { }
     log.push({ at: now, slug: slug, trip: vj.data.tripId || '', by: '대표 승인', reset: false, diff: ['✅ 시트 반영 ' + r.cells + '칸'].concat(r.changes.slice(0, 12)), warn: [], imp: false, sheet: r.cells });
     while (JSON.stringify(log).length > 8500 && log.length > 1) log.shift();
     P.setProperty('chglog', JSON.stringify(log));
-    return page('<h3>✅ Schedule-Tour 반영 완료 — ' + r.cells + '칸</h3><p><b>' + tgEsc_(vj.data.tripId) + '</b></p><p style="font-size:14px;color:#444">' + r.changes.map(tgEsc_).join('<br>') + '</p><p style="font-size:13px;color:#888">바뀐 칸마다 메모에 이전 값을 남겼습니다. 이 창은 닫으셔도 됩니다.</p>');
+    return page('<h3>✅ Schedule-Tour 반영 완료 — ' + r.cells + '칸</h3><p><b>' + tgEsc_(vj.data.tripId) + '</b></p>' + (late ? '<p style="font-size:14px;color:#B45309">이 버튼은 앞선 요청의 것이지만, <b>가이드의 가장 최근 변경 기준</b>으로 반영했습니다.</p>' : '') + '<p style="font-size:14px;color:#444">' + r.changes.map(tgEsc_).join('<br>') + '</p><p style="font-size:13px;color:#888">바뀐 칸마다 메모에 이전 값을 남겼습니다. 이 창은 닫으셔도 됩니다.</p>');
   } finally { lock.releaseLock(); }
 }
 /** 편집기에서 한 번 실행 → 시트 접근 권한 허용 (11/10) */

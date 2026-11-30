@@ -601,13 +601,15 @@
       var W = reset ? { diff: [], warn: [], acts: [], imp: !!(CHG && CHG.imp) } : diffWarn();
       if (!reset && !W.diff.length) { backOv(ov); return; }
       var body = { act: 'chg', slug: SLUG, pin: pin, ov: reset ? null : { v: 1, days: st, imp: W.imp }, diff: W.diff, warn: W.warn, imp: W.imp };
-      msg.textContent = '…';
+      if (send.busy) return; send.busy = true; // 저장에 5~10초 — 연달아 누르면 회사에 같은 요청이 여러 통 감 (11/30)
+      msg.textContent = EN ? '⏳ Saving… (5–10 sec, please tap only once)' : '⏳ 저장 중… 5~10초 걸립니다. 한 번만 눌러주세요';
       fetch(API, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) {
+        send.busy = false;
         if (!j.ok) { msg.textContent = j.error === 'pin' ? T.bad : T.fail; return; }
         saveActs(reset ? [] : W.acts);
         closeOv(ov);
         if (W.acts.length || W.warn.length) { try { history.replaceState({}, ''); } catch (e) { } OVS.length = 0; showActs(W.acts, W.warn, true); } else { try { history.back(); } catch (e) { } render(SLUG); }
-      }).catch(function () { msg.textContent = T.fail; });
+      }).catch(function () { send.busy = false; msg.textContent = T.fail; });
     }
   }
   // 📅 일정 변경하기 기본 켜짐: 11/13 이후 입국 팀(A안 지침서) + 투어 안 끝남. edit:false 로 끄기, edit:true 로 강제 (대표 11/9 22:35)
