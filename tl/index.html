@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tour Itinerary — ARBA Travel Korea</title>
+<meta property="og:title" content="Tour Itinerary for Tour Leaders — ARBA Travel Korea">
+<meta property="og:description" content="Daily programme, meal times, buses and guides. Tap to open.">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--red:#BE1E2D;--fg:#1C1716;--mut:#6B6360;--line:#E7E1DE;--bg:#FAF7F5;--card:#fff;--amber:#8A5A00;--amber-bg:#FFF4D6;--soft:#F7F4F2}
+@media (prefers-color-scheme:dark){:root{--fg:#F3EDEA;--mut:#B5ABA7;--line:#3a3331;--bg:#171313;--card:#221d1c;--amber-bg:#3a2e12;--amber:#F3D08A;--soft:#2a2423}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 56px}
+header{background:var(--red);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
+header .t{font-size:11px;letter-spacing:.12em;opacity:.85}
+header h1{margin:6px 0 4px;font-size:20px;font-weight:800;line-height:1.25;word-break:break-word}
+header p{margin:0;font-size:14px;opacity:.95;line-height:1.45}
+h2{font-size:16px;margin:20px 2px 8px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14.5px;line-height:1.45}
+.kv b{color:var(--mut);font-weight:600;font-size:13px;white-space:nowrap;padding-top:1px}
+.bus{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:420px){.bus{grid-template-columns:1fr}}
+.bus .card{margin:0;border-color:var(--red)}
+.bus b.n{display:block;color:var(--red);font-size:15px;font-weight:800}
+.bus a{display:inline-flex;align-items:center;min-height:40px;margin-top:6px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--fg);text-decoration:none;font-weight:700;font-size:14px}
+.day{padding:0;overflow:hidden}
+.day .dh{background:var(--soft);padding:10px 14px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1px solid var(--line)}
+.day .dh b{font-size:16px}.day .dh span{font-size:12.5px;color:var(--mut);text-align:right}
+.day.today{border-color:var(--red)}.day.today .dh{background:var(--red);color:#fff}.day.today .dh span{color:#fff}
+ul.it{list-style:none;margin:0;padding:4px 14px 8px}
+ul.it li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.45}
+ul.it li:first-child{border-top:0}
+ul.it .tm{font-weight:800;color:var(--red);font-variant-numeric:tabular-nums}
+ul.it small{display:block;color:var(--mut);font-size:13px;margin-top:1px}
+.meal{font-weight:700}
+.note{background:var(--amber-bg);color:var(--amber);border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.5;margin:0 14px 12px}
+ul.pl{margin:4px 0 0;padding-left:18px}ul.pl li{font-size:14.5px;line-height:1.55;margin:2px 0}
+.foot{color:var(--mut);font-size:12px;line-height:1.5;margin-top:18px;text-align:center}
+.loading{color:var(--mut);text-align:center;padding:40px 0}
+</style></head><body><div class="wrap" id="app"><p class="loading">Opening the itinerary…</p></div>
+<script>
+(function(){
+  var API='https://script.google.com/macros/s/AKfycbysvuoEsBZzKvuVvfSqg3P7rqQcaaLyUz1U-gwm11YwkIaC86-v5vQRE9Kb2WPoGvzfRA/exec';
+  var slug=new URLSearchParams(location.search).get('v')||'', app=document.getElementById('app');
+  function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function b(s){return e(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
+  function fail(){app.innerHTML='<p class="loading">This itinerary could not be opened. Please check the link or contact ARBA Travel Korea.</p>'}
+  if(!/^TL-[\w-]+$/.test(slug))return fail();
+  fetch(API+'?v='+encodeURIComponent(slug)).then(function(r){return r.json()}).then(function(j){
+    var D=j&&j.data; if(!D||!D.days)return fail();
+    document.title=(D.team||'Tour')+' — Tour Itinerary';
+    var t=new Date(), today=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);
+    var h='<header><div class="t">ARBA TRAVEL KOREA · FOR TOUR LEADERS</div><h1>'+e(D.team)+'</h1><p>'+e(D.sub)+'</p></header>';
+    h+='<div class="card"><div class="kv">'+(D.info||[]).map(function(x){return '<b>'+e(x[0])+'</b><span>'+b(x[1])+'</span>'}).join('')+'</div></div>';
+    h+='<h2>🚌 Buses and guides</h2><div class="bus">'+(D.buses||[]).map(function(x){return '<div class="card"><b class="n">'+e(x.name)+'</b>'+b(x.text)+(x.phone?'<br><a href="tel:'+e(x.phone.replace(/[^0-9+]/g,''))+'">📞 '+e(x.guide)+' '+e(x.phone)+'</a>':'')+'</div>'}).join('')+'</div>';
+    if(D.busNote)h+='<p style="font-size:13.5px;color:var(--mut);margin:8px 2px 0;line-height:1.5">'+b(D.busNote)+'</p>';
+    h+='<h2>📅 Daily programme</h2>'+D.days.map(function(d){return '<div class="card day'+(d.d===today?' today':'')+'"><div class="dh"><b>'+e(d.label)+(d.d===today?' · TODAY':'')+'</b><span>'+e(d.sum||'')+'</span></div><ul class="it">'+d.items.map(function(i){return '<li><span class="tm">'+e(i.tm||'')+'</span><span'+(i.meal?' class="meal"':'')+'>'+b(i.text)+(i.x?'<small>'+b(i.x)+'</small>':'')+'</span></li>'}).join('')+'</ul>'+(d.note?'<div class="note">'+b(d.note)+'</div>':'')+'</div>'}).join('');
+    (D.sections||[]).forEach(function(s){h+='<h2>'+e(s.title)+'</h2><div class="card"><ul class="pl">'+s.items.map(function(x){return '<li>'+b(x)+'</li>'}).join('')+'</ul></div>'});
+    h+='<p class="foot">'+e(D.foot||'ARBA Travel Korea')+'</p>'; app.innerHTML=h;
+  }).catch(fail);
+})();
+</script></body></html>
