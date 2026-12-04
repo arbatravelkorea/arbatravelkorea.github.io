@@ -145,7 +145,7 @@
   }
   // ⛷ 비발디 스키투어 — 일정 줄에서 진행 방법·여행사 확인증 페이지로 (대표 2026-11-29, claude/tour_voucher/지침서규칙_비발디스키투어_2627.md)
   var VV_RE = /비발디|vivaldi|스노위랜드|snowyland/i;
-  function vvHtml(it, d) { if (!VV_RE.test(String(it.text || ''))) return ''; return '<a class="vvbtn" href="/vivaldi/?v=' + encodeURIComponent(SLUG || '') + '&d=' + esc((d && d.d) || '') + '">⛷ ' + (EN ? 'Vivaldi ski tour — how to run it · agency confirmation' : '비발디 진행 방법 · 여행사 확인증') + ' ›</a>'; }
+  function vvHtml(it, d) { if (!VV_RE.test(String(it.text || ''))) return ''; return '<a class="vvbtn" href="/vivaldi/?v=' + encodeURIComponent(SLUG || '') + '&d=' + esc((d && d.d) || '') + '">⛷ ' + (EN ? 'Vivaldi ski tour — how to run it · agency confirmation (MUST be printed on paper)' : '비발디 진행 방법 · 여행사 확인증 (🖨 꼭 종이로 출력)') + ' ›</a>'; }
   function smsHref(c, d) { return 'sms:' + num(c.phone) + '?&body=' + encodeURIComponent(smsBody(c, d)); }
   function who(c, d) {
     if (!c) return '';
