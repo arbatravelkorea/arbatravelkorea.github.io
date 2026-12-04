@@ -13,6 +13,8 @@
   // 카카오톡 안 브라우저 → 휴대폰 기본 브라우저로 넘어갈 때 입력한 인원을 주소(?s=10.2.20.0.0.0)로 넘김 (저장 공간이 브라우저마다 달라서). 인원 숫자만 들어감
   function load() { var s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { } if (!s.date && QD) s.date = QD; s.slug = SLUG;
     var qs = Q.get('s'); if (qs && !s._qs) { var a = qs.split('.'); CNT.forEach(function (k, i) { var v = n(a[i]); s[k] = v ? String(v) : ''; }); s._sv = { skiPre: s.skiPre, snowPre: s.snowPre }; s._svq = 1; s._qs = 1; save(s); }
+    // 예시 링크용: ?g=가이드이름&p=전화 (지침서 없이 확인증 보여줄 때)
+    if (!SLUG && Q.get('g')) { s.guide = Q.get('g'); s.gphone = Q.get('p') || ''; }
     return s; }
   function pack(s) { return CNT.map(function (k) { return n(s[k]); }).join('.'); }
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } }
