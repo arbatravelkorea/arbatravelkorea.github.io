@@ -400,7 +400,9 @@
       var txt = L.status[d.status] || d.status;
       if (d.status === 'delay' && d.delayMin > 0) txt += ' ' + (d.delayMin >= 60 ? Math.floor(d.delayMin / 60) + L.h : '') + (d.delayMin % 60) + L.m;
       if (d.belt) txt += ' · ' + L.belt + d.belt;
-      txt += ' · ' + d.fetchedAt + (stale ? (EN ? ' (last check — retrying)' : ' (마지막 확인 — 다시 조회 중)') : '');
+      // 2026-12-05: 공항 조회가 안 될 때(지연·호출 한도)도 봇·다른 기기가 마지막으로 확인한 값을 서버가 돌려줌(d.stale) → 그 시각과 함께 표시
+      var lim = /429|한도/.test(String(d.err || ''));
+      txt += ' · ' + d.fetchedAt + (stale ? (lim ? (EN ? ' (last check — airport lookup limit reached)' : ' 확인 (공항 조회 한도 초과 — 마지막 확인 값)') : (EN ? ' (last check — retrying)' : ' (마지막 확인 — 다시 조회 중)')) : '');
       st.className = 'st ' + d.status; st.textContent = txt;
     }
     function lvMiss(el, fail) {
@@ -410,18 +412,24 @@
       st.className = 'st na'; st.textContent = fail ? L.liveFail : (days > 3 ? L.notYet : (EN ? 'Airport lookup failed for now — retrying' : '공항 조회가 잠깐 안 됨 — 다시 조회 중'));
     }
     var lvTimer = null;
+    // 2026-12-05: 열자마자 이 기기에 저장된 마지막 값을 먼저 보여 주고(조회가 늦어도 빈칸 아님), 화면이 꺼져 있으면 조회하지 않음, 25초 넘으면 끊고 다시
+    LV.forEach(function (el) { try { var sv = JSON.parse(localStorage.getItem(lvKey(el)) || 'null'); if (sv && sv.found) lvShow(el, sv, true); } catch (e) { } });
     function go() {
-      fetch(API + '?flights=' + encodeURIComponent(LV.map(function (x) { return x.dataset.f; }).join('~'))).then(function (r) { return r.json(); }).then(function (j) {
-        var miss = false;
+      clearTimeout(lvTimer);
+      if (document.hidden) { lvTimer = setTimeout(go, 60000); return; }
+      var ac = window.AbortController ? new AbortController() : null, kill = setTimeout(function () { if (ac) ac.abort(); }, 25000);
+      fetch(API + '?flights=' + encodeURIComponent(LV.map(function (x) { return x.dataset.f; }).join('~')), ac ? { signal: ac.signal } : {}).then(function (r) { return r.json(); }).then(function (j) {
+        clearTimeout(kill);
         LV.forEach(function (el, i) {
           var d = (j.list || [])[i];
-          if (!d || !d.ok || !d.found) { miss = true; lvMiss(el, false); return; }
+          if (!d || !d.ok || !d.found) { lvMiss(el, false); return; }
           try { localStorage.setItem(lvKey(el), JSON.stringify(d)); } catch (e) { }
-          lvShow(el, d, false);
+          lvShow(el, d, !!d.stale);
         });
-        clearTimeout(lvTimer); lvTimer = setTimeout(go, miss ? 20000 : 60000);
-      }).catch(function () { LV.forEach(function (el) { lvMiss(el, true); }); clearTimeout(lvTimer); lvTimer = setTimeout(go, 20000); });
+        clearTimeout(lvTimer); lvTimer = setTimeout(go, 60000);
+      }).catch(function () { clearTimeout(kill); LV.forEach(function (el) { lvMiss(el, true); }); clearTimeout(lvTimer); lvTimer = setTimeout(go, 60000); });
     }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) go(); });
     go();
   }
   /* ───────── 📅 일정 변경 (2026-11-09 대표 지시) ─────────

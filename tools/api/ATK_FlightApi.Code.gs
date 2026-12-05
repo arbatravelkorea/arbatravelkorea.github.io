@@ -10,6 +10,8 @@
  */
 var FS_BASE_ = 'https://apis.data.go.kr/B551177/StatusOfPassengerFlightsDeOdp/';
 var FS_TERM_ = { P01: 'T1', P02: '탑승동', P03: 'T2' };
+var FS_MEMO_ = {};  // 2026-12-05: 한 요청 안에서 같은 도착편 시간 구간은 공항 API를 한 번만 부름 (호출 한도 429 사고)
+var FS_T0_ = 0, FS_BUDGET_MS_ = 20000;  // 2026-12-05: 요청 1번에 공항 조회는 20초까지만 — 넘으면 재조회를 멈추고 마지막 정상 값(stale) 반환 (12/5 새벽 봇 Timeout·지침서 '조회 중' 사고)
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
@@ -24,7 +26,8 @@ function doGet(e) {
   if (p.shok) return shApprove_(p.shok, p.t);
   if (p.chglog) return ContentService.createTextOutput(JSON.stringify(chgLog_(p.since, p.k))).setMimeType(ContentService.MimeType.JSON);
   if (p.ck) { var C = CacheService.getScriptCache(), k0 = 'fs:' + (p.dir || 'A') + ':' + p.ck + ':' + p.date; var hv = C.get(k0); C.remove(k0); return ContentService.createTextOutput(JSON.stringify({ key: k0, had: hv })).setMimeType(ContentService.MimeType.JSON); }
-  if (p.dbg) return ContentService.createTextOutput(JSON.stringify(fsDbg_(p.dbg, p.q || 'KUL', p.dir))).setMimeType(ContentService.MimeType.JSON);
+  if (p.dbg) return ContentService.createTextOutput(JSON.stringify(fsDbg_(p.dbg, p.q || 'KUL', p.dir, p.ft, p.tt))).setMimeType(ContentService.MimeType.JSON);
+  FS_T0_ = Date.now();
   try { r = p.flights ? { ok: true, list: flightStatusMany(p.flights) } : flightStatus(p.flight, p.date, p.dir, p.t); } catch (err) { r = { ok: false, error: String(err) }; }
   return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -64,10 +67,19 @@ function flightStatus(flight, date, dir, t) {
   }
   var it = null, res, body, j, lastErr = null, tried = 0;
   for (var q = 0; q < tries.length && !it; q++) {
+    if (FS_T0_ && Date.now() - FS_T0_ > FS_BUDGET_MS_) { lastErr = '시간 제한 ' + q + '/' + tries.length + '회 조회' + (lastErr ? ' · ' + lastErr : q ? ' · 결과 없음' : ' · 조회 안 함'); break; }
     tried = q + 1;
-    try { res = UrlFetchApp.fetch(tries[q], { muteHttpExceptions: true, followRedirects: true }); body = res.getContentText(); }
-    catch (err) { lastErr = 'fetch ' + err; continue; }
-    try { j = JSON.parse(body); } catch (e2) { lastErr = 'API 응답 ' + res.getResponseCode() + ' ' + body.slice(0, 160); continue; }
+    if (FS_MEMO_[tries[q]]) j = FS_MEMO_[tries[q]];
+    else {
+      // 2026-12-05: 공항 API가 429(호출 한도)를 주면 재조회로 호출을 더 쓰지 않고 5분 쉼 — 그동안은 마지막 정상 값(stale)
+      if (cache.get('fs:limit:' + dir)) { lastErr = '공항 API 호출 한도(429) — 5분 쉬는 중'; break; }
+      try { res = UrlFetchApp.fetch(tries[q], { muteHttpExceptions: true, followRedirects: true }); body = res.getContentText(); }
+      catch (err) { lastErr = 'fetch ' + err; continue; }
+      if (res.getResponseCode() === 429) { cache.put('fs:limit:' + dir, '1', 300); lastErr = '공항 API 호출 한도(429)'; break; }
+      if (res.getResponseCode() !== 200) { lastErr = 'API HTTP ' + res.getResponseCode() + ' ' + body.slice(0, 120); continue; }
+      try { j = JSON.parse(body); } catch (e2) { lastErr = 'API 응답 ' + res.getResponseCode() + ' ' + body.slice(0, 160); continue; }
+      if (!/flight_id=/.test(tries[q])) FS_MEMO_[tries[q]] = j;
+    }
     var hdr = (j.response && j.response.header) || {};
     if (hdr.resultCode && hdr.resultCode !== '00') { lastErr = 'API ' + hdr.resultCode + ' ' + (hdr.resultMsg || ''); continue; }
     lastErr = null;
@@ -94,13 +106,15 @@ function flightStatus(flight, date, dir, t) {
       fetchedAt: Utilities.formatDate(new Date(), 'Asia/Seoul', 'HH:mm') };
   }
   if (!out.found) return fsLast_(ck, out);  // 못 찾으면 캐시하지 않고 마지막 정상 값(stale) (11/29)
-  cache.put(ck, JSON.stringify(out), 120);
+  // 2026-12-05: 캐시 3분 (예정 6시간 밖이거나 도착·출발·결항이 끝난 편은 30분) — 지침서 여러 대가 열려 있어도 공항 API 호출이 늘지 않게
+  var schRaw = it ? String(it.scheduleDateTime || '') : '', far = schRaw.length >= 12 && Math.abs(new Date(schRaw.slice(0, 4) + '-' + schRaw.slice(4, 6) + '-' + schRaw.slice(6, 8) + 'T' + schRaw.slice(8, 10) + ':' + schRaw.slice(10, 12) + ':00+09:00').getTime() - Date.now()) > 6 * 3600000;
+  cache.put(ck, JSON.stringify(out), (far || out.status === 'landed' || out.status === 'departed' || out.status === 'cancel') ? 1800 : 180);
   try { PropertiesService.getScriptProperties().setProperty('last:' + ck, JSON.stringify(out)); } catch (e) { }
   return out;
 }
 /** 조회 실패·결과 없음 → 마지막 정상 값에 stale:true, 없으면 그대로 (11/29) */
 function fsLast_(ck, fail) {
-  try { var s = PropertiesService.getScriptProperties().getProperty('last:' + ck); if (!s) return fail; var o = JSON.parse(s); o.stale = true; return o; } catch (e) { return fail; }
+  try { var s = PropertiesService.getScriptProperties().getProperty('last:' + ck); if (!s) return fail; var o = JSON.parse(s); o.stale = true; o.err = String((fail && (fail.error || fail.note)) || '').slice(0, 200); return o; } catch (e) { return fail; }
 }
 /** MH38 → MH038 (API 표기) */
 function fsPad_(f) { var m = String(f).match(/^([A-Z0-9]{2})(\d+)([A-Z]?)$/); if (!m) return f; var n = m[2]; while (n.length < 3) n = '0' + n; return m[1] + n + m[3]; }
@@ -141,13 +155,16 @@ function voucherJson_(slug, lang) {
   return { ok: true, data: data };
 }
 /** 디버그: ?dbg=YYYYMMDD&q=KUL&dir=A|D → 그날 편 중 공항코드/편명에 q 포함 (최대 40) */
-function fsDbg_(date, q, dir) {
+function fsDbg_(date, q, dir, ft, tt) {
   var fn = String(dir || 'A').toUpperCase() === 'D' ? 'getPassengerDeparturesDeOdp' : 'getPassengerArrivalsDeOdp';
-  var url = FS_BASE_ + fn + '?serviceKey=' + encodeURIComponent(fsKey_()) + '&type=json&pageNo=1&lang=K&numOfRows=2000&searchday=' + date;
-  var body = UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getContentText();
-  var j = JSON.parse(body); var items = (j.response && j.response.body && j.response.body.items) || [];
+  ft = String(ft || '').replace(/\D/g, ''); tt = String(tt || '').replace(/\D/g, '');
+  var url = FS_BASE_ + fn + '?serviceKey=' + encodeURIComponent(fsKey_()) + '&type=json&pageNo=1&lang=K&numOfRows=' + (ft ? 600 : 2000) + '&searchday=' + date + (ft ? '&from_time=' + ft + '&to_time=' + (tt || '2359') : '');
+  var t0 = Date.now(), res = UrlFetchApp.fetch(url, { muteHttpExceptions: true }), body = res.getContentText(), ms = Date.now() - t0, j;
+  try { j = JSON.parse(body); } catch (e) { return { http: res.getResponseCode(), ms: ms, raw: body.slice(0, 300) }; }
+  if (res.getResponseCode() !== 200) return { http: res.getResponseCode(), ms: ms, raw: body.slice(0, 300) };
+  var items = (j.response && j.response.body && j.response.body.items) || []; if (items.item) items = items.item; if (!Array.isArray(items)) items = items ? [items] : [];
   var out = []; for (var i = 0; i < items.length; i++) { var it = items[i]; var s = (it.flightId || '') + ' ' + (it.airportCode || '') + ' ' + (it.airport || ''); if (s.indexOf(q) >= 0) out.push([it.flightId, it.airportCode, it.scheduleDateTime, it.estimatedDateTime, it.terminalid || it.terminalId, it.exitnumber || it.chkinrange, it.carousel || it.gatenumber, it.remark, it.codeshare].join('|')); }
-  return { total: items.length, hits: out.slice(0, 40) };
+  return { http: res.getResponseCode(), ms: ms, header: (j.response && j.response.header) || null, totalCount: j.response && j.response.body ? j.response.body.totalCount : null, total: items.length, hits: out.slice(0, 40) };
 }
 
 /* ───────── 가이드 일정 변경 (2026-11-09) ───────── */
