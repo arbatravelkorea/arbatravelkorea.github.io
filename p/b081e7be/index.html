@@ -52,17 +52,18 @@ function call(q){return fetch(API+'?'+q+'&k='+encodeURIComponent(K)).then(functi
 function blank(){return{g:'',pax:'',r:0,sb:'',jam:'',extra:true}}
 function fromServer(list){var by={},out=[];list.forEach(function(t){var dc=(t.trip.match(/(\d{6})(?:\/[A-Z]+)?$/)||[])[1]||t.trip;
  if(!t.guide&&by[dc]){by[dc].book+=t.pax+t.tl;return}
- var o={g:t.guide,ph:t.phone,trip:t.trip,book:t.pax+t.tl,arr:t.arr,pax:'',r:0,sb:'',jam:''};if(t.guide&&!by[dc])by[dc]=o;out.push(o)});return out}
+ var o={g:t.guide,ph:t.phone,trip:t.trip,book:t.pax+t.tl,arr:t.arr,tm:t.tm||'',pax:'',r:0,sb:'',jam:''};if(t.guide&&!by[dc])by[dc]=o;out.push(o)});out.sort(function(a,b){return(a.tm||'99')<(b.tm||'99')?-1:(a.tm||'99')>(b.tm||'99')?1:0});return out}
 function save(){try{localStorage.setItem(KD,JSON.stringify({d:$('dt').value,t:teams}))}catch(e){}}
 function saved(d){try{var o=JSON.parse(localStorage.getItem(KD)||'null');if(o&&o.d===d)return o.t}catch(e){}return null}
 function load(d){$('teams').innerHTML='<div class="empty">불러오는 중…</div>';var my=++seq;
  return call('farm=day&d='+d).then(function(j){if(my!==seq)return;if(!j.ok)throw new Error(j.error);RATES=j.rates;SALE=j.sale;
   var base=fromServer(j.teams),old=saved(d)||[];
   base.forEach(function(b){var o=old.filter(function(x){return x.trip===b.trip})[0];if(o){b.pax=o.pax;b.r=o.r;b.sb=o.sb;b.jam=o.jam;if(o.g)b.g=o.g}});
-  teams=base.concat(old.filter(function(x){return x.extra}));draw()})}
+  teams=base.concat(old.filter(function(x){return x.extra}));draw();if(!base.length)peek(d,my)})}
+function peek(d,my){var i=0;(function nx(){if(++i>4||my!==seq)return;var x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+i);var s=x.toISOString().slice(0,10);call('farm=day&d='+s).then(function(j){if(my!==seq)return;if(j.ok&&j.teams.length){var e=document.querySelector('.empty');if(e){var b=document.createElement('button');b.type='button';b.className='add';b.style.margin='10px 0 0';b.textContent='다음 방문 '+(x.getUTCMonth()+1)+'/'+x.getUTCDate()+'('+'일월화수목금토'[x.getUTCDay()]+') '+j.teams.filter(function(t){return t.guide}).length+'팀 보기';b.onclick=function(){$('dt').value=s;$('dt').onchange()};e.appendChild(b)}}else nx()}).catch(function(){})})()}
 function draw(){var h='';if(!teams.length)h='<div class="empty">이 날짜에 예정된 아르바 팀이 없습니다. 팀이 왔다면 아래 「팀 추가」로 입력해 주세요.</div>';
  teams.forEach(function(t,i){
- h+='<section class="team" data-i="'+i+'"><div class="th"><div class="who"><b>팀 '+(i+1)+(t.extra?' (추가)':'')+'</b>'+(t.extra?'':'<small>예약 '+t.book+'명'+(t.arr?' · '+esc(t.arr):'')+'</small>')+'</div>'+(t.extra?'<button type="button" class="del" data-a="del">삭제</button>':'')+'</div>'
+ h+='<section class="team" data-i="'+i+'"><div class="th"><div class="who"><b>팀 '+(i+1)+(t.extra?' (추가)':'')+'</b>'+(t.extra?'':'<small>'+(t.tm?'<b style="color:var(--acc)">'+esc(t.tm)+' 도착 예정</b> · ':'')+'예약 '+t.book+'명'+(t.arr?' · '+esc(t.arr):'')+'</small>')+'</div>'+(t.extra?'<button type="button" class="del" data-a="del">삭제</button>':'')+'</div>'
  +'<div class="fld"><span>가이드 이름</span><div class="nm"><input data-k="g" value="'+esc(t.g)+'" placeholder="가이드 이름" autocomplete="off">'+(t.ph?'<a class="call" href="tel:'+esc(t.ph)+'">📞 전화</a>':'')+'</div></div>'
  +'<label class="fld"><span>체험 인원 (실제 체험한 인원)</span><input data-k="pax" inputmode="numeric" value="'+esc(t.pax)+'" placeholder="0"></label>'
  +'<div class="fld"><span>1인 체험비 (150g 기준)</span><div class="seg">'+RATES.map(function(r,j){return'<button type="button" data-a="r" data-j="'+j+'" class="'+(t.r==j?'on':'')+'">'+num(r.p)+'원<small>수수료 '+num(r.c)+'</small></button>'}).join('')+'</div></div>'

@@ -266,7 +266,7 @@ function rtSave_(b) {
   if (!/^\d{4}-\d\d-\d\d:\d{1,2}$/.test(r)) return { ok: false, error: 'r' };
   var vj = voucherJson_(slug, 'ko'); if (!vj.ok) return { ok: false, error: 'voucher' };
   var dd = r.split(':')[0], ii = +r.split(':')[1], day = (vj.data.days || []).filter(function (d) { return d.d === dd; })[0], it = day && (day.items || [])[ii];
-  if (!it || !mealKey_(it.text)) return { ok: false, error: 'item' };
+  if (!it || !(mealKey_(it.text) || /딸기|strawberr/i.test(String(it.text)))) return { ok: false, error: 'item' };   // 딸기농장 도착 시간도 저장 (12/6)
   var tm = b.tm ? normTm_(b.tm) : ''; if (b.tm && !tm) return { ok: false, error: 'tm' };
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
@@ -544,7 +544,8 @@ function farmDay_(d) {
         tg = { names: iN ? ts.getRange(1, iN, n, 1).getDisplayValues() : [], tels: iC ? ts.getRange(1, iC, n, 1).getDisplayValues() : [] }; }
       for (var k = 0; k < tg.names.length; k++) if (String(tg.names[k][0]).trim() === guide) { phone = String(tg.tels[k][0]).replace(/[^0-9+]/g, ''); break; }
     }
-    out.push({ trip: title.split(' · ')[0].trim(), guide: guide, phone: phone, pax: pm ? +pm[1] : 0, tl: pm && pm[2] ? +pm[2] : 0, arr: arr });
+    var tid = title.split(' · ')[0].trim();
+    out.push({ trip: tid, tm: farmTm_(tid, d), guide: guide, phone: phone, pax: pm ? +pm[1] : 0, tl: pm && pm[2] ? +pm[2] : 0, arr: arr });
   }
   return out;
 }
@@ -586,4 +587,16 @@ function farmWeb_(p) {
     if (p.farm === 'send') return farmSend_(p.p);
   } catch (err) { return { ok: false, error: String(err) }; }
   return { ok: false, error: 'unknown' };
+}
+
+// 딸기농장 도착 예정 시간 = 가이드가 지침서 문자 버튼에서 넣은 시간 (rt:<슬러그>)
+function farmTm_(trip, d) {
+  try {
+    var pre = (/^\d{17}/.test(trip) ? 'PT-' + trip.slice(0, 17) : trip.replace(/\//g, '-')) + '-', keys = PropertiesService.getScriptProperties().getKeys(), best = '';
+    keys.forEach(function (k) { if (k.indexOf('rt:' + pre) !== 0) return; var slug = k.slice(3), o = rtGet_(slug) || {}, vj = null;
+      Object.keys(o).forEach(function (r) { if (r.indexOf(d + ':') !== 0) return; vj = vj || voucherJson_(slug, 'ko'); if (!vj.ok) return;
+        var day = (vj.data.days || []).filter(function (x) { return x.d === d; })[0], it = day && (day.items || [])[+r.split(':')[1]];
+        if (it && /딸기|strawberr/i.test(String(it.text))) best = o[r]; }); });
+    return best;
+  } catch (e) { return ''; }
 }
