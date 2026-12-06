@@ -69,15 +69,16 @@ function fromServer(list){var by={},out=[];list.forEach(function(t){var dc=(t.tr
  var o={g:t.guide,ph:t.phone,trip:t.trip,book:t.pax+t.tl,arr:t.arr,tm:t.tm||'',pax:'',r:0,sb:'',jam:''};if(t.guide&&!by[dc])by[dc]=o;out.push(o)});out.sort(function(a,b){return(a.tm||'99')<(b.tm||'99')?-1:(a.tm||'99')>(b.tm||'99')?1:0});return out}
 function save(){try{localStorage.setItem(KD,JSON.stringify({d:$('dt').value,t:teams}))}catch(e){}}
 function saved(d){try{var o=JSON.parse(localStorage.getItem(KD)||'null');if(o&&o.d===d)return o.t}catch(e){}return null}
-var CAL={},CALL=[];function ymd(x){return x.toISOString().slice(0,10)}
+var CAL={},CALL=[],CALLALL=false;function ymd(x){return x.toISOString().slice(0,10)}
 function cal(){var t0=today();return call('farm=cal&from='+t0+'&n=35').then(function(j){if(!j.ok)return;CAL={};CALL=j.days;j.days.forEach(function(x){CAL[x.d]=x});drawCal()}).catch(function(){})}
 function drawCal(){var t0=today(),s=new Date(t0+'T00:00:00Z');s.setUTCDate(s.getUTCDate()-s.getUTCDay());var cur=$('dt').value,h='';
  for(var i=0;i<35;i++){var x=new Date(s);x.setUTCDate(s.getUTCDate()+i);var d=ymd(x),c=CAL[d],cls=[];if(d<t0)cls.push('past');if(d===t0)cls.push('today');if(c){cls.push('has');if(c.teams.every(function(t){return t.tm}))cls.push('bk')}if(d===cur)cls.push('sel');
   h+='<button type="button" data-d="'+d+'" class="'+cls.join(' ')+'">'+(x.getUTCDate()===1||i===0?'<em class="mo">'+(x.getUTCMonth()+1)+'월</em>':'')+'<span>'+x.getUTCDate()+'</span></button>'}
  $('cg').innerHTML=h;
- var W='일월화수목금토',l='';CALL.forEach(function(c){var x=new Date(c.d+'T00:00:00Z');l+='<li class="'+(c.d===cur?'sel':'')+'"><button type="button" data-d="'+c.d+'"><span class="dd">'+(x.getUTCMonth()+1)+'/'+x.getUTCDate()+'('+W[x.getUTCDay()]+')</span><span>'+c.teams.map(function(t){return t.tm?'<span class="ok">'+esc(t.guide)+' '+esc(t.tm)+'</span> · '+t.book+'명':'<span class="pl">예정 '+t.book+'명</span>'}).join('<br>')+'</span></button></li>'});
+ var W='일월화수목금토',l='';(CALLALL?CALL:CALL.slice(0,4)).forEach(function(c){var x=new Date(c.d+'T00:00:00Z');l+='<li class="'+(c.d===cur?'sel':'')+'"><button type="button" data-d="'+c.d+'"><span class="dd">'+(x.getUTCMonth()+1)+'/'+x.getUTCDate()+'('+W[x.getUTCDay()]+')</span><span>'+c.teams.map(function(t){return t.tm?'<span class="ok">'+esc(t.guide)+' '+esc(t.tm)+'</span> · '+t.book+'명':'<span class="pl">예정 '+t.book+'명</span>'}).join('<br>')+'</span></button></li>'});
+ if(!CALLALL&&CALL.length>4)l+='<li><button type="button" class="more" data-all="1" style="display:block;text-align:center">예정 전체 보기 ('+CALL.length+'일)</button></li>';
  $('cl').innerHTML=l||'<li><button type="button" disabled><span class="pl" style="grid-column:1/3">앞으로 5주 안에 예정된 팀이 없습니다.</span></button></li>'}
-function pick(e){var b=e.target.closest('button[data-d]');if(!b)return;$('dt').value=b.dataset.d;$('dt').onchange();window.scrollTo({top:$('dt').getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'})}
+function pick(e){if(e.target.closest('[data-all]')){CALLALL=true;drawCal();return}var b=e.target.closest('button[data-d]');if(!b)return;$('dt').value=b.dataset.d;$('dt').onchange();window.scrollTo({top:$('dt').getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'})}
 function load(d){$('teams').innerHTML='<div class="empty">불러오는 중…</div>';var my=++seq;
  return call('farm=day&d='+d).then(function(j){if(my!==seq)return;if(!j.ok)throw new Error(j.error);RATES=j.rates;SALE=j.sale;
   var base=fromServer(j.teams),old=saved(d)||[];
