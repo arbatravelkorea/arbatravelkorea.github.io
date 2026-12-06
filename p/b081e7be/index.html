@@ -70,7 +70,7 @@ function fromServer(list){var by={},out=[];list.forEach(function(t){var dc=(t.tr
 function save(){try{localStorage.setItem(KD,JSON.stringify({d:$('dt').value,t:teams}))}catch(e){}}
 function saved(d){try{var o=JSON.parse(localStorage.getItem(KD)||'null');if(o&&o.d===d)return o.t}catch(e){}return null}
 var CAL={},CALL=[];function ymd(x){return x.toISOString().slice(0,10)}
-function cal(){var t0=today();return call('farm=cal&from='+t0+'&n=35').then(function(j){if(!j.ok)return;CAL={};CALL=j.days;j.days.forEach(function(x){var act=[],gl=0;x.teams.forEach(function(t){if(t.guide)act.push(t);else gl+=t.book});if(!act.length&&gl)act=[{guide:'',book:gl,tm:''}];else if(gl&&act.length)act[0].book+=0;x.teams=act;CAL[x.d]=x});drawCal()}).catch(function(){})}
+function cal(){var t0=today();return call('farm=cal&from='+t0+'&n=35').then(function(j){if(!j.ok)return;CAL={};CALL=j.days;j.days.forEach(function(x){CAL[x.d]=x});drawCal()}).catch(function(){})}
 function drawCal(){var t0=today(),s=new Date(t0+'T00:00:00Z');s.setUTCDate(s.getUTCDate()-s.getUTCDay());var cur=$('dt').value,h='';
  for(var i=0;i<35;i++){var x=new Date(s);x.setUTCDate(s.getUTCDate()+i);var d=ymd(x),c=CAL[d],cls=[];if(d<t0)cls.push('past');if(d===t0)cls.push('today');if(c){cls.push('has');if(c.teams.every(function(t){return t.tm}))cls.push('bk')}if(d===cur)cls.push('sel');
   h+='<button type="button" data-d="'+d+'" class="'+cls.join(' ')+'">'+(x.getUTCDate()===1||i===0?'<em class="mo">'+(x.getUTCMonth()+1)+'월</em>':'')+'<span>'+x.getUTCDate()+'</span></button>'}
