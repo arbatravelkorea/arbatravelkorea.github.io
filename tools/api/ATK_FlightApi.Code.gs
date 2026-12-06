@@ -585,6 +585,7 @@ function farmWeb_(p) {
   try {
     if (p.farm === 'day') return { ok: true, rates: FARM_RATES_, sale: FARM_SALE_, teams: farmDay_(p.d) };
     if (p.farm === 'send') return farmSend_(p.p);
+    if (p.farm === 'cal') return { ok: true, days: farmCal_(p.from, p.n) };
   } catch (err) { return { ok: false, error: String(err) }; }
   return { ok: false, error: 'unknown' };
 }
@@ -599,4 +600,35 @@ function farmTm_(trip, d) {
         if (it && /딸기|strawberr/i.test(String(it.text))) best = o[r]; }); });
     return best;
   } catch (e) { return ''; }
+}
+
+// 방문 예정 한눈에: ?farm=cal&k=&from=YYYY-MM-DD&n=35 → 딸기농장 일정이 있는 날짜별 팀 (전화번호 없음). 5분 캐시
+function farmCal_(from, n) {
+  var m = String(from || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return [];
+  n = Math.min(Math.max(parseInt(n, 10) || 35, 1), 62);
+  var C = CacheService.getScriptCache(), ck = 'farm:cal:' + from + ':' + n, hit = C.get(ck); if (hit) return JSON.parse(hit);
+  var ss = SpreadsheetApp.openById(OPS_SS_), sh = ss.getSheets().filter(function (x) { return x.getSheetId() === OPS_GID_; })[0];
+  var want = (+m[2]) + '/' + (+m[3]), lc = sh.getLastColumn(), hdr = sh.getRange(1, 1, 1, lc).getDisplayValues()[0], c = -1;
+  for (var i = 0; i < hdr.length; i++) { var h = String(hdr[i]).match(/(\d{1,2})\s*\/\s*(\d{1,2})/); if (h && (+h[1]) + '/' + (+h[2]) === want) { c = i + 1; break; } }
+  if (c < 0) return [];
+  var L = 12, c1 = Math.max(1, c - L), off = c - c1, w = Math.min(n, lc - c + 1), last = sh.getLastRow(), g = sh.getRange(1, c1, last, off + w).getDisplayValues(), out = [];
+  var keys = PropertiesService.getScriptProperties().getKeys().filter(function (k) { return k.indexOf('rt:') === 0; });
+  for (var j = 0; j < w; j++) {
+    var x = off + j, dt = new Date(+m[1], +m[2] - 1, +m[3] + j), d = Utilities.formatDate(dt, 'Asia/Seoul', 'yyyy-MM-dd'), teams = [], by = {};
+    for (var r0 = 4; r0 + 11 <= last; r0 += 20) {
+      var hitS = false; for (var r = r0 + 2; r <= r0 + 8; r++) if (/strawberry|딸기/i.test(g[r - 1][x])) hitS = true;
+      if (!hitS) continue;
+      var title = ''; for (var q = x; q >= 0; q--) if (g[r0 - 1][q]) { title = g[r0 - 1][q]; break; }
+      if (!title) continue;
+      var pm = title.match(/(\d+)\s*Pax(?:\s*\+\s*(\d+)\s*TL)?/i), tid = title.split(' · ')[0].trim(), guide = String(g[r0 + 10][x]).trim(), book = (pm ? +pm[1] : 0) + (pm && pm[2] ? +pm[2] : 0);
+      var dc = (tid.match(/(\d{6})(?:\/[A-Z0-9]+)?$/) || [])[1] || tid;
+      if (!guide && by[dc]) { by[dc].book += book; continue; }
+      var pre = (/^\d{17}/.test(tid) ? 'PT-' + tid.slice(0, 17) : tid.replace(/\//g, '-')) + '-', tm = '';
+      if (keys.some(function (k) { return k.indexOf('rt:' + pre) === 0; })) tm = farmTm_(tid, d);
+      var o = { guide: guide, book: book, tm: tm }; if (guide && !by[dc]) by[dc] = o; teams.push(o);
+    }
+    if (teams.length) out.push({ d: d, teams: teams });
+  }
+  C.put(ck, JSON.stringify(out), 300);
+  return out;
 }

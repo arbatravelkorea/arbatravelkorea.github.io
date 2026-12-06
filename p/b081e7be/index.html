@@ -29,11 +29,25 @@ pre{margin:0;white-space:pre-wrap;word-break:keep-all;font:14px/1.55 inherit;fon
 .th .who{display:flex;flex-direction:column}.th small{font-size:12px;color:var(--mut);font-weight:500}
 .nm{display:grid;grid-template-columns:1fr auto;gap:8px}.call{display:flex;align-items:center;justify-content:center;height:50px;padding:0 14px;border-radius:12px;background:#e9f3ec;color:var(--acc2);font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid var(--acc2);white-space:nowrap}
 .info{font-size:13px;color:var(--mut);margin:-4px 0 10px}.empty{background:var(--soft);border-radius:14px;padding:14px;font-size:14px;color:var(--mut);margin-bottom:12px}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px}
+.calh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px}.calh b{font-size:15px}
+.lg{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:5px}.lg i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--acc)}.lg i.d{border-style:dashed}.lg i+i,.lg span{margin-left:6px}
+.wk,.cg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.wk{font-size:12px;color:var(--mut);margin-bottom:4px}
+.cg button{position:relative;height:44px;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);padding:0;font-variant-numeric:tabular-nums}
+.cg button span{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:2px solid transparent}
+.cg .past{color:#b9bdb6}.cg .mo{font-size:10px;color:var(--mut);position:absolute;top:-3px;left:0;right:0}
+.cg .has span{border:2px dashed var(--acc);color:var(--acc);font-weight:700}.cg .bk span{border-style:solid}
+.cg .today span{background:var(--soft)}.cg .sel span{background:var(--acc);color:#fff;border-color:var(--acc);border-style:solid}
+.cl{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}.cl li{border-bottom:1px solid var(--line)}.cl li:last-child{border-bottom:0}
+.cl button{display:grid;grid-template-columns:76px 1fr;gap:8px;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:14px;padding:9px 2px;color:var(--ink)}
+.cl .dd{font-weight:700;font-variant-numeric:tabular-nums}.cl .pl{color:var(--mut)}.cl .ok{color:var(--acc2);font-weight:600}.cl li.sel button{background:var(--soft)}
+.more{width:100%;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;padding:8px 0 0}
 </style></head><body>
 <div id="gate"><div class="brand">ARBA Travel Korea</div><h1>정산 입력</h1><p class="sub">사장님 휴대폰 번호 끝 4자리를 입력해 주세요.</p><input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="번호 4자리"><button id="go" type="button">열기</button><div id="err"></div></div>
 <div id="app" hidden>
-<header><div class="brand">ARBA Travel Korea</div><h1>딸기 체험 정산 입력</h1><p class="sub">오늘 오는 팀이 미리 들어 있습니다. 숫자만 넣어 주세요.</p></header>
-<label class="fld"><span>체험 날짜</span><input type="date" id="dt"></label>
+<header><div class="brand">ARBA Travel Korea</div><h1>딸기 체험 정산 입력</h1><p class="sub">달력에서 날짜를 누르면 그날 오는 팀이 미리 들어 있습니다. 숫자만 넣어 주세요.</p></header>
+<section class="cal"><div class="calh"><b>방문 예정</b><span class="lg"><i></i>가이드 예약 완료<i class="d"></i>예정(예약 전)</span></div><div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="cg" id="cg"></div><ul class="cl" id="cl"></ul></section>
+<label class="fld"><span>체험 날짜 (위 달력에서 누르거나 직접 선택)</span><input type="date" id="dt"></label>
 <div id="teams"></div>
 <button type="button" class="add" id="add">＋ 팀 추가 (목록에 없는 팀)</button>
 <section class="sum"><div class="row"><span>체험 수수료</span><b id="s1">0원</b></div><div class="row"><span>판매 수수료 (딸기·잼)</span><b id="s2">0원</b></div><div class="row tot"><span>오늘 입금액</span><b id="s3">0원</b></div><p class="hint">입금은 등록된 계좌로 당일 부탁드립니다.</p></section>
@@ -55,11 +69,20 @@ function fromServer(list){var by={},out=[];list.forEach(function(t){var dc=(t.tr
  var o={g:t.guide,ph:t.phone,trip:t.trip,book:t.pax+t.tl,arr:t.arr,tm:t.tm||'',pax:'',r:0,sb:'',jam:''};if(t.guide&&!by[dc])by[dc]=o;out.push(o)});out.sort(function(a,b){return(a.tm||'99')<(b.tm||'99')?-1:(a.tm||'99')>(b.tm||'99')?1:0});return out}
 function save(){try{localStorage.setItem(KD,JSON.stringify({d:$('dt').value,t:teams}))}catch(e){}}
 function saved(d){try{var o=JSON.parse(localStorage.getItem(KD)||'null');if(o&&o.d===d)return o.t}catch(e){}return null}
+var CAL={},CALL=[];function ymd(x){return x.toISOString().slice(0,10)}
+function cal(){var t0=today();return call('farm=cal&from='+t0+'&n=35').then(function(j){if(!j.ok)return;CAL={};CALL=j.days;j.days.forEach(function(x){var act=[],gl=0;x.teams.forEach(function(t){if(t.guide)act.push(t);else gl+=t.book});if(!act.length&&gl)act=[{guide:'',book:gl,tm:''}];else if(gl&&act.length)act[0].book+=0;x.teams=act;CAL[x.d]=x});drawCal()}).catch(function(){})}
+function drawCal(){var t0=today(),s=new Date(t0+'T00:00:00Z');s.setUTCDate(s.getUTCDate()-s.getUTCDay());var cur=$('dt').value,h='';
+ for(var i=0;i<35;i++){var x=new Date(s);x.setUTCDate(s.getUTCDate()+i);var d=ymd(x),c=CAL[d],cls=[];if(d<t0)cls.push('past');if(d===t0)cls.push('today');if(c){cls.push('has');if(c.teams.every(function(t){return t.tm}))cls.push('bk')}if(d===cur)cls.push('sel');
+  h+='<button type="button" data-d="'+d+'" class="'+cls.join(' ')+'">'+(x.getUTCDate()===1||i===0?'<em class="mo">'+(x.getUTCMonth()+1)+'월</em>':'')+'<span>'+x.getUTCDate()+'</span></button>'}
+ $('cg').innerHTML=h;
+ var W='일월화수목금토',l='';CALL.forEach(function(c){var x=new Date(c.d+'T00:00:00Z');l+='<li class="'+(c.d===cur?'sel':'')+'"><button type="button" data-d="'+c.d+'"><span class="dd">'+(x.getUTCMonth()+1)+'/'+x.getUTCDate()+'('+W[x.getUTCDay()]+')</span><span>'+c.teams.map(function(t){return t.tm?'<span class="ok">'+esc(t.guide)+' '+esc(t.tm)+'</span> · '+t.book+'명':'<span class="pl">예정 '+t.book+'명</span>'}).join('<br>')+'</span></button></li>'});
+ $('cl').innerHTML=l||'<li><button type="button" disabled><span class="pl" style="grid-column:1/3">앞으로 5주 안에 예정된 팀이 없습니다.</span></button></li>'}
+function pick(e){var b=e.target.closest('button[data-d]');if(!b)return;$('dt').value=b.dataset.d;$('dt').onchange();window.scrollTo({top:$('dt').getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'})}
 function load(d){$('teams').innerHTML='<div class="empty">불러오는 중…</div>';var my=++seq;
  return call('farm=day&d='+d).then(function(j){if(my!==seq)return;if(!j.ok)throw new Error(j.error);RATES=j.rates;SALE=j.sale;
   var base=fromServer(j.teams),old=saved(d)||[];
   base.forEach(function(b){var o=old.filter(function(x){return x.trip===b.trip})[0];if(o){b.pax=o.pax;b.r=o.r;b.sb=o.sb;b.jam=o.jam;if(o.g)b.g=o.g}});
-  teams=base.concat(old.filter(function(x){return x.extra}));draw();if(!base.length)peek(d,my)})}
+  teams=base.concat(old.filter(function(x){return x.extra}));draw();drawCal()})}
 function peek(d,my){var i=0;(function nx(){if(++i>4||my!==seq)return;var x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+i);var s=x.toISOString().slice(0,10);call('farm=day&d='+s).then(function(j){if(my!==seq)return;if(j.ok&&j.teams.length){var e=document.querySelector('.empty');if(e){var b=document.createElement('button');b.type='button';b.className='add';b.style.margin='10px 0 0';b.textContent='다음 방문 '+(x.getUTCMonth()+1)+'/'+x.getUTCDate()+'('+'일월화수목금토'[x.getUTCDay()]+') '+j.teams.filter(function(t){return t.guide}).length+'팀 보기';b.onclick=function(){$('dt').value=s;$('dt').onchange()};e.appendChild(b)}}else nx()}).catch(function(){})})()}
 function draw(){var h='';if(!teams.length)h='<div class="empty">이 날짜에 예정된 아르바 팀이 없습니다. 팀이 왔다면 아래 「팀 추가」로 입력해 주세요.</div>';
  teams.forEach(function(t,i){
@@ -85,6 +108,7 @@ function toast(m){var t=$('toast');t.textContent=m;t.className='on';setTimeout(f
 function copy(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(ok,no){var a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy')?ok():no()}catch(e){no(e)}a.remove()})}
 $('teams').addEventListener('input',function(e){var s=e.target.closest('.team'),k=e.target.dataset.k;if(!s||!k)return;var v=e.target.value;if(k!='g'){v=v.replace(/[^0-9]/g,'');e.target.value=v}teams[+s.dataset.i][k]=v;calc()});
 $('teams').addEventListener('click',function(e){var b=e.target.closest('button'),s=e.target.closest('.team');if(!b||!s)return;var i=+s.dataset.i;if(b.dataset.a=='del'){teams.splice(i,1);draw()}else if(b.dataset.a=='r'){teams[i].r=+b.dataset.j;draw()}});
+$('cg').addEventListener('click',pick);$('cl').addEventListener('click',pick);
 $('add').onclick=function(){teams.push(blank());draw()};
 $('dt').onchange=function(){load($('dt').value).catch(function(){toast('불러오지 못했습니다. 다시 시도해 주세요')})};
 $('send').onclick=function(){var act=teams.filter(used);if(!act.length){toast('체험 인원이나 판매 수를 입력해 주세요');return}
@@ -92,7 +116,7 @@ $('send').onclick=function(){var act=teams.filter(used);if(!act.length){toast('�
  var s=calc(),body=JSON.stringify({d:$('dt').value,teams:act.map(function(t){return{guide:String(t.g).trim(),pax:n(t.pax),r:t.r,sb:n(t.sb),jam:n(t.jam)}})});
  try{fetch(API+'?farm=send&k='+encodeURIComponent(K)+'&p='+encodeURIComponent(body),{keepalive:true}).catch(function(){})}catch(e){}
  copy(s).then(function(){toast('문구가 복사됐습니다. 채팅방에서 붙여넣기 해주세요');setTimeout(function(){location.href=CHAT},900)},function(){toast('복사가 안 됐습니다. 미리보기 문구를 길게 눌러 복사해 주세요')})};
-function open(k){K=k;var d=today();$('dt').value=d;return load(d).then(function(){$('gate').hidden=true;$('app').hidden=false;try{localStorage.setItem(KP,k)}catch(e){}})}
+function open(k){K=k;var d=today();$('dt').value=d;return load(d).then(function(){$('gate').hidden=true;$('app').hidden=false;cal();try{localStorage.setItem(KP,k)}catch(e){}})}
 var pin=$('pin'),err=$('err');
 function go(){err.textContent='';open(pin.value.trim()).catch(function(e){err.textContent=String(e.message)=='locked'?'여러 번 틀려 잠시 잠겼습니다. 10분 뒤 다시 시도해 주세요.':String(e.message)=='bad'?'번호가 맞지 않습니다.':'불러오지 못했습니다. 다시 시도해 주세요.'})}
 $('go').onclick=go;pin.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
