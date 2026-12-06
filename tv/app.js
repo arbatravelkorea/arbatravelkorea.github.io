@@ -122,7 +122,7 @@
     st.textContent = '@media print{#atkwm{background-image:' + svg(0.22, true) + ' !important;position:fixed;-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
   }
   // 🍓 딸기체험 = 윤기네 유기농 딸기농장 (대표 2026-11-29: 올해는 윤기네만, 1인 12,000원 법인카드, 가이드가 미리 예약 — claude/tour_voucher/지침서규칙_딸기체험_윤기네.md)
-  var SB_RE = /딸기|strawberr/i, SB = { phone: '010-9918-8270', addr: '경기 남양주시 조안면 북한강로 545', photo: 'https://vvd.bz/cErR' };
+  var SB_RE = /딸기|strawberr/i, SB = { phone: '010-9918-8270', addr: '경기 남양주시 조안면 송촌리 356-1', photo: 'https://vvd.bz/cErR' };
   function sbFix(it) {
     if (!it || !SB_RE.test(String(it.text || ''))) return it;
     var o = {}; for (var k in it) o[k] = it[k];
