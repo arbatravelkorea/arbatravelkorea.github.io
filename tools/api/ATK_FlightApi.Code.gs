@@ -16,6 +16,7 @@ var FS_T0_ = 0, FS_BUDGET_MS_ = 20000;  // 2026-12-05: 요청 1번에 공항 조
 function doGet(e) {
   var p = (e && e.parameter) || {};
   var r;
+  if (p.farm) return ContentService.createTextOutput(JSON.stringify(farmWeb_(p))).setMimeType(ContentService.MimeType.JSON);
   if (p.v) {
     var vj = voucherJson_(p.v, p.lang), key = PropertiesService.getScriptProperties().getProperty('CHGLOG_KEY'), staff = !!(key && p.st === key);
     var sec = vj.ok && (vj.data.secure === true || p.v === 'demo-k7p2qx' || PropertiesService.getScriptProperties().getProperty('SECURE_ALL') === '1'); // 대표 확정 전엔 예시만 → 확정 후 속성 SECURE_ALL=1
@@ -506,3 +507,83 @@ function vivMail_(b) {
 }
 // 편집기에서 한 번 실행 → 메일 발송 권한 승인 (대표가 직접). 실제 메일은 보내지 않음
 function vivMailAuth() { return MailApp.getRemainingDailyQuota(); }
+
+// ── 농장(윤기네) 정산 입력 페이지 /p/<slug>/ (2026-12-06) — ?farm=day|send&k=<번호>. 단가·가이드 전화는 번호가 맞을 때만 내려줌 ──
+var FARM_OB_SS_ = '';   // 봇 OUTBOX(비즈카톡 대기열)가 있는 시트
+var FARM_ROOMS_ = {};   // 값은 Apps Script 편집기에만 (공개 저장소에 올리지 않음)
+var FARM_RATES_ = [], FARM_SALE_ = 0;   // 값은 Apps Script 편집기에만 (공개 저장소에 올리지 않음)
+function farmAuth_(k) {
+  var C = CacheService.getScriptCache(), n = Number(C.get('farm:fail') || 0);
+  if (n >= 8) return 'locked';
+  var pin = PropertiesService.getScriptProperties().getProperty('FARM_PIN');
+  if (pin && String(k) === pin) return 'ok';
+  C.put('farm:fail', String(n + 1), 600); return 'bad';
+}
+function farmDay_(d) {
+  var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return [];
+  var ss = SpreadsheetApp.openById(OPS_SS_), sh = ss.getSheets().filter(function (x) { return x.getSheetId() === OPS_GID_; })[0];
+  var want = (+m[2]) + '/' + (+m[3]), hdr = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0], c = -1;
+  for (var i = 0; i < hdr.length; i++) { var h = String(hdr[i]).match(/(\d{1,2})\s*\/\s*(\d{1,2})/); if (h && (+h[1]) + '/' + (+h[2]) === want) { c = i + 1; break; } }
+  if (c < 0) return [];
+  var last = sh.getLastRow(), col = sh.getRange(1, c, last, 1).getDisplayValues(), out = [], tg = null;
+  for (var r0 = 4; r0 + 11 <= last; r0 += 20) {
+    var hit = false; for (var r = r0 + 2; r <= r0 + 8; r++) if (/strawberry|딸기/i.test(col[r - 1][0])) hit = true;
+    if (!hit) continue;
+    var c1 = Math.max(1, c - 9), row = sh.getRange(r0, c1, 1, c - c1 + 1).getDisplayValues()[0], tc = -1;
+    for (var j = row.length - 1; j >= 0; j--) if (row[j]) { tc = c1 + j; break; }
+    if (tc < 0) continue;
+    var mr = sh.getRange(r0, tc).getMergedRanges(), wid = mr.length ? mr[0].getNumColumns() : 1;
+    if (tc + wid - 1 < c) continue;
+    var title = String(sh.getRange(r0, tc).getDisplayValue()), pm = title.match(/(\d+)\s*Pax(?:\s*\+\s*(\d+)\s*TL)?/i);
+    var guide = String(col[r0 + 10][0]).trim(), s1 = String(col[r0 + 1][0]).trim(), s2 = String(col[r0 + 2][0]).trim();
+    var arr = /^[A-Z0-9]{2}\d{2,4}$/.test(s1) && /^\d{1,2}:\d{2}$/.test(s2) ? s1 + ' ' + (s2.length < 5 ? '0' + s2 : s2) + ' 공항 도착' : '';
+    var phone = '';
+    if (guide) {
+      if (!tg) { var ts = ss.getSheetByName('List-TG'), top = ts.getRange(1, 1, 6, ts.getLastColumn()).getDisplayValues(), hi = 0; for (var q = 0; q < top.length; q++) if (top[q].indexOf('Name') >= 0 && top[q].indexOf('Contact') >= 0) { hi = q; break; }
+        var iN = top[hi].indexOf('Name') + 1, iC = top[hi].indexOf('Contact') + 1, n = ts.getLastRow();
+        tg = { names: iN ? ts.getRange(1, iN, n, 1).getDisplayValues() : [], tels: iC ? ts.getRange(1, iC, n, 1).getDisplayValues() : [] }; }
+      for (var k = 0; k < tg.names.length; k++) if (String(tg.names[k][0]).trim() === guide) { phone = String(tg.tels[k][0]).replace(/[^0-9+]/g, ''); break; }
+    }
+    out.push({ trip: title.split(' · ')[0].trim(), guide: guide, phone: phone, pax: pm ? +pm[1] : 0, tl: pm && pm[2] ? +pm[2] : 0, arr: arr });
+  }
+  return out;
+}
+function farmSend_(raw) {
+  var b = JSON.parse(raw), d = String(b.d || ''), day = farmDay_(d), res = [], dm = d.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!dm) return { ok: false, error: 'date' };
+  var dd = new Date(+dm[1], +dm[2] - 1, +dm[3]), ds = (+dm[2]) + '/' + (+dm[3]) + '(' + '일월화수목금토'.charAt(dd.getDay()) + ')', ymd = dm[1] + dm[2] + dm[3];
+  var ss = SpreadsheetApp.openById(FARM_OB_SS_), ob = ss.getSheetByName('OUTBOX'), lg = ss.getSheetByName('FARM_LOG');
+  if (!lg) { lg = ss.insertSheet('FARM_LOG'); lg.getRange(1, 1, 1, 11).setValues([['등록', '날짜', '가이드', 'Trip', '체험 인원', '체험비', '체험 수수료', '딸기', '잼', '판매 수수료', '가이드 확인 대기열']]).setFontWeight('bold'); lg.setFrozenRows(1); }
+  var keys = ob && ob.getLastRow() > 1 ? ob.getRange(2, 8, ob.getLastRow() - 1, 3).getValues() : [];
+  var num = function (x) { x = parseInt(x, 10); return x > 0 && x < 1000 ? x : 0; }, won = function (x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+  (b.teams || []).slice(0, 12).forEach(function (t) {
+    var name = String(t.guide || '').trim().slice(0, 20), known = day.filter(function (x) { return x.guide === name; })[0];
+    var rate = FARM_RATES_[t.r === 1 ? 1 : 0], pax = num(t.pax), sb = num(t.sb), jam = num(t.jam), n = sb + jam, q = '';
+    if (!name) return;
+    if (known && ob) {
+      var room = FARM_ROOMS_[name] || '', key = [room || name, known.trip, '딸기판매확인', ymd].join('|');
+      var dup = keys.some(function (r) { return r[0] === key && ['queued', 'sending', 'sent', 'blocked'].indexOf(String(r[2])) >= 0; });
+      if (dup) q = '이미 등록됨';
+      else {
+        var line = n ? '■ ' + [sb ? '딸기 ' + sb + '개' : '', jam ? '딸기잼 ' + jam + '개' : ''].filter(String).join(' + ') + (sb && jam ? ' = ' + n + '개' : '') + ' × ' + won(FARM_SALE_) + '원 = 판매 수수료 ' + won(n * FARM_SALE_) + '원' : '■ 딸기·딸기잼 판매 없음 (판매 수수료 없음)';
+        var text = '안녕하세요 ' + name + ' 가이드님 😊\n' + ds + ' 윤기네 딸기농장 판매 내역을 농장에서 받아 확인차 연락드립니다.\n' + line + '\n가이드님이 알고 계신 내용과 같은지, 다른 점이 있으면 알려주세요 🙏';
+        var id = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
+        ob.appendRow([id, new Date(), 'kakao', room, name, known.trip, '딸기판매확인', key, text, 'queued', '농장페이지', '', room ? '' : '방 번호 없음 — 방 찾아서 발송']);
+        q = id;
+      }
+    } else q = known ? 'OUTBOX 없음' : '시트에 없는 가이드 — 확인 필요';
+    lg.appendRow([new Date(), d, name, known ? known.trip : '', pax, rate.p, pax * rate.c, sb, jam, n * FARM_SALE_, q]);
+    res.push({ guide: name, q: q });
+  });
+  return { ok: true, res: res };
+}
+function farmWeb_(p) {
+  var P = PropertiesService.getScriptProperties();
+  if (p.farm === 'setpin') { if (P.getProperty('FARM_PIN') || !/^\d{4}$/.test(String(p.v))) return { ok: false, error: 'no' }; P.setProperty('FARM_PIN', String(p.v)); return { ok: true }; }
+  var a = farmAuth_(p.k); if (a !== 'ok') return { ok: false, error: a };
+  try {
+    if (p.farm === 'day') return { ok: true, rates: FARM_RATES_, sale: FARM_SALE_, teams: farmDay_(p.d) };
+    if (p.farm === 'send') return farmSend_(p.p);
+  } catch (err) { return { ok: false, error: String(err) }; }
+  return { ok: false, error: 'unknown' };
+}
