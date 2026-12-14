@@ -34,7 +34,7 @@
     var t = String(c.text || ''), mm = t.match(/^(점심|저녁|아침|Lunch|Dinner|Breakfast)/), gim = !mm && /김밥|gimbap/i.test(t);
     if (gim) mm = [0, EN ? 'Breakfast' : '아침'];
     if (c.sb) { var sg = (+px.total || 0) - (+px.inf || 0), sd = dt ? (EN ? dt.toDateString().slice(0, 10) : (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일(' + '일월화수목금토'.charAt(dt.getDay()) + ')') : '', st0 = /^\d\d:\d\d$/.test(c.tm || '') ? c.tm : '';
-      return '안녕하세요 사장님\n아르바트래블코리아 ' + (g.ko || g.name || '') + ' 가이드입니다.\n딸기체험 예약 부탁드립니다.\n\n· 날짜: ' + sd + '\n· 도착 예정: ' + st0 + '\n· 인원: ' + (sg > 0 ? sg + '명' : '') + ' (150g 체험)\n· 결제: 법인카드\n\n감사합니다.'; }
+      return '안녕하세요 사장님\n아르바트래블코리아 ' + (g.ko || g.name || '') + ' 가이드입니다.\n딸기체험 예약 부탁드립니다.\n\n· 날짜: ' + sd + '\n· 도착 예정: ' + st0 + '\n· 인원: ' + (sg > 0 ? sg + '명' : '') + ' (150g 체험)\n· 결제: ' + (c.cash ? '현금 (현금영수증 239-88-01134 부탁드립니다)' : '법인카드') + '\n\n감사합니다.'; }
     if (!mm) return EN ? 'Hello,\nThis is ' + nm + ', tour guide from ARBA Travel' + (D.tripId ? ' (' + D.tripId + ')' : '') + '.' : '안녕하세요\n아르바트래블 ' + nm + ' 가이드입니다.' + (D.tripId ? '\n' + D.tripId + ' 팀 관련 연락드립니다.' : '');
     var meal = { 점심: 'L', Lunch: 'L', 저녁: 'D', Dinner: 'D', 아침: 'B', Breakfast: 'B' }[mm[1]];
     var dl = /배달|delivery/i.test(t), tl = +px.tl || 0, inf = +px.inf || 0, H = null, tm = /^\d\d:\d\d$/.test(c.tm || '') ? c.tm : '';
@@ -126,9 +126,9 @@
   function sbFix(it) {
     if (!it || !SB_RE.test(String(it.text || ''))) return it;
     var o = {}; for (var k in it) o[k] = it[k];
-    o.phone = SB.phone; o.sms = true; o.sb = 1; o.contact = ''; o.callLabel = EN ? 'Book' : '예약';
+    o.cash = !!(it.cash || /현금영수증|cash receipt/i.test(String(it.x || ''))); o.phone = SB.phone; o.sms = true; o.sb = 1; o.contact = ''; o.callLabel = EN ? 'Book' : '예약';
     o.map = 'https://map.naver.com/p/search/' + encodeURIComponent(SB.addr);
-    o.note = (/윤기네|yungi/i.test(o.text) ? '' : (EN ? "Yungi's Organic Strawberry Farm · " : '윤기네 유기농 딸기농장 · ')) + (EN ? '150g cup · KRW 12,000 per person, company card · **book in advance**' : '체험 150g · 1인 12,000원 법인카드 · **미리 예약**');
+    o.note = (/윤기네|yungi/i.test(o.text) ? '' : (EN ? "Yungi's Organic Strawberry Farm · " : '윤기네 유기농 딸기농장 · ')) + (o.cash ? (EN ? '150g cup · KRW 12,000 per person, cash + cash receipt · **book in advance**' : '체험 150g · 1인 12,000원 현금 + 현금영수증 · **미리 예약**') : (EN ? '150g cup · KRW 12,000 per person, company card · **book in advance**' : '체험 150g · 1인 12,000원 법인카드 · **미리 예약**'));
     return o;
   }
   function sbHtml() {
