@@ -59,7 +59,7 @@ pre{margin:0;white-space:pre-wrap;word-break:keep-all;font:14px/1.55 inherit;fon
 <label class="fld"><span>방문 날짜 (위 달력에서 누르거나 직접 선택)</span><input type="date" id="dt"></label>
 <div id="teams"></div>
 <button type="button" class="add" id="add">＋ 팀 추가 (목록에 없는 팀)</button>
-<section class="sum"><div class="row"><span>렌탈 수수료 (스키복·헬멧)</span><b id="s1">0원</b></div><div class="row"><span>판매 수수료 (장갑 등)</span><b id="s2">0원</b></div><div class="row"><span>기타 렌탈 수수료</span><b id="s4">0원</b></div><div class="row tot"><span>오늘 입금액</span><b id="s3">0원</b></div><p class="hint">입금은 등록된 계좌로 당일 부탁드립니다.</p></section>
+<section class="sum"><div class="row"><span>렌탈 수수료</span><b id="s1">0원</b></div><div class="row"><span>판매 수수료 (장갑 등)</span><b id="s2">0원</b></div><div class="row"><span>그 밖의 품목 수수료</span><b id="s4">0원</b></div><div class="row tot"><span>오늘 입금액</span><b id="s3">0원</b></div><p class="hint">입금은 등록된 계좌로 당일 부탁드립니다.</p></section>
 <section class="pv"><div class="pvh">보낼 문구 미리보기</div><pre id="pv"></pre></section>
 <div class="bar"><button type="button" id="send">보내기 (문구 복사 → 아르바 채팅 열기)</button><p class="hint c">채팅방이 열리면 <b>붙여넣기</b> 후 전송해 주세요.</p></div>
 <div id="toast"></div>
@@ -67,7 +67,7 @@ pre{margin:0;white-space:pre-wrap;word-break:keep-all;font:14px/1.55 inherit;fon
 <script>
 (function(){
 var API='https://script.google.com/macros/s/AKfycbysvuoEsBZzKvuVvfSqg3P7rqQcaaLyUz1U-gwm11YwkIaC86-v5vQRE9Kb2WPoGvzfRA/exec',CHAT='https://pf.kakao.com/_xmAlwj/chat',KP='atk-ski-k',KD='atk-ski-d1';
-var GRP=[['card','가이드 법인카드 결제','스키 패키지 손님 — 가이드가 한 번에 결제한 인원'],['direct','손님 직접 렌탈','손님이 카운터에서 직접 결제하고 빌린 인원'],['sale','판매 물품','손님이 직접 구매한 수량']];
+var GRP=[['card','가이드 법인카드 결제','스키 패키지 손님 — 가이드가 한 번에 결제한 인원'],['direct','손님 직접 렌탈','손님이 카운터에서 직접 결제하고 빌린 인원'],['extra','추가 렌탈','손님이 직접 결제하고 빌린 수량'],['sale','판매 물품','손님이 직접 구매한 수량']];
 var $=function(i){return document.getElementById(i)},num=function(n){return n.toLocaleString('ko-KR')},won=function(n){return num(n)+'원'},n=function(v){v=parseInt(v,10);return v>0?v:0};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var K='',ITEMS=[],teams=[],seq=0;
@@ -101,7 +101,7 @@ function draw(){var h='';if(!teams.length)h='<div class="empty">이 날짜에 �
  +'<div class="fld"><span>가이드 이름</span><div class="nm"><input data-k="g" value="'+esc(t.g)+'" placeholder="가이드 이름" autocomplete="off">'+(t.ph?'<a class="call" href="tel:'+esc(t.ph)+'">📞 전화</a>':'')+'</div></div>';
  GRP.forEach(function(g){var its=ITEMS.filter(function(x){return x.grp===g[0]});if(!its.length)return;
   h+='<div class="grp"><h3>'+g[1]+'</h3><p>'+g[2]+'</p>'+its.map(function(it){return'<div class="it"><div class="nm2">'+esc(it.n)+'<small>'+(it.u?esc(it.u)+' · ':'')+'수수료 '+num(it.c)+'</small></div>'+step(i,it.k,t.q[it.k],n(t.q[it.k]))+'</div>'}).join('')+'</div>'});
- h+=(t.xo||t.xn||n(t.xa)?'<div class="grp"><h3>기타 렌탈</h3><p>고글·방한부츠·고급 렌탈 등 위에 없는 품목 — 내용과 수수료 합계를 적어 주세요</p><label class="fld"><span>품목·수량</span><input data-k="xn" value="'+esc(t.xn)+'" placeholder="예: 고글 2, 방한부츠 1" autocomplete="off"></label><label class="fld"><span>수수료 합계 (원)</span><input data-k="xa" inputmode="numeric" value="'+esc(t.xa)+'" placeholder="0"></label></div>':'<button type="button" class="fold" data-a="xo">＋ 기타 렌탈 입력 (고글·방한부츠 등)</button>')
+ h+=(t.xo||t.xn||n(t.xa)?'<div class="grp"><h3>그 밖의 품목</h3><p>위에 없는 품목만 — 내용과 수수료 합계를 적어 주세요</p><label class="fld"><span>품목·수량</span><input data-k="xn" value="'+esc(t.xn)+'" placeholder="품목과 수량" autocomplete="off"></label><label class="fld"><span>수수료 합계 (원)</span><input data-k="xa" inputmode="numeric" value="'+esc(t.xa)+'" placeholder="0"></label></div>':'<button type="button" class="fold" data-a="xo">＋ 위에 없는 품목 입력</button>')
  +'<div class="sub2" id="st'+i+'"></div></section>'});
  $('teams').innerHTML=h;calc()}
 function tot(t){var r=0,s=0;ITEMS.forEach(function(it){var v=n(t.q[it.k])*it.c;if(it.grp==='sale')s+=v;else r+=v});return{r:r,s:s,x:n(t.xa)}}
@@ -112,9 +112,9 @@ function calc(){var A=0,B=0,X=0,L=[],d=$('dt').value,dd=d?new Date(d+'T00:00:00'
   if(!used(t))return;A+=o.r;B+=o.s;X+=o.x;k++;
   L.push('');L.push(k+') '+(t.g||'(가이드 이름)')+' 가이드');
   GRP.forEach(function(g){var p=ITEMS.filter(function(it){return it.grp===g[0]&&n(t.q[it.k])}).map(function(it){return it.n+' '+n(t.q[it.k])+' × '+num(it.c)+' = '+num(n(t.q[it.k])*it.c)});if(p.length){L.push(' · '+g[1]);p.forEach(function(x){L.push('    '+x)})}});
-  if(o.x||String(t.xn).trim())L.push(' · 기타 렌탈: '+(String(t.xn).trim()||'-')+' → '+num(o.x));
+  if(o.x||String(t.xn).trim())L.push(' · 그 밖의 품목: '+(String(t.xn).trim()||'-')+' → '+num(o.x));
   L.push(' · 소계 '+num(o.r+o.s+o.x))});
- L.push('');L.push('렌탈 수수료 '+num(A)+' + 판매 수수료 '+num(B)+(X?' + 기타 렌탈 '+num(X):''));L.push('▶ 오늘 입금액 '+won(A+B+X));
+ L.push('');L.push('렌탈 수수료 '+num(A)+' + 판매 수수료 '+num(B)+(X?' + 그 밖의 품목 '+num(X):''));L.push('▶ 오늘 입금액 '+won(A+B+X));
  $('s1').textContent=won(A);$('s2').textContent=won(B);$('s4').textContent=won(X);$('s3').textContent=won(A+B+X);$('pv').textContent=L.join('\n');save();return L.join('\n')}
 function toast(m){var t=$('toast');t.textContent=m;t.className='on';setTimeout(function(){t.className=''},2800)}
 function copy(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(ok,no){var a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy')?ok():no()}catch(e){no(e)}a.remove()})}
