@@ -251,6 +251,13 @@
       (K.halal ? '<a class="btn halal' + (K.season ? '' : ' wide2') + '" target="_blank" rel="noopener" href="' + esc(halalUrl(K.halal, D)) + '">🕌 ' + L.halal + '</a>' : '') +
       SET.map(function (x) { return '<a class="btn red wide2" target="_blank" rel="noopener" href="' + esc(x.u) + '">🧾 ' + L.settle + (x.n ? ' — ' + esc(x.n) : '') + '</a>'; }).join('') + '</div>' +
       '<p class="hint linkhint">' + (K.hint ? esc(K.hint) + '<br>' : '') + (HO ? L.greetHintHo : L.greetHint) + (WAS.length > 1 ? '<br>' + L.waTwo : '') + (SET.length > 1 ? '<br>' + L.settleTwo : '') + '</p>';
+    // 2026-12-16 대표: FlightStats는 앞뒤 3일만 조회됨 → 그 전에는 링크 대신 'M/D부터 추적 가능' 안내 (눌러서 DATE IS OUT OF RANGE 뜨지 않게)
+    function fsLink(u, dstr) {
+      var p = String(dstr || '').split('-'), dt = p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null;
+      var days = dt ? Math.round((dt - new Date(new Date().toDateString())) / 86400000) : 0;
+      if (dt && days > 3) { var o = new Date(dt.getTime() - 3 * 86400000); return '<span class="lnk" style="color:#8a8a8a;text-decoration:none">' + L.track + (EN ? ' — available from ' : ' — ') + (o.getMonth() + 1) + '/' + o.getDate() + (EN ? '' : '부터 가능') + '</span>'; }
+      return '<a class="lnk" target="_blank" rel="noopener" href="' + esc(u) + '">' + L.track + '</a>';
+    }
     // 항공
     h += '<h2>' + L.flights + '</h2>';
     (D.flights || []).forEach(function (f) {
@@ -260,7 +267,7 @@
         (f.pnr ? '<p class="pnr">PNR <b>' + esc(f.pnr) + '</b>' + cpBtn(f.pnr) + (f.airline ? ' · ' + esc(f.airline) : '') + '</p>' : '') +
         (icn ? '<div class="live" data-f="' + esc(f.no + '|' + (f.date || '').replace(/-/g, '') + '|' + f.dir + '|' + (f.time || '').replace(':', '')) + '"><div><small>' + L.sched + '</small><span>' + esc(f.time) + '</span></div><div><small>' + L.est + '</small><span class="est">—</span></div><div><small>' + L.term + '</small><span class="term">' + esc(f.term || '—') + '</span></div><div><small>' + (f.dir === 'A' ? L.exit : L.counter) + '</small><span class="exit">—</span></div></div><span class="st na">' + L.checking + '</span>' : '<span class="st na">' + esc(f.ap) + L.fsOnly + '</span>') +
         (f.note ? '<p class="hint" style="margin-top:8px">' + esc(f.note) + '</p>' : '') +
-        (fs ? '<a class="lnk" target="_blank" rel="noopener" href="' + esc(fs) + '">' + L.track + '</a>' : '') + (f.dir === 'A' && K.sign ? '<a class="lnk" target="_blank" rel="noopener" href="' + esc(K.sign) + '">🪧 ' + L.sign + '</a>' : '') + '</div>';
+        (fs ? fsLink(fs, f.date) : '') + (f.dir === 'A' && K.sign ? '<a class="lnk" target="_blank" rel="noopener" href="' + esc(K.sign) + '">🪧 ' + L.sign + '</a>' : '') + '</div>';
     });
     // 호텔 (체크인 순서대로 카드 여러 장)
     if (D.hotels && D.hotels.length) {
@@ -394,7 +401,7 @@
     function lvShow(el, d, stale) {
       var st = el.parentNode.querySelector('.st'), est = el.querySelector('.est');
       var late = d.estimated && d.estimated !== d.scheduled, bad = d.status === 'cancel' || d.status === 'divert' || (d.status === 'delay' && d.delayMin > 0) || (late && d.delayMin >= 15);
-      est.textContent = late ? d.estimated : (d.estimated ? '=' : '—');
+      est.textContent = late ? d.estimated : (d.estimated ? (EN ? 'No change' : '변경 없음') : '—');
       est.className = 'est' + (bad && late ? ' late' : ''); est.parentNode.className = bad && late ? 'latebox' : '';
       if (d.terminal) el.querySelector('.term').textContent = d.terminal === '탑승동' ? (EN ? 'T1 (Concourse)' : 'T1 (탑승동)') : d.terminal;
       el.querySelector('.exit').textContent = (d.dir === 'A' ? d.exit : d.counter) || L.tba;
@@ -403,7 +410,7 @@
       if (d.belt) txt += ' · ' + L.belt + d.belt;
       // 2026-12-05: 공항 조회가 안 될 때(지연·호출 한도)도 봇·다른 기기가 마지막으로 확인한 값을 서버가 돌려줌(d.stale) → 그 시각과 함께 표시
       var lim = /429|한도/.test(String(d.err || ''));
-      txt += ' · ' + d.fetchedAt + (stale ? (lim ? (EN ? ' (last check — airport lookup limit reached)' : ' 확인 (공항 조회 한도 초과 — 마지막 확인 값)') : (EN ? ' (last check — retrying)' : ' (마지막 확인 — 다시 조회 중)')) : '');
+      txt += ' · ' + d.fetchedAt + (EN ? ' checked' : ' 확인') + (stale ? (lim ? (EN ? ' (last check — airport lookup limit reached)' : ' (공항 조회 한도 초과 — 마지막 확인 값)') : (EN ? ' (last check — retrying)' : ' (마지막 확인 — 다시 조회 중)')) : '');
       st.className = 'st ' + d.status; st.textContent = txt;
     }
     function lvMiss(el, fail) {
