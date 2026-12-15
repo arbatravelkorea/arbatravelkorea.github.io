@@ -1,0 +1,141 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>ARBA 스키샵 정산 입력</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2420;--mut:#6b746e;--line:#dcd8cd;--acc:#b3242e;--acc2:#1d5f8a;--soft:#f0ece2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+#app,#gate{max-width:520px;margin:0 auto;padding:20px 16px 150px}
+.brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700}
+h1{font-size:24px;margin:4px 0 2px;letter-spacing:-.02em}.sub{margin:0 0 18px;color:var(--mut);font-size:14px}
+.fld{display:block;margin:0 0 12px}.fld>span{display:block;font-size:13px;color:var(--mut);margin-bottom:5px;font-weight:600}
+input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font-size:18px;background:#fff;color:var(--ink);font-family:inherit}
+input:focus{outline:none;border-color:var(--acc2)}
+.team{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin:0 0 12px}
+.th{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.th b{font-size:15px}
+.del{border:0;background:none;color:var(--mut);font-size:14px;padding:6px 4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button{height:58px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:17px;font-weight:700;color:var(--ink);font-family:inherit}
+.seg small{display:block;font-size:12px;font-weight:500;color:var(--mut)}.seg .on{border-color:var(--acc2);background:#e6f0f7;color:var(--acc2)}.seg .on small{color:var(--acc2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sub2{font-size:14px;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.add{width:100%;height:50px;border:1.5px dashed var(--line);border-radius:12px;background:none;color:var(--mut);font-size:16px;font-family:inherit;margin-bottom:18px}
+.sum{background:var(--ink);color:#fff;border-radius:16px;padding:16px;margin-bottom:14px}.row{display:flex;justify-content:space-between;font-size:15px;padding:3px 0;opacity:.85;font-variant-numeric:tabular-nums}
+.row.tot{opacity:1;font-size:20px;border-top:1px solid rgba(255,255,255,.25);margin-top:8px;padding-top:10px}.row.tot b{color:#ffd9a0}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}.sum .hint{color:rgba(255,255,255,.7)}.hint.c{text-align:center}
+.pv{background:var(--soft);border-radius:16px;padding:12px 14px}.pvh{font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px}
+pre{margin:0;white-space:pre-wrap;word-break:keep-all;font:14px/1.55 inherit;font-family:inherit;-webkit-user-select:text;user-select:text}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(246,244,239,.96);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar>*{max-width:488px;margin-left:auto;margin-right:auto;display:block}
+#send,#go{width:100%;height:56px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-size:17px;font-weight:700;font-family:inherit}
+#toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);background:#1d2420;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}#toast.on{opacity:1}
+#gate{padding-top:18vh;text-align:center}#gate input{text-align:center;letter-spacing:.4em;font-size:24px;margin:18px 0 12px}#err{color:var(--acc);font-size:14px;min-height:22px}
+.th .who{display:flex;flex-direction:column}.th small{font-size:12px;color:var(--mut);font-weight:500}
+.nm{display:grid;grid-template-columns:1fr auto;gap:8px}.call{display:flex;align-items:center;justify-content:center;height:50px;padding:0 14px;border-radius:12px;background:#e6f0f7;color:var(--acc2);font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid var(--acc2);white-space:nowrap}
+.info{font-size:13px;color:var(--mut);margin:-4px 0 10px}.empty{background:var(--soft);border-radius:14px;padding:14px;font-size:14px;color:var(--mut);margin-bottom:12px}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px}
+.calh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px}.calh b{font-size:15px}
+.lg{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:5px}.lg i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--acc)}.lg i.d{border-style:dashed}.lg i+i,.lg span{margin-left:6px}
+.wk,.cg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.wk{font-size:12px;color:var(--mut);margin-bottom:4px}
+.cg button{position:relative;height:44px;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);padding:0;font-variant-numeric:tabular-nums}
+.cg button span{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:2px solid transparent}
+.cg .past{color:#b9bdb6}.cg .mo{font-size:10px;color:var(--mut);position:absolute;top:-3px;left:0;right:0}
+.cg .has span{border:2px dashed var(--acc);color:var(--acc);font-weight:700}.cg .bk span{border-style:solid}
+.cg .today span{background:var(--soft)}.cg .sel span{background:var(--acc);color:#fff;border-color:var(--acc);border-style:solid}
+.cl{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}.cl li{border-bottom:1px solid var(--line)}.cl li:last-child{border-bottom:0}
+.cl button{display:grid;grid-template-columns:76px 1fr;gap:8px;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:14px;padding:9px 2px;color:var(--ink)}
+.cl .dd{font-weight:700;font-variant-numeric:tabular-nums}.cl .pl{color:var(--mut)}.cl .ok{color:var(--acc2);font-weight:600}.cl li.sel button{background:var(--soft)}
+.more{width:100%;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;padding:8px 0 0}
+
+.grp{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.grp h3{margin:0 0 2px;font-size:14px}.grp p{margin:0 0 8px;font-size:12px;color:var(--mut)}
+.it{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:6px 0}.it .nm2{font-size:15px;font-weight:600}.it .nm2 small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.st{display:grid;grid-template-columns:44px 58px 44px;align-items:center}.st button{height:44px;border:1.5px solid var(--line);background:#fff;font-size:22px;line-height:1;color:var(--ink);font-family:inherit;padding:0}
+.st button:first-child{border-radius:12px 0 0 12px}.st button:last-child{border-radius:0 12px 12px 0}
+.st input{height:44px;border-radius:0;border-left:0;border-right:0;padding:0;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+.st.on input{border-color:var(--acc2);background:#e6f0f7;font-weight:700;color:var(--acc2)}.st.on button{border-color:var(--acc2)}
+.fold{width:100%;border:0;background:none;font:inherit;font-size:14px;color:var(--acc2);font-weight:600;text-align:left;padding:10px 0 2px}
+.sub2{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+</style></head><body>
+<div id="gate"><div class="brand">ARBA Travel Korea</div><h1>정산 입력</h1><p class="sub">담당자 휴대폰 번호 끝 4자리를 입력해 주세요.</p><input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="번호 4자리"><button id="go" type="button">열기</button><div id="err"></div></div>
+<div id="app" hidden>
+<header><div class="brand">ARBA Travel Korea</div><h1>강산스키 정산 입력</h1><p class="sub">달력에서 날짜를 누르면 그날 오는 팀이 미리 들어 있습니다. 해당하는 칸의 숫자만 넣어 주세요.</p></header>
+<section class="cal"><div class="calh"><b>방문 예정</b><span class="lg"><i></i>가이드 확정<i class="d"></i>가이드 미정</span></div><div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="cg" id="cg"></div><ul class="cl" id="cl"></ul></section>
+<label class="fld"><span>방문 날짜 (위 달력에서 누르거나 직접 선택)</span><input type="date" id="dt"></label>
+<div id="teams"></div>
+<button type="button" class="add" id="add">＋ 팀 추가 (목록에 없는 팀)</button>
+<section class="sum"><div class="row"><span>렌탈 수수료 (스키복·헬멧)</span><b id="s1">0원</b></div><div class="row"><span>판매 수수료 (장갑 등)</span><b id="s2">0원</b></div><div class="row"><span>기타 렌탈 수수료</span><b id="s4">0원</b></div><div class="row tot"><span>오늘 입금액</span><b id="s3">0원</b></div><p class="hint">입금은 등록된 계좌로 당일 부탁드립니다.</p></section>
+<section class="pv"><div class="pvh">보낼 문구 미리보기</div><pre id="pv"></pre></section>
+<div class="bar"><button type="button" id="send">보내기 (문구 복사 → 아르바 채팅 열기)</button><p class="hint c">채팅방이 열리면 <b>붙여넣기</b> 후 전송해 주세요.</p></div>
+<div id="toast"></div>
+</div>
+<script>
+(function(){
+var API='https://script.google.com/macros/s/AKfycbysvuoEsBZzKvuVvfSqg3P7rqQcaaLyUz1U-gwm11YwkIaC86-v5vQRE9Kb2WPoGvzfRA/exec',CHAT='https://pf.kakao.com/_xmAlwj/chat',KP='atk-ski-k',KD='atk-ski-d1';
+var GRP=[['card','가이드 법인카드 결제','스키 패키지 손님 — 가이드가 한 번에 결제한 인원'],['direct','손님 직접 렌탈','손님이 카운터에서 직접 결제하고 빌린 인원'],['sale','판매 물품','손님이 직접 구매한 수량']];
+var $=function(i){return document.getElementById(i)},num=function(n){return n.toLocaleString('ko-KR')},won=function(n){return num(n)+'원'},n=function(v){v=parseInt(v,10);return v>0?v:0};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var K='',ITEMS=[],teams=[],seq=0;
+function today(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
+function call(q){return fetch(API+'?'+q+'&k='+encodeURIComponent(K)).then(function(r){return r.json()})}
+function blank(){return{g:'',q:{},xn:'',xa:'',xo:false,extra:true}}
+function fromServer(list){var by={},out=[];list.forEach(function(t){var dc=(t.trip.match(/(\d{6})(?:\/[A-Z]+)?$/)||[])[1]||t.trip;
+ if(!t.guide&&by[dc]){by[dc].book+=t.pax+t.tl;return}
+ var o={g:t.guide,ph:t.phone,trip:t.trip,book:t.pax+t.tl,q:{},xn:'',xa:'',xo:false};if(t.guide&&!by[dc])by[dc]=o;out.push(o)});return out}
+function save(){try{localStorage.setItem(KD,JSON.stringify({d:$('dt').value,t:teams}))}catch(e){}}
+function saved(d){try{var o=JSON.parse(localStorage.getItem(KD)||'null');if(o&&o.d===d)return o.t}catch(e){}return null}
+var CAL={},CALL=[],CALLALL=false;function ymd(x){return x.toISOString().slice(0,10)}
+function cal(){var t0=today();return call('ski=cal&from='+t0+'&n=35').then(function(j){if(!j.ok)return;CAL={};CALL=j.days;j.days.forEach(function(x){CAL[x.d]=x});drawCal()}).catch(function(){})}
+function drawCal(){var t0=today(),s=new Date(t0+'T00:00:00Z');s.setUTCDate(s.getUTCDate()-s.getUTCDay());var cur=$('dt').value,h='';
+ for(var i=0;i<35;i++){var x=new Date(s);x.setUTCDate(s.getUTCDate()+i);var d=ymd(x),c=CAL[d],cls=[];if(d<t0)cls.push('past');if(d===t0)cls.push('today');if(c){cls.push('has');if(c.teams.every(function(t){return t.guide}))cls.push('bk')}if(d===cur)cls.push('sel');
+  h+='<button type="button" data-d="'+d+'" class="'+cls.join(' ')+'">'+(x.getUTCDate()===1||i===0?'<em class="mo">'+(x.getUTCMonth()+1)+'월</em>':'')+'<span>'+x.getUTCDate()+'</span></button>'}
+ $('cg').innerHTML=h;
+ var W='일월화수목금토',l='';(CALLALL?CALL:CALL.slice(0,4)).forEach(function(c){var x=new Date(c.d+'T00:00:00Z');l+='<li class="'+(c.d===cur?'sel':'')+'"><button type="button" data-d="'+c.d+'"><span class="dd">'+(x.getUTCMonth()+1)+'/'+x.getUTCDate()+'('+W[x.getUTCDay()]+')</span><span>'+c.teams.map(function(t){return t.guide?'<span class="ok">'+esc(t.guide)+'</span> · 팀 '+t.book+'명':'<span class="pl">가이드 미정 · 팀 '+t.book+'명</span>'}).join('<br>')+'</span></button></li>'});
+ if(!CALLALL&&CALL.length>4)l+='<li><button type="button" class="more" data-all="1" style="display:block;text-align:center">예정 전체 보기 ('+CALL.length+'일)</button></li>';
+ $('cl').innerHTML=l||'<li><button type="button" disabled><span class="pl" style="grid-column:1/3">앞으로 5주 안에 예정된 팀이 없습니다.</span></button></li>'}
+function pick(e){if(e.target.closest('[data-all]')){CALLALL=true;drawCal();return}var b=e.target.closest('button[data-d]');if(!b)return;$('dt').value=b.dataset.d;$('dt').onchange();window.scrollTo({top:$('dt').getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'})}
+function load(d){$('teams').innerHTML='<div class="empty">불러오는 중…</div>';var my=++seq;
+ return call('ski=day&d='+d).then(function(j){if(my!==seq)return;if(!j.ok)throw new Error(j.error);ITEMS=j.items;
+  var base=fromServer(j.teams),old=saved(d)||[];
+  base.forEach(function(b){var o=old.filter(function(x){return x.trip===b.trip})[0];if(o){b.q=o.q||{};b.xn=o.xn||'';b.xa=o.xa||'';b.xo=!!o.xo;if(o.g)b.g=o.g}});
+  teams=base.concat(old.filter(function(x){return x.extra}));draw();drawCal()})}
+function step(i,k,v,on){return'<div class="st'+(on?' on':'')+'"><button type="button" data-a="dec" data-k="'+k+'" aria-label="줄이기">−</button><input data-q="'+k+'" inputmode="numeric" value="'+esc(v||'')+'" placeholder="0"><button type="button" data-a="inc" data-k="'+k+'" aria-label="늘리기">＋</button></div>'}
+function draw(){var h='';if(!teams.length)h='<div class="empty">이 날짜에 예정된 아르바 팀이 없습니다. 팀이 왔다면 아래 「팀 추가」로 입력해 주세요.</div>';
+ teams.forEach(function(t,i){
+ h+='<section class="team" data-i="'+i+'"><div class="th"><div class="who"><b>팀 '+(i+1)+(t.extra?' (추가)':'')+'</b>'+(t.extra?'':'<small>팀 전체 '+t.book+'명 (스키 인원은 가이드가 미리 연락드립니다)</small>')+'</div>'+(t.extra?'<button type="button" class="del" data-a="del">삭제</button>':'')+'</div>'
+ +'<div class="fld"><span>가이드 이름</span><div class="nm"><input data-k="g" value="'+esc(t.g)+'" placeholder="가이드 이름" autocomplete="off">'+(t.ph?'<a class="call" href="tel:'+esc(t.ph)+'">📞 전화</a>':'')+'</div></div>';
+ GRP.forEach(function(g){var its=ITEMS.filter(function(x){return x.grp===g[0]});if(!its.length)return;
+  h+='<div class="grp"><h3>'+g[1]+'</h3><p>'+g[2]+'</p>'+its.map(function(it){return'<div class="it"><div class="nm2">'+esc(it.n)+'<small>'+(it.u?esc(it.u)+' · ':'')+'수수료 '+num(it.c)+'</small></div>'+step(i,it.k,t.q[it.k],n(t.q[it.k]))+'</div>'}).join('')+'</div>'});
+ h+=(t.xo||t.xn||n(t.xa)?'<div class="grp"><h3>기타 렌탈</h3><p>고글·방한부츠·고급 렌탈 등 위에 없는 품목 — 내용과 수수료 합계를 적어 주세요</p><label class="fld"><span>품목·수량</span><input data-k="xn" value="'+esc(t.xn)+'" placeholder="예: 고글 2, 방한부츠 1" autocomplete="off"></label><label class="fld"><span>수수료 합계 (원)</span><input data-k="xa" inputmode="numeric" value="'+esc(t.xa)+'" placeholder="0"></label></div>':'<button type="button" class="fold" data-a="xo">＋ 기타 렌탈 입력 (고글·방한부츠 등)</button>')
+ +'<div class="sub2" id="st'+i+'"></div></section>'});
+ $('teams').innerHTML=h;calc()}
+function tot(t){var r=0,s=0;ITEMS.forEach(function(it){var v=n(t.q[it.k])*it.c;if(it.grp==='sale')s+=v;else r+=v});return{r:r,s:s,x:n(t.xa)}}
+function used(t){return ITEMS.some(function(it){return n(t.q[it.k])})||n(t.xa)||String(t.xn).trim()}
+function calc(){var A=0,B=0,X=0,L=[],d=$('dt').value,dd=d?new Date(d+'T00:00:00'):null,ds=dd?(dd.getMonth()+1)+'/'+dd.getDate()+'('+'일월화수목금토'[dd.getDay()]+')':'',k=0;
+ L.push('[강산스키 정산] '+ds);
+ teams.forEach(function(t,i){var o=tot(t),e=$('st'+i);if(e)e.textContent='렌탈 '+won(o.r)+' + 판매 '+won(o.s)+(o.x?' + 기타 '+won(o.x):'')+' = '+won(o.r+o.s+o.x);
+  if(!used(t))return;A+=o.r;B+=o.s;X+=o.x;k++;
+  L.push('');L.push(k+') '+(t.g||'(가이드 이름)')+' 가이드');
+  GRP.forEach(function(g){var p=ITEMS.filter(function(it){return it.grp===g[0]&&n(t.q[it.k])}).map(function(it){return it.n+' '+n(t.q[it.k])+' × '+num(it.c)+' = '+num(n(t.q[it.k])*it.c)});if(p.length){L.push(' · '+g[1]);p.forEach(function(x){L.push('    '+x)})}});
+  if(o.x||String(t.xn).trim())L.push(' · 기타 렌탈: '+(String(t.xn).trim()||'-')+' → '+num(o.x));
+  L.push(' · 소계 '+num(o.r+o.s+o.x))});
+ L.push('');L.push('렌탈 수수료 '+num(A)+' + 판매 수수료 '+num(B)+(X?' + 기타 렌탈 '+num(X):''));L.push('▶ 오늘 입금액 '+won(A+B+X));
+ $('s1').textContent=won(A);$('s2').textContent=won(B);$('s4').textContent=won(X);$('s3').textContent=won(A+B+X);$('pv').textContent=L.join('\n');save();return L.join('\n')}
+function toast(m){var t=$('toast');t.textContent=m;t.className='on';setTimeout(function(){t.className=''},2800)}
+function copy(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(ok,no){var a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy')?ok():no()}catch(e){no(e)}a.remove()})}
+function mark(inp){var st=inp.closest('.st');if(st)st.className='st'+(n(inp.value)?' on':'')}
+$('teams').addEventListener('input',function(e){var s=e.target.closest('.team');if(!s)return;var t=teams[+s.dataset.i],k=e.target.dataset.k,q=e.target.dataset.q,v=e.target.value;
+ if(q){v=v.replace(/[^0-9]/g,'').slice(0,3);e.target.value=v;t.q[q]=v;mark(e.target)}else if(k){if(k=='xa'){v=v.replace(/[^0-9]/g,'').slice(0,7);e.target.value=v}t[k]=v}else return;calc()});
+$('teams').addEventListener('click',function(e){var b=e.target.closest('button'),s=e.target.closest('.team');if(!b||!s)return;var i=+s.dataset.i,t=teams[i],a=b.dataset.a;
+ if(a=='del'){teams.splice(i,1);draw()}else if(a=='xo'){t.xo=true;draw()}
+ else if(a=='inc'||a=='dec'){var k=b.dataset.k,v=Math.max(0,Math.min(999,n(t.q[k])+(a=='inc'?1:-1)));t.q[k]=v?String(v):'';var inp=b.parentNode.querySelector('input');inp.value=t.q[k];mark(inp);calc()}});
+$('cg').addEventListener('click',pick);$('cl').addEventListener('click',pick);
+$('add').onclick=function(){teams.push(blank());draw()};
+$('dt').onchange=function(){load($('dt').value).catch(function(){toast('불러오지 못했습니다. 다시 시도해 주세요')})};
+$('send').onclick=function(){var act=teams.filter(used);if(!act.length){toast('수량을 입력해 주세요');return}
+ if(act.some(function(t){return!String(t.g).trim()})){toast('가이드 이름을 입력해 주세요');return}
+ var s=calc(),body=JSON.stringify({d:$('dt').value,teams:act.map(function(t){var q={};ITEMS.forEach(function(it){if(n(t.q[it.k]))q[it.k]=n(t.q[it.k])});return{guide:String(t.g).trim(),q:q,xn:String(t.xn).trim(),xa:n(t.xa)}})});
+ try{fetch(API+'?ski=send&k='+encodeURIComponent(K)+'&p='+encodeURIComponent(body),{keepalive:true}).catch(function(){})}catch(e){}
+ copy(s).then(function(){toast('문구가 복사됐습니다. 채팅방에서 붙여넣기 해주세요');setTimeout(function(){location.href=CHAT},900)},function(){toast('복사가 안 됐습니다. 미리보기 문구를 길게 눌러 복사해 주세요')})};
+function open(k){K=k;var d=today();$('dt').value=d;return load(d).then(function(){$('gate').hidden=true;$('app').hidden=false;cal();try{localStorage.setItem(KP,k)}catch(e){}})}
+var pin=$('pin'),err=$('err');
+function go(){err.textContent='';open(pin.value.trim()).catch(function(e){err.textContent=String(e.message)=='locked'?'여러 번 틀려 잠시 잠겼습니다. 10분 뒤 다시 시도해 주세요.':String(e.message)=='bad'?'번호가 맞지 않습니다.':'불러오지 못했습니다. 다시 시도해 주세요.'})}
+$('go').onclick=go;pin.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+try{var s=localStorage.getItem(KP);if(s)open(s).catch(function(e){if(String(e.message)=='bad')localStorage.removeItem(KP)})}catch(x){}
+})();
+</script></body></html>

@@ -17,6 +17,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   var r;
   if (p.farm) return ContentService.createTextOutput(JSON.stringify(farmWeb_(p))).setMimeType(ContentService.MimeType.JSON);
+  if (p.ski) return ContentService.createTextOutput(JSON.stringify(skiWeb_(p))).setMimeType(ContentService.MimeType.JSON);
   if (p.v) {
     var vj = voucherJson_(p.v, p.lang), key = PropertiesService.getScriptProperties().getProperty('CHGLOG_KEY'), staff = !!(key && p.st === key);
     var sec = vj.ok && (vj.data.secure === true || p.v === 'demo-k7p2qx' || PropertiesService.getScriptProperties().getProperty('SECURE_ALL') === '1'); // 대표 확정 전엔 예시만 → 확정 후 속성 SECURE_ALL=1
@@ -519,7 +520,8 @@ function farmAuth_(k) {
   if (pin && String(k) === pin) return 'ok';
   C.put('farm:fail', String(n + 1), 600); return 'bad';
 }
-function farmDay_(d) {
+function farmDay_(d, re) {
+  var noTm = !!re; re = re || /strawberry|딸기/i;
   var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return [];
   var ss = SpreadsheetApp.openById(OPS_SS_), sh = ss.getSheets().filter(function (x) { return x.getSheetId() === OPS_GID_; })[0];
   var want = (+m[2]) + '/' + (+m[3]), hdr = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0], c = -1;
@@ -527,7 +529,7 @@ function farmDay_(d) {
   if (c < 0) return [];
   var last = sh.getLastRow(), col = sh.getRange(1, c, last, 1).getDisplayValues(), out = [], tg = null;
   for (var r0 = 4; r0 + 11 <= last; r0 += 20) {
-    var hit = false; for (var r = r0 + 2; r <= r0 + 8; r++) if (/strawberry|딸기/i.test(col[r - 1][0])) hit = true;
+    var hit = false; for (var r = r0 + 2; r <= r0 + 8; r++) if (re.test(col[r - 1][0])) hit = true;
     if (!hit) continue;
     var c1 = Math.max(1, c - 9), row = sh.getRange(r0, c1, 1, c - c1 + 1).getDisplayValues()[0], tc = -1;
     for (var j = row.length - 1; j >= 0; j--) if (row[j]) { tc = c1 + j; break; }
@@ -545,7 +547,7 @@ function farmDay_(d) {
       for (var k = 0; k < tg.names.length; k++) if (String(tg.names[k][0]).trim() === guide) { phone = String(tg.tels[k][0]).replace(/[^0-9+]/g, ''); break; }
     }
     var tid = title.split(' · ')[0].trim();
-    out.push({ trip: tid, tm: farmTm_(tid, d), guide: guide, phone: phone, pax: pm ? +pm[1] : 0, tl: pm && pm[2] ? +pm[2] : 0, arr: arr });
+    out.push({ trip: tid, tm: noTm ? '' : farmTm_(tid, d), guide: guide, phone: phone, pax: pm ? +pm[1] : 0, tl: pm && pm[2] ? +pm[2] : 0, arr: arr });
   }
   return out;
 }
@@ -603,10 +605,11 @@ function farmTm_(trip, d) {
 }
 
 // 방문 예정 한눈에: ?farm=cal&k=&from=YYYY-MM-DD&n=35 → 딸기농장 일정이 있는 날짜별 팀 (전화번호 없음). 5분 캐시
-function farmCal_(from, n) {
+function farmCal_(from, n, re, tag) {
+  re = re || /strawberry|딸기/i;
   var m = String(from || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return [];
   n = Math.min(Math.max(parseInt(n, 10) || 35, 1), 62);
-  var C = CacheService.getScriptCache(), ck = 'farm:cal:' + from + ':' + n, hit = C.get(ck); if (hit) return JSON.parse(hit);
+  var C = CacheService.getScriptCache(), ck = (tag || 'farm') + ':cal:' + from + ':' + n, hit = C.get(ck); if (hit) return JSON.parse(hit);
   var ss = SpreadsheetApp.openById(OPS_SS_), sh = ss.getSheets().filter(function (x) { return x.getSheetId() === OPS_GID_; })[0];
   var want = (+m[2]) + '/' + (+m[3]), lc = sh.getLastColumn(), hdr = sh.getRange(1, 1, 1, lc).getDisplayValues()[0], c = -1;
   for (var i = 0; i < hdr.length; i++) { var h = String(hdr[i]).match(/(\d{1,2})\s*\/\s*(\d{1,2})/); if (h && (+h[1]) + '/' + (+h[2]) === want) { c = i + 1; break; } }
@@ -616,7 +619,7 @@ function farmCal_(from, n) {
   for (var j = 0; j < w; j++) {
     var x = off + j, dt = new Date(+m[1], +m[2] - 1, +m[3] + j), d = Utilities.formatDate(dt, 'Asia/Seoul', 'yyyy-MM-dd'), teams = [], by = {};
     for (var r0 = 4; r0 + 11 <= last; r0 += 20) {
-      var hitS = false; for (var r = r0 + 2; r <= r0 + 8; r++) if (/strawberry|딸기/i.test(g[r - 1][x])) hitS = true;
+      var hitS = false; for (var r = r0 + 2; r <= r0 + 8; r++) if (re.test(g[r - 1][x])) hitS = true;
       if (!hitS) continue;
       var title = ''; for (var q = x; q >= 0; q--) if (g[r0 - 1][q]) { title = g[r0 - 1][q]; break; }
       if (!title) continue;
@@ -624,11 +627,73 @@ function farmCal_(from, n) {
       var dc = (tid.match(/(\d{6})(?:\/[A-Z0-9]+)?$/) || [])[1] || tid;
       if (!guide && by[dc]) { by[dc].book += book; continue; }
       var pre = (/^\d{17}/.test(tid) ? 'PT-' + tid.slice(0, 17) : tid.replace(/\//g, '-')) + '-', tm = '';
-      if (keys.some(function (k) { return k.indexOf('rt:' + pre) === 0; })) tm = farmTm_(tid, d);
+      if (!tag && keys.some(function (k) { return k.indexOf('rt:' + pre) === 0; })) tm = farmTm_(tid, d);
       var o = { guide: guide, book: book, tm: tm }; if (guide && !by[dc]) by[dc] = o; teams.push(o);
     }
     if (teams.length) out.push({ d: d, teams: teams });
   }
   C.put(ck, JSON.stringify(out), 300);
   return out;
+}
+
+// ── 강산스키 정산 입력 페이지 /p/<slug>/ (2026-12-15) — ?ski=day|send|cal&k=<번호>. 수수료 단가·가이드 전화는 번호가 맞을 때만 내려줌 ──
+var SKI_RE_ = /vivaldi|비발디|스키|snowy|스노위|(^|[^a-z])ski/i;
+// grp: card = 가이드 법인카드 결제(스키 패키지 손님) · direct = 손님이 카운터에서 직접 렌탈 · sale = 판매 물품. c = 회사로 입금되는 수수료(1개). g = 그중 가이드 몫
+var SKI_ITEMS_ = [];   // 값은 Apps Script 편집기에만 (공개 저장소에 올리지 않음)
+function skiAuth_(k) {
+  var C = CacheService.getScriptCache(), n = Number(C.get('ski:fail') || 0);
+  if (n >= 8) return 'locked';
+  var pin = PropertiesService.getScriptProperties().getProperty('SKI_PIN');
+  if (pin && String(k) === pin) return 'ok';
+  C.put('ski:fail', String(n + 1), 600); return 'bad';
+}
+function skiSend_(raw) {
+  var b = JSON.parse(raw), d = String(b.d || ''), dm = d.match(/^(\d{4})-(\d{2})-(\d{2})$/), res = [];
+  if (!dm) return { ok: false, error: 'date' };
+  var day = farmDay_(d, SKI_RE_);
+  var dd = new Date(+dm[1], +dm[2] - 1, +dm[3]), ds = (+dm[2]) + '/' + (+dm[3]) + '(' + '일월화수목금토'.charAt(dd.getDay()) + ')', ymd = dm[1] + dm[2] + dm[3];
+  var ss = SpreadsheetApp.openById(FARM_OB_SS_), ob = ss.getSheetByName('OUTBOX'), lg = ss.getSheetByName('SKI_LOG');
+  var head = ['등록', '날짜', '가이드', 'Trip'].concat(SKI_ITEMS_.map(function (it) { return it.log; })).concat(['기타 렌탈 내용', '기타 렌탈 수수료', '렌탈 수수료', '판매 수수료', '입금 합계', '가이드 몫(직접 렌탈 스키복 + 판매)', '가이드 확인 대기열']);
+  if (!lg) { lg = ss.insertSheet('SKI_LOG'); lg.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold'); lg.setFrozenRows(1); }
+  var keys = ob && ob.getLastRow() > 1 ? ob.getRange(2, 8, ob.getLastRow() - 1, 3).getValues() : [];
+  var num = function (x) { x = parseInt(x, 10); return x > 0 && x < 1000 ? x : 0; }, won = function (x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+  (b.teams || []).slice(0, 12).forEach(function (t) {
+    var name = String(t.guide || '').trim().slice(0, 20); if (!name) return;
+    var known = day.filter(function (x) { return x.guide === name; })[0], q = t.q || {}, cnt = {}, rent = 0, sale = 0, gsale = 0, gsuit = 0, gsuitN = 0, saleTxt = [], cardTxt = [];
+    SKI_ITEMS_.forEach(function (it) { var v = num(q[it.k]); cnt[it.k] = v; if (!v) return;
+      if (it.grp === 'sale') { sale += v * it.c; gsale += v * (it.g || 0); saleTxt.push(it.n + ' ' + v + '개'); }
+      else { rent += v * it.c; if (it.grp === 'direct' && it.g) { gsuit += v * it.g; gsuitN += v; } if (it.grp === 'card') cardTxt.push(it.n + ' ' + v + '명'); } });
+    var xn = String(t.xn || '').replace(/[\r\n]+/g, ' ').slice(0, 80), xa = parseInt(t.xa, 10); xa = xa > 0 && xa < 5000000 ? xa : 0;
+    var qd = '';
+    if (known && ob) {
+      var room = FARM_ROOMS_[name] || '', key = [room || name, known.trip, '스키판매확인', ymd].join('|');
+      var dup = keys.some(function (r) { return r[0] === key && ['queued', 'sending', 'sent', 'blocked'].indexOf(String(r[2])) >= 0; });
+      if (dup) qd = '이미 등록됨';
+      else {
+        var L = ['안녕하세요 ' + name + ' 가이드님 😊', ds + ' 강산스키 내역을 매장에서 받아 확인차 연락드립니다.'];
+        if (cardTxt.length) L.push('■ 법인카드 결제: ' + cardTxt.join(' · '));
+        L.push(gsuitN ? '■ 손님이 직접 빌린 스키복 ' + gsuitN + '명 × ' + won(gsuit / gsuitN) + '원 = ' + won(gsuit) + '원' : '■ 손님이 직접 빌린 스키복 없음');
+        L.push(saleTxt.length ? '■ 판매: ' + saleTxt.join(' · ') + ' → 판매 수수료 ' + won(gsale) + '원' : '■ 장갑 등 판매 없음 (판매 수수료 없음)');
+        L.push('현장에서 스키 풀세트를 신청하신 손님이 있었다면 인원도 함께 알려주세요.');
+        L.push('가이드님이 알고 계신 내용과 같은지, 다른 점이 있으면 알려주세요 🙏');
+        var id = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
+        ob.appendRow([id, new Date(), 'kakao', room, name, known.trip, '스키판매확인', key, L.join('\n'), 'queued', '스키샵페이지', '', room ? '' : '방 번호 없음 — 방 찾아서 발송']);
+        qd = id;
+      }
+    } else qd = known ? 'OUTBOX 없음' : '시트에 없는 가이드 — 확인 필요';
+    lg.appendRow([new Date(), d, name, known ? known.trip : ''].concat(SKI_ITEMS_.map(function (it) { return cnt[it.k]; })).concat([xn, xa, rent, sale, rent + sale + xa, gsuit + gsale, qd]));
+    res.push({ guide: name, q: qd });
+  });
+  return { ok: true, res: res };
+}
+function skiWeb_(p) {
+  var P = PropertiesService.getScriptProperties();
+  if (p.ski === 'setpin') { if (P.getProperty('SKI_PIN') || !/^\d{4}$/.test(String(p.v))) return { ok: false, error: 'no' }; P.setProperty('SKI_PIN', String(p.v)); return { ok: true }; }
+  var a = skiAuth_(p.k); if (a !== 'ok') return { ok: false, error: a };
+  try {
+    if (p.ski === 'day') return { ok: true, items: SKI_ITEMS_.map(function (it) { return { k: it.k, n: it.n, grp: it.grp, c: it.c, u: it.u || '' }; }), teams: farmDay_(p.d, SKI_RE_) };
+    if (p.ski === 'send') return skiSend_(p.p);
+    if (p.ski === 'cal') return { ok: true, days: farmCal_(p.from, p.n, SKI_RE_, 'ski') };
+  } catch (err) { return { ok: false, error: String(err) }; }
+  return { ok: false, error: 'unknown' };
 }
