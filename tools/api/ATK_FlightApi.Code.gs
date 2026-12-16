@@ -345,9 +345,19 @@ function shSync_(slug, D, dry) {
     var curP = cur.filter(function (v) { return v && claimed[v]; });
     var need = changed ? curP.join('|') !== T.join('|') : curP.slice().sort().join('|') !== T.slice().sort().join('|');
     if (need) {
+      // 12/17 대표: 콜밴·항공·시간·Sending 등 지침서 항목이 아닌 칸(섭외 칸)은 자리를 절대 옮기지 않음
+      //  (예전: 관광지 수가 줄면 뒤 칸 '서울콜밴'이 앞으로 당겨져 값만 옮겨가고 노랑·예약 메모는 빈칸에 남음 — SEL/JT/FXP/181226 CC71·CC72)
+      //  → 고정 칸은 제자리, 관광지는 나머지 칸(원래 관광지 칸·빈칸)에만 순서대로 채움
       var fi = -1; cur.forEach(function (v, k) { if (fi < 0 && v && claimed[v]) fi = k; });
-      var pre = fi < 0 ? cur.filter(String) : cur.slice(0, fi), suf = fi < 0 ? [] : cur.slice(fi).filter(function (v) { return v && !claimed[v]; });
-      var ns = pre.concat(T, suf); while (ns.length > 7) { var z = ns.pop(); ns[6] = ns[6] + ' / ' + z; } while (ns.length < 7) ns.push('');
+      var fixed = {}; cur.forEach(function (v, k) { if (v && !claimed[v]) fixed[k] = 1; });
+      var free = []; for (var k1 = 0; k1 < 7; k1++) if (!fixed[k1]) free.push(k1);
+      var lastFix = -1; for (var k2 = 0; k2 < 7; k2++) if (fixed[k2] && (fi < 0 || k2 < fi)) lastFix = k2;
+      var start = fi >= 0 ? fi : lastFix + 1;
+      var slots = free.filter(function (k) { return k >= start; }).concat(free.filter(function (k) { return k < start; }));
+      var ns = cur.slice();
+      slots.forEach(function (k) { ns[k] = ''; });
+      // 빈 칸이 하나도 없으면(7칸 모두 고정 칸) 일정 칸은 건드리지 않음 — 직접 고쳐야 함
+      T.forEach(function (v, j) { if (!slots.length) return; if (j < slots.length) ns[slots[j]] = v; else { var ls = slots[slots.length - 1]; ns[ls] = ns[ls] + ' / ' + v; } });
       for (var k = 0; k < 7; k++) put(k, ci, ns[k]);
     }
     // 식사 칸
