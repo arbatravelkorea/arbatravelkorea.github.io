@@ -444,6 +444,9 @@
      원본 JSON은 그대로, 변경분(ov)만 Apps Script 스크립트 속성에 저장 → 열 때 applyChg로 덮어씀.
      ov = {days: {'2026-11-16': [{r:'2026-11-16:0', tm:'18:00', note:'…', rest:{text,contact,phone,sms,place}}, …]}} (r = 원래 날짜:순번) */
   function mealKey(t) { var m = String(t || '').match(/^(점심|저녁|아침|Lunch|Dinner|Breakfast)/); return m ? ({ 점심: 'l', Lunch: 'l', 저녁: 'd', Dinner: 'd', 아침: 'b', Breakfast: 'b' })[m[1]] : ''; }
+  // 2026-12-16 대표·김민정: 점심 식당을 저녁 시간으로(또는 반대로) 옮기면 시간 기준으로 끼니를 다시 정함
+  function mealSlot(t, tm) { var k = mealKey(t), m = String(tm || '').match(/^(\d{1,2}):\d{2}$/); if (!k || !m) return k; var h = +m[1]; return h < 10 ? 'b' : h < 16 ? 'l' : 'd'; }
+  function mealRelabel(t, k) { var en = /^(Lunch|Dinner|Breakfast)/.test(String(t)), w = en ? { b: 'Breakfast', l: 'Lunch', d: 'Dinner' }[k] : { b: '아침', l: '점심', d: '저녁' }[k]; return String(t).replace(/^(점심|저녁|아침|Lunch|Dinner|Breakfast)/, w); }
   function mealName(t) { return String(t || '').replace(/^(점심|저녁|아침|Lunch|Dinner|Breakfast)\s*[—–-]\s*/, '').replace(/\s*\(.*$/, '').trim(); }
   function applyChg(D, ov) {
     if (!ov || !ov.days) return;
@@ -455,6 +458,7 @@
         var o = M[x.r]; if (!o) return; var it = JSON.parse(JSON.stringify(o)), ch = false;
         if (x.r.split(':')[0] !== d.d || +x.r.split(':')[1] !== i) ch = true;
         if (x.tm !== undefined && x.tm !== (o.tm || '')) { it.tm = x.tm; ch = true; }
+        if (x.tm && mealKey(it.text) && !x.rest) { var sk = mealSlot(it.text, x.tm); if (sk !== mealKey(it.text)) it.text = mealRelabel(it.text, sk); }
         if (x.rest) { ['text', 'contact', 'phone', 'sms', 'place', 'map', 'pick', 'nomap'].forEach(function (k) { if (x.rest[k] !== undefined) it[k] = x.rest[k]; else if (k !== 'text') delete it[k]; }); delete it.note; delete it.jt; ch = true; }
         if (x.note) { it.cnote = x.note; ch = true; }
         if (ch) it.chg = true; it._r = x.r; items.push(it);
@@ -612,7 +616,7 @@
       var pin = (document.getElementById('epin').value || '').replace(/\D/g, ''), msg = document.getElementById('emsg');
       if (pin.length !== 4) { msg.textContent = (EN ? '⬆ Enter the last 4 digits of your phone first' : '⬆ 먼저 전화번호 뒤 4자리를 넣어주세요'); var pe = document.getElementById('epin'); if (pe) pe.focus(); return; }
       if (reset && !confirm(EN ? 'Cancel all saved changes and go back to the office schedule?' : '저장된 변경을 모두 취소하고 회사가 정한 원래 일정으로 되돌릴까요?')) return;
-      if (!reset) { var bad = []; days.forEach(function (dd) { var c = {}; st[dd].forEach(function (x) { var k = mealKey(item(x).text); if (k) c[k] = (c[k] || 0) + 1; }); Object.keys(c).forEach(function (k) { if (c[k] > 1) bad.push(dlabel(dd) + ' ' + (EN ? { b: 'breakfast', l: 'lunch', d: 'dinner' }[k] : { b: '아침', l: '점심', d: '저녁' }[k]) + ' ' + c[k] + (EN ? '' : '곳')); }); });
+      if (!reset) { var bad = []; days.forEach(function (dd) { var c = {}; st[dd].forEach(function (x) { var k = mealSlot(item(x).text, x.tm); if (k) c[k] = (c[k] || 0) + 1; }); Object.keys(c).forEach(function (k) { if (c[k] > 1) bad.push(dlabel(dd) + ' ' + (EN ? { b: 'breakfast', l: 'lunch', d: 'dinner' }[k] : { b: '아침', l: '점심', d: '저녁' }[k]) + ' ' + c[k] + (EN ? '' : '곳')); }); });
         if (bad.length) { msg.textContent = (EN ? '❌ Only one restaurant per meal: ' : '❌ 한 끼에 식당은 한 곳만 — ') + bad.join(', ') + (EN ? '. Move one to another day.' : '. 하나를 다른 날로 옮겨주세요.'); return; } }
       var W = reset ? { diff: [], warn: [], acts: [], imp: !!(CHG && CHG.imp) } : diffWarn();
       if (!reset && !W.diff.length) { backOv(ov); return; }
