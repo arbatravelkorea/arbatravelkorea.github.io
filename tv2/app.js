@@ -736,8 +736,8 @@
   var I18F = {};
   function i18nLoad(D) { if (D.i18n || window.ATK_PREVIEW || I18F[SLUG]) return; I18F[SLUG] = 1; try { fetch(window.ATK_I18N_URL || '/tv2/i18n.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j || CUR !== D) return; D.i18n = j; if (EN) trTree(document.getElementById('app')); var gb = document.querySelector('.btn.greet'); if (gb) gb.dataset.greet = trEN((D.greet || {}).handover ? greet(D) : greet3(D)); }).catch(function () { }); } catch (e) { } }
   // 12/20 대표(정산도 넣고 보내기): 실제 지침서 데이터엔 예상 지출 목록이 없음 → 에어테이블 정산 링크가 있으면 일비 한 줄만 만들어 새 정산 화면을 띄움 (일비는 메모의 「합계 N원」에서)
-  function synthExpect(D) { if ((D.expect && D.expect.length) || !/airtable\.com/.test(decodeURIComponent((D.links || {}).settle || ''))) return; var memo = [].concat(D.memo || []).join('\n'), m = memo.match(/일비[^\n]*?([\d,]{3,})\s*×\s*(\d+)\s*일\s*=\s*합계\s*([\d,]+)\s*원/), amt = m ? +m[3].replace(/,/g, '') : 0;
-    D.expect = [{ t: m ? '가이드 일비 ' + m[1] + ' × ' + m[2] + '일' : '가이드 일비', how: '영수증 필요 없음', amt: amt, cat: '일비', auto: true, synth: true }]; }
+  function synthExpect(D) { if ((D.expect && D.expect.length) || !/airtable\.com/.test(decodeURIComponent((D.links || {}).settle || ''))) return; var memo = [].concat(D.memo || []).join('\n'), m = memo.match(/일비[^\n]*?([\d,]{3,})\s*×\s*(\d+)\s*일\s*=\s*합계\s*([\d,]+)\s*원/), m2 = m ? null : memo.match(/일비[^\n]*?합계\s*([\d,]+)\s*원/), amt = m ? +m[3].replace(/,/g, '') : m2 ? +m2[1].replace(/,/g, '') : 0;
+    D.expect = [{ t: m ? '가이드 일비 ' + m[1] + ' × ' + m[2] + '일' : m2 ? '가이드 일비 (메모의 날짜별 합계)' : '가이드 일비', how: '영수증 필요 없음', amt: amt, cat: '일비', auto: true, synth: true }]; }
   var TROBS = null;
   function trWatch() { if (!EN || TROBS || !window.MutationObserver) return; TROBS = new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, trTree); }); }); TROBS.observe(document.body, { childList: true, subtree: true }); }
   function render(slug) {
