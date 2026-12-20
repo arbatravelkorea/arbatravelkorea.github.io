@@ -736,6 +736,8 @@
   var I18F = {};
   function i18nLoad(D) { if (D.i18n || window.ATK_PREVIEW || I18F[SLUG]) return; I18F[SLUG] = 1; try { fetch(window.ATK_I18N_URL || '/tv2/i18n.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j || CUR !== D) return; D.i18n = j; if (EN) trTree(document.getElementById('app')); var gb = document.querySelector('.btn.greet'); if (gb) gb.dataset.greet = trEN((D.greet || {}).handover ? greet(D) : greet3(D)); }).catch(function () { }); } catch (e) { } }
   // 12/20 대표(정산도 넣고 보내기): 실제 지침서 데이터엔 예상 지출 목록이 없음 → 에어테이블 정산 링크가 있으면 일비 한 줄만 만들어 새 정산 화면을 띄움 (일비는 메모의 「합계 N원」에서)
+  // 12/20 대표(오늘 두 팀 바꿔): 아이러브신당동 매장 유선 → 회사 식당 연락처 표의 담당자 휴대폰(문자 예약). 이 두 지침서만.
+  function ilsdFix(D) { if (['SEL-JT-FXP-181226-umnh25', 'SEL-JT-STD-191226-aqrywn'].indexOf(D.slug) < 0) return; (D.days || []).forEach(function (d) { (d.items || []).forEach(function (it) { if (/아이러브신당/.test(it.text || '') && it.phone === '02-2232-7872') { it.contact = '담당자'; it.phone = '010-2110-7872'; it.sms = true; it.note = '전화·문자 예약'; } }); }); }
   function synthExpect(D) { if ((D.expect && D.expect.length) || !/airtable\.com/.test(decodeURIComponent((D.links || {}).settle || ''))) return; var memo = [].concat(D.memo || []).join('\n'), m = memo.match(/일비[^\n]*?([\d,]{3,})\s*×\s*(\d+)\s*일\s*=\s*합계\s*([\d,]+)\s*원/), m2 = m ? null : memo.match(/일비[^\n]*?합계\s*([\d,]+)\s*원/), amt = m ? +m[3].replace(/,/g, '') : m2 ? +m2[1].replace(/,/g, '') : 0;
     D.expect = [{ t: m ? '가이드 일비 ' + m[1] + ' × ' + m[2] + '일' : m2 ? '가이드 일비 (메모의 날짜별 합계)' : '가이드 일비', how: '영수증 필요 없음', amt: amt, cat: '일비', auto: true, synth: true }]; }
   var TROBS = null;
@@ -758,7 +760,7 @@
   // 식당 예약 인원 = 식사 포함 팀(합류 투어면 meals:true 팀)만
   function mealPx(D) { var t = (D.trips || []).filter(function (x) { return x.meals; })[0]; return (t && t.pax) || D.pax || {}; }
   function draw(D) {
-    CUR = D; var h = ''; i18nLoad(D); synthExpect(D);
+    CUR = D; var h = ''; i18nLoad(D); synthExpect(D); ilsdFix(D);
     // 합류 투어(STD+BSC, 가이드 1명): D.trips = [{tripId,short,title,pax,tlName,wa,settle,meals}] — 2026-11-09 대표
     var TR = (D.trips && D.trips.length > 1) ? D.trips : null;
     var alt = EN ? '?lang=ko' : '?lang=en', EDIT = editOn(D);
