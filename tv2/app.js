@@ -289,10 +289,9 @@
     }
     return '<section class="now">' + h + '<div class="nw-btns">' + nlB + sgB + '' + '</div></section>';
   }
-  // 12/20 대표: 매일 저녁 「오늘 영수증 올리기」 — 마지막 날 몰아서 올리지 않게. 17시 이후 노란색으로 눈에 띄게
+  // 12/20 대표: 매일 저녁 알림은 없어도 됨 → 시간·노란색 안내 없이 올리기 버튼만 (오늘 올린 장수는 표시)
   function rcToday(today, nh) { if (!(CUR.expect && CUR.expect.length)) return ''; var n = 0; try { var R = JSON.parse(LS('atk:rc:' + SLUG) || '{}') || {}; Object.keys(R).forEach(function (k) { if (R[k] && R[k].date === today) n++; }); } catch (e) { }
-    var eve = nh >= '17:00';
-    return '<div class="nw-rc' + (eve && !n ? ' hot' : '') + '"><span>🧾 ' + (n ? (EN ? n + ' receipt(s) from today uploaded' : '오늘 영수증 ' + n + '장 올렸어요') : (EN ? (eve ? 'Upload today\'s receipts now' : 'Upload today\'s receipts this evening') : (eve ? '오늘 쓴 영수증, 지금 올려 주세요' : '오늘 쓴 영수증은 저녁에 올려 주세요'))) + '</span><button type="button" class="btn" data-stlopen="1">' + (n ? (EN ? 'Add more' : '더 올리기') : (EN ? 'Upload' : '올리기')) + '</button></div>'; }
+    return '<div class="nw-rc"><span>🧾 ' + (n ? (EN ? n + ' receipt(s) from today uploaded' : '오늘 영수증 ' + n + '장 올렸어요') : (EN ? 'Receipts' : '영수증')) + '</span><button type="button" class="btn" data-stlopen="1">' + (n ? (EN ? 'Add more' : '더 올리기') : (EN ? 'Upload' : '올리기')) + '</button></div>'; }
   function bookBoard(D) {
     var today = TODAY(), BK = bookings(D); if (!BK.length) return '';
     var ok = BK.filter(function (b) { return b.rt; }).length;
