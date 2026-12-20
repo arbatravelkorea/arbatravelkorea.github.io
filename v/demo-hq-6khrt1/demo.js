@@ -43,7 +43,7 @@
         { no: 'OD820', dir: 'A', ap: 'ICN', date: d[0], time: '05:50', term: 'T1', when: md(d[0]) + ' (' + wd(d[0]) + ') 05:50 arrive Incheon', sub: 'Depart KUL ' + md(addD(d[0], -1)) + ' 22:00 · Batik Air', pnr: 'DEMO01', airline: 'Batik Air Malaysia (sample)', note: 'The exit gate is filled in automatically on arrival day.' },
         { no: 'OD821', dir: 'D', ap: 'ICN', date: d[4], time: '06:50', term: 'T1', when: md(d[4]) + ' (' + wd(d[4]) + ') 06:50 depart Incheon', sub: 'Arrive KUL 12:30 · Batik Air · at airport by 03:50', pnr: 'DEMO01', airline: 'Batik Air Malaysia (sample)', note: 'Groups must be at the airport 3 hours before departure (03:50). The check-in counter is filled in on the day.' }
       ],
-      hotels: [{ name: '해밀톤 호텔 (이태원)', en: 'Hamilton Hotel Itaewon', booking: 'DEMO-1234', checkin: dmy(d[0]) + ' (' + wd(d[0]) + ') evening (around 19:00)', checkout: dmy(d[4]) + ' (' + wd(d[4]) + ') · 4 nights (early departure)', breakfast: md(d[1]) + ' · ' + md(d[2]) + ' · ' + md(d[3]) + ' hotel breakfast (last day: gimbap)', rooms: '9 twin · 1 double · 1 triple = 11 rooms\nTL: 1 single room', pay: 'Sample: guide pays with the company card at check-in', address: '179 Itaewon-ro, Yongsan-gu, Seoul', phone: '02-0000-0000', map: 'https://map.naver.com/p/search/%ED%95%B4%EB%B0%80%ED%86%A4%ED%98%B8%ED%85%94', notes: ['Bus stops in front of the hotel — pick-up and drop-off only.'] }],
+      hotels: [{ name: 'Hamilton Hotel (Itaewon)', en: 'Hamilton Hotel Itaewon', booking: 'DEMO-1234', checkin: dmy(d[0]) + ' (' + wd(d[0]) + ') evening (around 19:00)', checkout: dmy(d[4]) + ' (' + wd(d[4]) + ') · 4 nights (early departure)', breakfast: md(d[1]) + ' · ' + md(d[2]) + ' · ' + md(d[3]) + ' hotel breakfast (last day: gimbap)', rooms: '9 twin · 1 double · 1 triple = 11 rooms\nTL: 1 single room', pay: 'Sample: guide pays with the company card at check-in', address: '179 Itaewon-ro, Yongsan-gu, Seoul', phone: '02-0000-0000', map: 'https://map.naver.com/p/search/%ED%95%B4%EB%B0%80%ED%86%A4%ED%98%B8%ED%85%94', notes: ['Bus stops in front of the hotel — pick-up and drop-off only.'] }],
       days: [
         { d: d[0], label: lab(d[0]), summary: 'Airport meeting 05:50 → Nami Island → Starfield Library (COEX) → Dinner → Hotel check-in',
           items: [
@@ -62,21 +62,21 @@
             { tm: '09:00', text: 'Depart hotel', x: 'Lobby 08:45' },
             { tm: '', text: 'Gyeongbokgung Palace', x: '**Free hanbok experience 2 pax** (sample) — hanbok shop next to the palace bus parking' },
             { tm: '', text: 'Story of King Sejong (Gwanghwamun)', x: 'Underground exhibition at Gwanghwamun Square' },
-            { tm: '12:30', text: 'Lunch — EID Halal Korean Food (Itaewon)', contact: 'Restaurant (sample)', phone: '010-0000-0004', sms: true, note: 'Book by SMS · **guests #7~9 no beef**', place: 'EID 할랄 코리안푸드 이태원' },
+            { tm: '12:30', text: 'Lunch — EID Halal Korean Food (Itaewon)', contact: 'Restaurant (sample)', phone: '010-0000-0004', sms: true, note: 'Book by SMS · **guests #7~9 no beef**' },
             { tm: '', text: 'Itaewon · Seoul Central Mosque', x: 'Prayer, toilet, short shopping (30–40 min)' },
             { tm: '', text: 'N Seoul Tower — EV bus', x: 'EV bus, observatory not included' },
             { tm: '', text: 'Dongdaemun — Doota', x: 'Photos at DDP across the road' },
             { tm: '18:00', text: 'Dinner — Korea Samgyetang', contact: 'Restaurant (sample)', phone: '010-0000-0005', sms: false, note: 'Phone booking only · **book at least one day ahead**' }],
           meals: { b: { txt: 'Hotel' }, l: { txt: 'EID' }, d: { txt: 'Korea Samgyetang' } },
           move: '45-seat bus', stay: 'Hamilton Hotel Itaewon',
-          todo: ['Tomorrow: confirm the lunch booking for Nami-ro restaurant', 'Post tomorrow\'s departure time in WhatsApp'], chips: [{ text: 'Entrance fees: company card' }, { text: '👘 Free hanbok 2 pax', s: true }],
+          todo: ['Tomorrow is Everland: check the weather forecast', 'Post tomorrow\'s departure time in WhatsApp'], chips: [{ text: 'Entrance fees: company card' }, { text: '👘 Free hanbok 2 pax', s: true }],
           prayPlace: 'Prayer: Seoul Central Mosque, Itaewon' },
         { d: d[2], label: lab(d[2]), summary: 'Everland theme park → dinner Chaeum',
           items: [
             { tm: '08:30', text: 'Depart hotel for Everland', x: 'Check the weather first' },
             { tm: '', text: 'Everland (Yongin)', x: 'Free time in the park · meeting point and time announced at the gate' },
             { tm: '12:30', text: 'Lunch — Everland halal-friendly restaurant', contact: 'Restaurant (sample)', phone: '010-0000-0006', sms: true, note: 'Book by SMS' },
-            { tm: '18:00', text: 'Dinner — Chaeum Korean set menu', contact: 'Restaurant (sample)', phone: '010-0000-0007', sms: true, note: 'Book by SMS · tell them #7~9 no beef', place: '채움 한정식' }],
+            { tm: '18:00', text: 'Dinner — Chaeum Korean set menu', contact: 'Restaurant (sample)', phone: '010-0000-0007', sms: true, note: 'Book by SMS · tell them #7~9 no beef' }],
           meals: { b: { txt: 'Hotel' }, l: { txt: 'Everland' }, d: { txt: 'Chaeum' } },
           move: '45-seat bus (Everland round trip)', stay: 'Hamilton Hotel Itaewon',
           todo: ['Post tomorrow\'s departure time in WhatsApp'], chips: [{ text: 'Tickets: company card → settle as entrance fee' }],
