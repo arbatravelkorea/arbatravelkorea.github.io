@@ -22,7 +22,7 @@ function doGet(e) {
     var vj = voucherJson_(p.v, p.lang), key = PropertiesService.getScriptProperties().getProperty('CHGLOG_KEY'), staff = !!(key && p.st === key);
     var sec = vj.ok && (vj.data.secure === true || p.v === 'demo-k7p2qx' || PropertiesService.getScriptProperties().getProperty('SECURE_ALL') === '1'); // 대표 확정 전엔 예시만 → 확정 후 속성 SECURE_ALL=1
     if (sec && !staff && vExpired_(p.v, vj.data)) vj = { ok: false, error: 'expired' };
-    if (vj.ok) { vj.chg = chgGet_(p.v); vj.rt = rtGet_(p.v); try { vj.gexp = gexp_(p.v, vj.data); } catch (ge) { vj.gexp = null; } vj.own = (staff || !sec) ? true : devCheck_(p.v, p.dv, vj.data); }
+    if (vj.ok) { vj.chg = chgGet_(p.v); vj.rt = rtGet_(p.v); if (p.c4 === '1') { try { c4Add_(vj.data); } catch (c4e) { } } try { vj.gexp = gexp_(p.v, vj.data); } catch (ge) { vj.gexp = null; } vj.own = (staff || !sec) ? true : devCheck_(p.v, p.dv, vj.data); }
     return ContentService.createTextOutput(JSON.stringify(vj)).setMimeType(ContentService.MimeType.JSON);
   }
   if (p.shok) return shApprove_(p.shok, p.t);
@@ -179,7 +179,7 @@ function doPost(e) {
   var r;
   try {
     var b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (b.act === 'chg') r = chgSave_(b); else if (b.act === 'rt') r = rtSave_(b); else if (b.act === 'vivmail') r = vivMail_(b); else r = { ok: false, error: 'act' };
+    if (b.act === 'chg') r = chgSave_(b); else if (b.act === 'rt') r = rtSave_(b); else if (b.act === 'rcread') r = rcRead_(b); else if (b.act === 'vivmail') r = vivMail_(b); else r = { ok: false, error: 'act' };
   } catch (err) { r = { ok: false, error: String(err) }; }
   return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
 }

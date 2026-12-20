@@ -1,0 +1,94 @@
+/**
+ * ATK_FlightApi — 영수증 자동 읽기 (2026-12-20, 대표: "자동 읽기까지 하고 보내")
+ * 지침서(tv2)가 영수증 사진을 doPost {act:'rcread'} 로 보내면 Claude가 읽어서 금액·가게·날짜·결제 방법을 돌려줌.
+ * 키: 스크립트 속성 ANTHROPIC_API_KEY (대표가 직접 넣음 — 코드·대화·문서에 쓰지 않음). 없으면 {ok:false,error:'nokey'} → 지침서는 직접 입력 화면.
+ * 쓸 수 있는 지침서: RC_ALLOW_ 목록, 또는 스크립트 속성 RC_ALL=1 이면 전체. 하루 한도: 지침서마다 RC_SLUG_MAX_, 전체 RC_DAY_MAX_ (KST 기준).
+ * 사진·결과는 저장하지 않음 (횟수만 'rc:yyyyMMdd:<슬러그>' 속성).
+ * 법인카드 끝 4자리: ?v=<슬러그>&c4=1 이면 ATK-OPS '법인카드' 탭에서 지금 소지자 = 가이드, 상태 = 사용중 인 카드 끝 4자리를 data.corp4 로 붙임 (전체 번호는 읽지도 보내지도 않음).
+ */
+var RC_ALLOW_ = ['SEL-JT-FXP-261226-1kwb22', 'SEL-JT-STD-271226-b13u8j', 'demo-k7p2qx'];
+var RC_SLUG_MAX_ = 150, RC_DAY_MAX_ = 600;
+var RC_MODEL_ = 'claude-opus-5-5';
+
+function rcRead_(b) {
+  var P = PropertiesService.getScriptProperties(), key = P.getProperty('ANTHROPIC_API_KEY');
+  if (!key) return { ok: false, error: 'nokey' };
+  var slug = String(b.slug || '').replace(/[^A-Za-z0-9_-]/g, '');
+  if (!slug || (RC_ALLOW_.indexOf(slug) < 0 && P.getProperty('RC_ALL') !== '1')) return { ok: false, error: 'slug' };
+  var vj = voucherJson_(slug); if (!vj.ok) return { ok: false, error: 'slug' };
+  if (slug !== 'demo-k7p2qx' && vExpired_(slug, vj.data)) return { ok: false, error: 'expired' };
+  var img = String(b.img || '').replace(/^data:[^,]*,/, '');
+  if (!img || img.length > 4800000 || !/^[A-Za-z0-9+\/=]+$/.test(img)) return { ok: false, error: 'img' };
+  var mt = /^image\/(jpeg|png|webp)$/.test(b.mt || '') ? b.mt : 'image/jpeg';
+  // 하루 한도
+  var day = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd'), ks = 'rc:' + day + ':' + slug, kd = 'rc:' + day;
+  var lock = LockService.getScriptLock(); try { lock.waitLock(10000); } catch (e) { return { ok: false, error: 'busy' }; }
+  try {
+    var ns = parseInt(P.getProperty(ks), 10) || 0, nd = parseInt(P.getProperty(kd), 10) || 0;
+    if (ns >= RC_SLUG_MAX_ || nd >= RC_DAY_MAX_) return { ok: false, error: 'limit' };
+    P.setProperty(ks, String(ns + 1)); P.setProperty(kd, String(nd + 1));
+  } finally { lock.releaseLock(); }
+  var D = vj.data || {}, q = b.mode === 'boxes' ? rcQBoxes_() : rcQRead_(D, !!b.crop);
+  var r = rcCall_(key, q, img, mt);
+  if (!r.ok) return r;
+  return { ok: true, v: r.v };
+}
+
+function rcQBoxes_() {
+  return 'This photo may show several separate paper receipts laid out together. Find each separate receipt (paper slip). Return JSON only: {"boxes": [[x0, y0, x1, y1], ...]} with one box per receipt, coordinates as integers 0-1000 relative to the image width (x) and height (y), covering the whole slip. Max 12 boxes. If there is only one receipt, return one box.';
+}
+function rcQRead_(D, crop) {
+  var period = D.period || ((D.days || []).length ? (D.days[0].d + ' ~ ' + D.days[D.days.length - 1].d) : '');
+  return 'You read a picture of Korean receipt(s) for a tour guide\'s expense report. Tour ' + (D.tripId || '') + ', ' + period + '.\n' +
+    (crop ? 'The picture is cropped around ONE receipt; edges of neighbouring receipts may show — ignore them and return exactly one receipt.\n' : 'The picture may be a camera photo or a phone screenshot, may be rotated, tilted or partly cut off, and may show more than one receipt.\n') +
+    'Return JSON only, no other text: {"receipts": [ one object per separate receipt visible, max 6: {"readable": true|false, "shop": "shop name as printed", "date": "YYYY-MM-DD" or null, "time": "HH:MM" or null, "total": integer total paid in KRW or null, "payment": "card" | "cash_receipt" | "cash" | "unknown" (cash_receipt when it says 현금영수증 or 지출증빙; card when it shows a card approval), "card_no": for card payments, the card number exactly as printed with hidden digits written as * (e.g. "5531-47**-****-4260"), or null, "biz_no": for cash receipts, the identification number printed on it (사업자번호 / 식별번호 / 휴대폰) exactly as printed with hidden digits as *, or null, "summary": "what was bought, Korean, max 20 chars", "category": one of "호텔" (hotel), "입장료" (tickets, activities, ski, hanbok, farm experience), "식사" (restaurants, delivery food, water or snacks for guests), "교통" (bus, taxi, transit card, EV bus, parking, tolls), "기타", "match": -1} ]}. ' +
+    'Set readable true whenever the final total is legible, even if other parts are blurry. Use the final amount actually paid (합계, 결제금액, 승인금액, 받을금액), not a subtotal or tax line. For T-money / transit card slips use the charged or paid amount. Never include approval numbers. Copy card_no and biz_no character by character; never guess a hidden digit.';
+}
+
+// Claude Messages API (raw HTTP — Apps Script has no SDK). 거절이면 서버가 다른 모델로 이어서 처리 (fallbacks default).
+// 400이면 한 번 더: fallbacks 없이 기본 요청으로.
+function rcCall_(key, q, img, mt) {
+  var body = { model: RC_MODEL_, max_tokens: 4000, output_config: { effort: 'low' }, fallbacks: 'default',
+    messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: mt, data: img } }, { type: 'text', text: q }] }] };
+  var hdr = { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' };
+  var res = rcFetch_(body, hdr);
+  if (res.code === 400) { delete body.fallbacks; delete hdr['anthropic-beta']; res = rcFetch_(body, hdr); }
+  if (res.code === 401 || res.code === 403) return { ok: false, error: 'key' };
+  if (res.code === 429 || res.code === 529) return { ok: false, error: 'rate_limited' };
+  if (res.code !== 200 || !res.j) return { ok: false, error: 'api', code: res.code, msg: String((res.j && res.j.error && res.j.error.message) || '').slice(0, 160) };
+  var j = res.j;
+  if (j.stop_reason === 'refusal') return { ok: false, error: 'refusal' };
+  var txt = (j.content || []).filter(function (c) { return c.type === 'text'; }).map(function (c) { return c.text; }).join('\n');
+  var m = txt.match(/\{[\s\S]*\}/); if (!m) return { ok: false, error: 'parse' };
+  try { return { ok: true, v: JSON.parse(m[0]) }; } catch (e) { return { ok: false, error: 'parse' }; }
+}
+function rcFetch_(body, hdr) {
+  try {
+    var r = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', { method: 'post', contentType: 'application/json', headers: hdr, payload: JSON.stringify(body), muteHttpExceptions: true });
+    var j = null; try { j = JSON.parse(r.getContentText()); } catch (e) { }
+    return { code: r.getResponseCode(), j: j };
+  } catch (e) { return { code: 0, j: null }; }
+}
+
+// 법인카드 끝 4자리 (지금 소지자 기준). 6시간 캐시.
+function c4Add_(data) {
+  if (!data || (data.corp4 && data.corp4.length)) return;
+  var nm = String((data.guide || {}).name || '').trim(); if (!nm) return;
+  var C = CacheService.getScriptCache(), ck = 'c4:' + nm, hit = C.get(ck);
+  if (hit != null) { data.corp4 = hit ? hit.split(',') : []; return; }
+  var sh = SpreadsheetApp.openById(OPS_SS_).getSheetByName('법인카드'); if (!sh) return;
+  var v = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 4).getDisplayValues(), out = [];
+  v.forEach(function (r) { var m = String(r[0]).match(/(\d{4})(?!\d)/); if (m && String(r[2]).trim() === nm && String(r[3]).trim() === '사용중') out.push(m[1]); });
+  C.put(ck, out.join(','), 21600); data.corp4 = out;
+}
+
+/** 편집기에서 한 번 실행: 키가 들어갔는지·API가 되는지 확인 (키 값은 찍지 않음). */
+function rcTest() {
+  var key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
+  Logger.log('key set: ' + !!key);
+  if (!key) return;
+  var r = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', { method: 'post', contentType: 'application/json', headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21' }, payload: JSON.stringify({ model: RC_MODEL_, max_tokens: 50, messages: [{ role: 'user', content: 'Reply with OK' }] }), muteHttpExceptions: true });
+  Logger.log('status ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
+}
+/** 편집기에서 한 번 실행: 김민정·한정민 법인카드 끝 4자리 확인 */
+function c4Test() { ['김민정', '한정민'].forEach(function (n) { CacheService.getScriptCache().remove('c4:' + n); var d = { guide: { name: n } }; c4Add_(d); Logger.log(n + ' ' + JSON.stringify(d.corp4)); }); }
