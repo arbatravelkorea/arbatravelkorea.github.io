@@ -6,7 +6,7 @@
  * 사진·결과는 저장하지 않음 (횟수만 'rc:yyyyMMdd:<슬러그>' 속성).
  * 법인카드 끝 4자리: ?v=<슬러그>&c4=1 이면 ATK-OPS '법인카드' 탭에서 지금 소지자 = 가이드, 상태 = 사용중 인 카드 끝 4자리를 data.corp4 로 붙임 (전체 번호는 읽지도 보내지도 않음).
  */
-var RC_ALLOW_ = ['SEL-JT-FXP-261226-1kwb22', 'SEL-JT-STD-271226-b13u8j', 'demo-k7p2qx'];
+var RC_ALLOW_ = ['SEL-JT-FXP-261226-1kwb22', 'SEL-JT-STD-271226-b13u8j', 'demo-k7p2qx', 'SEL-JT-FXP-181226-umnh25', 'SEL-JT-STD-181226-3vjwo5', 'SEL-JT-STD-181226-2-6ew3oe', 'SEL-JT-STD-191226-aqrywn', 'SEL-JT-FXP-151226-bamkdz', 'PT-20261216212058723-4z214i'];
 var RC_SLUG_MAX_ = 150, RC_DAY_MAX_ = 600;
 var RC_MODEL_ = 'claude-opus-5-5';
 
