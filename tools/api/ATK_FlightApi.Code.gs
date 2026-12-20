@@ -671,12 +671,14 @@ function skiSend_(raw) {
   var day = farmDay_(d, SKI_RE_);
   var dd = new Date(+dm[1], +dm[2] - 1, +dm[3]), ds = (+dm[2]) + '/' + (+dm[3]) + '(' + '일월화수목금토'.charAt(dd.getDay()) + ')', ymd = dm[1] + dm[2] + dm[3];
   var ss = SpreadsheetApp.openById(FARM_OB_SS_), ob = ss.getSheetByName('OUTBOX'), lg = ss.getSheetByName('SKI_LOG');
-  var head = ['등록', '날짜', '가이드', 'Trip'].concat(SKI_ITEMS_.map(function (it) { return it.log; })).concat(['그 밖의 품목', '그 밖의 품목 수수료', '렌탈 수수료', '판매 수수료', '입금 합계', '사전 신청', '현장 신청 스키복', '가이드 몫(현장 스키복 + 판매)', '가이드 확인 대기열']);
+  var head = ['등록', '날짜', '가이드', 'Trip'].concat(SKI_ITEMS_.map(function (it) { return it.log; })).concat(['그 밖의 품목', '그 밖의 품목 수수료', '렌탈 수수료', '판매 수수료', '입금 합계', '사전 신청', '현장 신청 스키복', '가이드 몫(현장 스키복·바지 + 판매)', '가이드 확인 대기열']);
   if (!lg) { lg = ss.insertSheet('SKI_LOG'); lg.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold'); lg.setFrozenRows(1); }
   var keys = ob && ob.getLastRow() > 1 ? ob.getRange(2, 8, ob.getLastRow() - 1, 3).getValues() : [];
   var num = function (x) { x = parseInt(x, 10); return x > 0 && x < 1000 ? x : 0; }, won = function (x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
   var dcOf = function (s) { return (String(s).match(/(\d{6})(?:\/[A-Z0-9]+)?$/) || [])[1] || String(s); };
   var gr = (SKI_ITEMS_.filter(function (it) { return it.k === 'ds'; })[0] || {}).g || 0;
+  // 12/20 대표: 스키복 하의(바지)만 직접 렌탈 — 판매가 15,000 · 회사 6,500 + 가이드 6,000 (k 'dp')
+  var gpr = (SKI_ITEMS_.filter(function (it) { return it.k === 'dp'; })[0] || {}).g || 0;
   (b.teams || []).slice(0, 12).forEach(function (t) {
     var name = String(t.guide || '').trim().slice(0, 20); if (!name) return;
     var known = day.filter(function (x) { return x.guide === name; })[0], q = t.q || {}, cnt = {}, rent = 0, sale = 0, gsale = 0, saleTxt = [], cardTxt = [];
@@ -687,7 +689,7 @@ function skiSend_(raw) {
     // 사전 신청 인원 = Schedule-Tour 비발디 칸 메모 "스키 사전 N명" (같은 날짜 합류 팀 포함). 메모가 없으면 null → 현장 인원을 가이드에게 물음
     var pre = null;
     if (known) { pre = known.pre; day.forEach(function (x) { if (!x.guide && x.pre != null && dcOf(x.trip) === dcOf(known.trip)) pre = (pre || 0) + x.pre; }); }
-    var cs = cnt.cs || 0, dsN = cnt.ds || 0, onCard = pre == null ? null : Math.max(0, cs - pre), onN = pre == null ? dsN : onCard + dsN, gsuit = onN * gr, qd = '';
+    var cs = cnt.cs || 0, dsN = cnt.ds || 0, onCard = pre == null ? null : Math.max(0, cs - pre), onN = pre == null ? dsN : onCard + dsN, gsuit = onN * gr, dpN = cnt.dp || 0, gpants = dpN * gpr, qd = '';
     if (known && ob) {
       var room = FARM_ROOMS_[name] || '', key = [room || name, known.trip, '스키판매확인', ymd].join('|');
       var dup = keys.some(function (r) { return r[0] === key && ['queued', 'sending', 'sent', 'blocked'].indexOf(String(r[2])) >= 0; });
@@ -697,6 +699,7 @@ function skiSend_(raw) {
         if (cardTxt.length) L.push('■ 법인카드 결제: ' + cardTxt.join(' · ') + (pre != null ? ' (사전 신청 ' + pre + '명)' : ''));
         if (pre != null) L.push(onN ? '■ 스키복 현장 신청 ' + onN + '명 × ' + won(gr) + '원 = ' + won(gsuit) + '원' + (onCard && dsN ? ' (가이드님께 신청 ' + onCard + '명 + 손님이 매장에서 직접 ' + dsN + '명)' : onCard ? ' (가이드님께 신청)' : ' (손님이 매장에서 직접 렌탈)') : '■ 스키복 현장 신청 없음');
         else L.push(dsN ? '■ 손님이 직접 빌린 스키복 ' + dsN + '명 × ' + won(gr) + '원 = ' + won(gsuit) + '원' : '■ 손님이 직접 빌린 스키복 없음');
+        if (dpN) L.push('■ 손님이 직접 빌린 스키 바지(하의만) ' + dpN + '명 × ' + won(gpr) + '원 = ' + won(gpants) + '원');
         L.push(saleTxt.length ? '■ 판매: ' + saleTxt.join(' · ') + ' → 판매 수수료 ' + won(gsale) + '원' : '■ 장갑 등 판매 없음 (판매 수수료 없음)');
         if (pre == null) L.push('현장에서 스키 풀세트를 신청하신 손님이 있었다면 인원도 함께 알려주세요.');
         L.push('가이드님이 알고 계신 내용과 같은지, 다른 점이 있으면 알려주세요 🙏');
@@ -705,7 +708,7 @@ function skiSend_(raw) {
         qd = id;
       }
     } else qd = known ? 'OUTBOX 없음' : '시트에 없는 가이드 — 확인 필요';
-    lg.appendRow([new Date(), d, name, known ? known.trip : ''].concat(SKI_ITEMS_.map(function (it) { return cnt[it.k]; })).concat([xn, xa, rent, sale, rent + sale + xa, pre == null ? '메모 없음' : pre, pre == null ? '확인 필요 (직접 ' + dsN + ')' : onN, gsuit + gsale, qd]));
+    lg.appendRow([new Date(), d, name, known ? known.trip : ''].concat(SKI_ITEMS_.map(function (it) { return cnt[it.k]; })).concat([xn, xa, rent, sale, rent + sale + xa, pre == null ? '메모 없음' : pre, pre == null ? '확인 필요 (직접 ' + dsN + ')' : onN, gsuit + gpants + gsale, qd]));
     res.push({ guide: name, q: qd });
   });
   return { ok: true, res: res };
