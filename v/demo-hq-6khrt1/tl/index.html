@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>DEMO Tour Leader Page — ARBA Travel Korea</title>
+<meta property="og:title" content="Tour Itinerary for Tour Leaders — ARBA Travel Korea">
+<meta property="og:description" content="Daily programme, meal times, buses and guides. Tap to open.">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--red:#BE1E2D;--fg:#1C1716;--mut:#6B6360;--line:#E7E1DE;--bg:#FAF7F5;--card:#fff;--amber:#8A5A00;--amber-bg:#FFF4D6;--soft:#F7F4F2}
+@media (prefers-color-scheme:dark){:root{--fg:#F3EDEA;--mut:#B5ABA7;--line:#3a3331;--bg:#171313;--card:#221d1c;--amber-bg:#3a2e12;--amber:#F3D08A;--soft:#2a2423}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 56px}
+header{background:var(--red);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
+header .t{font-size:11px;letter-spacing:.12em;opacity:.85}
+header h1{margin:6px 0 4px;font-size:20px;font-weight:800;line-height:1.25;word-break:break-word}
+header p{margin:0;font-size:14px;opacity:.95;line-height:1.45}
+h2{font-size:16px;margin:20px 2px 8px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14.5px;line-height:1.45}
+.kv b{color:var(--mut);font-weight:600;font-size:13px;white-space:nowrap;padding-top:1px}
+.bus{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:420px){.bus{grid-template-columns:1fr}}
+.bus .card{margin:0;border-color:var(--red)}
+.bus b.n{display:block;color:var(--red);font-size:15px;font-weight:800}
+.bus a{display:inline-flex;align-items:center;min-height:40px;margin-top:6px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--fg);text-decoration:none;font-weight:700;font-size:14px}
+.day{padding:0;overflow:hidden}
+.day .dh{background:var(--soft);padding:10px 14px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1px solid var(--line)}
+.day .dh b{font-size:16px}.day .dh span{font-size:12.5px;color:var(--mut);text-align:right}
+.day.today{border-color:var(--red)}.day.today .dh{background:var(--red);color:#fff}.day.today .dh span{color:#fff}
+ul.it{list-style:none;margin:0;padding:4px 14px 8px}
+ul.it li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.45}
+ul.it li:first-child{border-top:0}
+ul.it .tm{font-weight:800;color:var(--red);font-variant-numeric:tabular-nums}
+ul.it small{display:block;color:var(--mut);font-size:13px;margin-top:1px}
+.meal{font-weight:700}
+.note{background:var(--amber-bg);color:var(--amber);border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.5;margin:0 14px 12px}
+ul.pl{margin:4px 0 0;padding-left:18px}ul.pl li{font-size:14.5px;line-height:1.55;margin:2px 0}
+.foot{color:var(--mut);font-size:12px;line-height:1.5;margin-top:18px;text-align:center}
+.loading{color:var(--mut);text-align:center;padding:40px 0}
+</style></head><body><div class="wrap" id="app"><p class="loading">Opening the itinerary…</p></div>
+<script>
+window.TLDEMO=function(){
+  function pad(n){return String(n).padStart(2,'0')}
+  var t=new Date(Date.now()+9*3600e3), base=Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate());
+  var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function day(i){var x=new Date(base+(i-1)*864e5);return {d:x.getUTCFullYear()+'-'+pad(x.getUTCMonth()+1)+'-'+pad(x.getUTCDate()),l:'Day '+(i+1)+' · '+(x.getUTCMonth()+1)+'/'+x.getUTCDate()+' '+WD[x.getUTCDay()]}}
+  var D=[0,1,2,3,4].map(day);
+  return {ok:true,data:{
+    team:'DEMO/JT/STD/HQ · JT Seoul Standard 5D4N',
+    sub:'DEMO page for ARBA HQ — every name, number and booking here is made up. '+D[0].l.split(' · ')[1]+' – '+D[4].l.split(' · ')[1],
+    info:[['Guests','23 + 1 tour leader (20 adults · 2 children · 1 infant)'],['Tour leader','Encik Ahmad Demo (sample)'],['Flights','**OD820** arrive Incheon T1 05:50 (day 1)\n**OD821** depart Incheon T1 06:50 (day 5) — at the airport by 03:50'],['Hotel','Hamilton Hotel Itaewon · 4 nights · 11 rooms\n179 Itaewon-ro, Yongsan-gu, Seoul · hotel phone 02-0000-0000 (sample)'],['Office','ARBA Travel Korea · 010-0000-0000 (sample)']],
+    buses:[{name:'Bus 1 · 45 seats',text:'Whole group · plate DEMO-0000',guide:'Guide Demo',phone:'010-0000-0000'}],
+    busNote:'The guide joins your WhatsApp group two days before arrival.',
+    days:[
+      {d:D[0].d,label:D[0].l,sum:'Arrival · Nami Island · COEX',items:[{tm:'05:50',text:'Meet the guide at Incheon T1 arrival exit'},{tm:'',text:'Nami Island'},{tm:'11:30',text:'Lunch — Tongnamujip Dakgalbi',meal:true},{tm:'',text:'Starfield Library (COEX)'},{tm:'18:00',text:'Dinner — Kampungku (Malay buffet)',meal:true},{tm:'',text:'Check in — Hamilton Hotel Itaewon'}],note:'Prayer: Nami Island prayer room'},
+      {d:D[1].d,label:D[1].l,sum:'Palace · Itaewon · N Seoul Tower',items:[{tm:'09:00',text:'Depart hotel (lobby 08:45)'},{tm:'',text:'Gyeongbokgung Palace · Story of King Sejong'},{tm:'12:30',text:'Lunch — EID Halal Korean Food',meal:true},{tm:'',text:'Seoul Central Mosque · Itaewon'},{tm:'',text:'N Seoul Tower (EV bus) · Dongdaemun'},{tm:'18:00',text:'Dinner — Korea Samgyetang',meal:true}]},
+      {d:D[2].d,label:D[2].l,sum:'Everland',items:[{tm:'08:30',text:'Depart hotel'},{tm:'',text:'Everland theme park'},{tm:'12:30',text:'Lunch in Everland',meal:true},{tm:'18:00',text:'Dinner — Chaeum Korean set menu',meal:true}]},
+      {d:D[3].d,label:D[3].l,sum:'Shopping day',items:[{tm:'',text:'Namdaemun Market'},{tm:'12:00',text:'Lunch — Gosami',meal:true},{tm:'',text:'Seongsu-dong · Myeongdong (free time)'},{tm:'18:00',text:'Dinner — Kampungku',meal:true}],note:'Guests pay for their own shopping.'},
+      {d:D[4].d,label:D[4].l,sum:'Departure',items:[{tm:'02:45',text:'Check out and depart hotel'},{tm:'03:50',text:'Arrive Incheon T1 · gimbap breakfast box',meal:true},{tm:'06:50',text:'OD821 departs'}]}
+    ],
+    sections:[{title:'✅ Included',items:['Hotel 4 nights with breakfast (except the last morning)','Meals as listed','Entrance tickets as listed','Private bus and English-speaking guide']},{title:'🕌 Prayer',items:['Prayer places are shown under each day where known.']}],
+    foot:'ARBA Travel Korea · DEMO page · meal times are planned times and may move with traffic.'
+  }};
+};
+</script>
+<script>
+(function(){
+  var API='https://script.google.com/macros/s/AKfycbysvuoEsBZzKvuVvfSqg3P7rqQcaaLyUz1U-gwm11YwkIaC86-v5vQRE9Kb2WPoGvzfRA/exec';
+  var slug=new URLSearchParams(location.search).get('v')||'', app=document.getElementById('app');
+  function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function b(s){return e(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
+  function fail(){app.innerHTML='<p class="loading">This itinerary could not be opened. Please check the link or contact ARBA Travel Korea.</p>'}
+  
+  Promise.resolve(window.TLDEMO()).then(function(j){
+    var D=j&&j.data; if(!D||!D.days)return fail();
+    document.title=(D.team||'Tour')+' — Tour Itinerary';
+    var t=new Date(), today=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);
+    var h='<header><div class="t">ARBA TRAVEL KOREA · FOR TOUR LEADERS</div><h1>'+e(D.team)+'</h1><p>'+e(D.sub)+'</p></header>';
+    h+='<div class="card"><div class="kv">'+(D.info||[]).map(function(x){return '<b>'+e(x[0])+'</b><span>'+b(x[1])+'</span>'}).join('')+'</div></div>';
+    h+='<h2>🚌 Buses and guides</h2><div class="bus">'+(D.buses||[]).map(function(x){return '<div class="card"><b class="n">'+e(x.name)+'</b>'+b(x.text)+(x.phone?'<br><a href="tel:'+e(x.phone.replace(/[^0-9+]/g,''))+'">📞 '+e(x.guide)+' '+e(x.phone)+'</a>':'')+'</div>'}).join('')+'</div>';
+    if(D.busNote)h+='<p style="font-size:13.5px;color:var(--mut);margin:8px 2px 0;line-height:1.5">'+b(D.busNote)+'</p>';
+    h+='<h2>📅 Daily programme</h2>'+D.days.map(function(d){return '<div class="card day'+(d.d===today?' today':'')+'"><div class="dh"><b>'+e(d.label)+(d.d===today?' · TODAY':'')+'</b><span>'+e(d.sum||'')+'</span></div><ul class="it">'+d.items.map(function(i){return '<li><span class="tm">'+e(i.tm||'')+'</span><span'+(i.meal?' class="meal"':'')+'>'+b(i.text)+(i.x?'<small>'+b(i.x)+'</small>':'')+'</span></li>'}).join('')+'</ul>'+(d.note?'<div class="note">'+b(d.note)+'</div>':'')+'</div>'}).join('');
+    (D.sections||[]).forEach(function(s){h+='<h2>'+e(s.title)+'</h2><div class="card"><ul class="pl">'+s.items.map(function(x){return '<li>'+b(x)+'</li>'}).join('')+'</ul></div>'});
+    h+='<p class="foot">'+e(D.foot||'ARBA Travel Korea')+'</p>'; app.innerHTML=h;
+  }).catch(fail);
+})();
+</script></body></html>
