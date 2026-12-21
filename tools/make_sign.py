@@ -50,7 +50,7 @@ html, body {{ margin: 0; background: #E9E6E4; font-family: Pretendard, "Noto San
 </style></head>
 <body>
 <div class="bar"><p>A4 <b>가로</b>로 인쇄하세요.<br>컬러 인쇄면 로고만 빨강으로 나옵니다.</p>
-<button type="button" onclick="window.print()">인쇄하기</button></div>
+<button type="button" onclick="atkPrint()">인쇄하기</button></div>
 <div class="wrap"><div class="frame" id="frame"><div class="sheet" id="sheet">
 <img class="logo" src="data:image/png;base64,{logo}" alt="ARBA TRAVEL">
 <div class="name" id="name" data-name="{n}"></div>
@@ -82,6 +82,7 @@ html, body {{ margin: 0; background: #E9E6E4; font-family: Pretendard, "Noto San
   window.addEventListener('resize', scale);
 }})();
 </script>
+<script src="/tv/print.js?v=1"></script>
 </body></html>
 '''
 
@@ -126,7 +127,7 @@ html, body {{ margin: 0; background: #E9E6E4; font-family: Pretendard, "Noto San
 </style></head>
 <body>
 <div class="bar"><p>A4 <b>가로</b>로 인쇄하세요.<br>컬러 인쇄면 로고만 빨강으로 나옵니다.</p>
-<button type="button" onclick="window.print()">인쇄하기</button></div>
+<button type="button" onclick="atkPrint()">인쇄하기</button></div>
 <div class="wrap"><div class="frame" id="frame"><div class="sheet" id="sheet">
 <img class="logo" src="data:image/png;base64,{logo}" alt="ARBA TRAVEL">
 <div class="body"><div class="fit" data-cap="130">{G}</div>{busbox}</div>
@@ -151,6 +152,7 @@ html, body {{ margin: 0; background: #E9E6E4; font-family: Pretendard, "Noto San
   window.addEventListener('resize', scale);
 }})();
 </script>
+<script src="/tv/print.js?v=1"></script>
 </body></html>
 '''
 
