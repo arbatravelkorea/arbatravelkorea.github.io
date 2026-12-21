@@ -67,10 +67,20 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"
     </div>
   </div>
   <p class="hint"><b style="color:#c8102e">⚠️ 매표소는 종이 확인증만 받습니다 — 휴대폰 화면·메일은 안 됩니다 (비발디파크 확인 12/4).</b><br>이 화면을 <b>반드시 종이로 출력</b>해서 가져가세요. <b>이용 인원 칸은 비워서 인쇄됩니다 — 발권 직전에 최종 인원(사전 + 현장)을 펜으로 직접 적어 내세요.</b> 예비로 2장 출력을 권합니다.</p>
-  <div class="hint" style="margin-top:8px"><button type="button" class="btn" onclick="window.print()" style="font:inherit;font-weight:700;padding:10px 16px;border-radius:10px;border:0;background:#c8102e;color:#fff">🖨 인쇄하기 (종이 출력)</button></div>
+  <div class="hint" style="margin-top:8px"><button type="button" class="btn" onclick="atkPrint()" style="font:inherit;font-weight:700;padding:10px 16px;border-radius:10px;border:0;background:#c8102e;color:#fff">🖨 인쇄하기 (종이 출력)</button></div>
   <div class="hint" style="margin-top:8px"><a class="btn" href="tel:01097444574" style="display:inline-block;text-decoration:none">📞 대표님께 전화 (문병준 010-9744-4574)</a></div>
 </div>
 <script src="../viv.js?v=7"></script>
+<script>
+/* 2026-12-21 김민정: 카카오톡 안 브라우저는 인쇄(window.print)가 막혀 버튼이 반응 없음 → 바깥 브라우저(크롬·사파리)로 열어서 인쇄 */
+function atkPrint(){
+  var ua=navigator.userAgent||'', u=location.href;
+  if(/KAKAOTALK/i.test(ua)){ alert('카카오톡 안에서는 인쇄가 안 됩니다.\n크롬·사파리로 다시 열리면 🖨 인쇄하기를 한 번 더 눌러 주세요.'); location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u); return; }
+  if(/Android/i.test(ua) && /; wv\)|NAVER|Line\/|Instagram|FBAN|FBAV|DaumApps|whale\/.*inapp/i.test(ua)){ alert('이 앱 안에서는 인쇄가 안 됩니다. 크롬으로 다시 열리면 🖨 인쇄하기를 한 번 더 눌러 주세요.'); location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'; return; }
+  if(/iPhone|iPad/i.test(ua) && /NAVER|Line\/|Instagram|FBAN|FBAV|DaumApps/i.test(ua)){ alert('이 앱 안에서는 인쇄가 안 됩니다. 오른쪽 아래(또는 위) 메뉴에서 \'Safari로 열기\'를 누른 뒤 🖨 인쇄하기를 눌러 주세요.'); return; }
+  window.print();
+}
+</script>
 <script>
 (function(){
   var S=VIV.load(), $=function(i){return document.getElementById(i)}, STAMP=null;
