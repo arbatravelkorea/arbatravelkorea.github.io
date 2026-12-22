@@ -51,22 +51,27 @@ pre{margin:0;white-space:pre-wrap;word-break:keep-all;font:14px/1.55 inherit;fon
 .st.on input{border-color:var(--acc2);background:#e6f0f7;font-weight:700;color:var(--acc2)}.st.on button{border-color:var(--acc2)}
 .fold{width:100%;border:0;background:none;font:inherit;font-size:14px;color:var(--acc2);font-weight:600;text-align:left;padding:10px 0 2px}
 .sub2{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.ph{margin-top:12px;padding:12px;border:2px dashed var(--acc);border-radius:12px;background:#fff6f5}.ph.ok{border:2px solid var(--acc2);background:#e6f0f7}
+.ph b{display:block;font-size:14px;margin-bottom:6px}.ph label{display:flex;align-items:center;justify-content:center;height:48px;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;font-size:15px}.ph.ok label{background:#fff;color:var(--acc2);border:1.5px solid var(--acc2)}
+.ph input{display:none}.ph img{display:block;max-width:100%;max-height:180px;margin:8px auto 0;border-radius:8px}.ph small{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+#res{margin:12px 0 0}
 </style></head><body>
 <div id="gate"><div class="brand">ARBA Travel Korea</div><h1>정산 입력</h1><p class="sub">담당자 휴대폰 번호 끝 4자리를 입력해 주세요.</p><input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="번호 4자리"><button id="go" type="button">열기</button><div id="err"></div></div>
 <div id="app" hidden>
-<header><div class="brand">ARBA Travel Korea</div><h1>강산스키 정산 입력</h1><p class="sub">달력에서 날짜를 누르면 그날 비발디에 가는 팀이 미리 들어 있습니다. 매장에 들른 팀만, 실제 나간 숫자를 넣어 주세요.</p></header>
+<header><div class="brand">ARBA Travel Korea</div><h1>강산스키 정산 입력</h1><p class="sub">달력에서 날짜를 누르면 그날 비발디에 가는 팀이 미리 들어 있습니다. 매장에 들른 팀만, 실제 나간 숫자를 넣고 <b>판매 신청서 사진</b>을 함께 올려 주세요.</p></header>
 <section class="cal"><div class="calh"><b>방문 예정</b><span class="lg"><i></i>가이드 확정<i class="d"></i>가이드 미정</span></div><div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="cg" id="cg"></div><ul class="cl" id="cl"></ul></section>
 <label class="fld"><span>방문 날짜 (위 달력에서 누르거나 직접 선택)</span><input type="date" id="dt"></label>
 <div id="teams"></div>
 <button type="button" class="add" id="add">＋ 팀 추가 (목록에 없는 팀)</button>
 <section class="sum"><div class="row"><span>렌탈 수수료</span><b id="s1">0원</b></div><div class="row"><span>판매 수수료 (장갑 등)</span><b id="s2">0원</b></div><div class="row"><span>그 밖의 품목 수수료</span><b id="s4">0원</b></div><div class="row tot"><span>오늘 입금액</span><b id="s3">0원</b></div><p class="hint">입금은 등록된 계좌로 당일 부탁드립니다.</p></section>
 <section class="pv"><div class="pvh">보낼 문구 미리보기</div><pre id="pv"></pre></section>
-<div class="bar"><button type="button" id="send">보내기 (문구 복사 → 아르바 채팅 열기)</button><p class="hint c">채팅방이 열리면 <b>붙여넣기</b> 후 전송해 주세요.</p></div>
+<div id="res"></div>
+<div class="bar"><button type="button" id="send">보내기</button><p class="hint c">팀마다 <b>판매 신청서 사진</b>을 올려야 보낼 수 있습니다. 보내면 아르바 채팅방으로 정산 내역이 자동으로 갑니다.</p></div>
 <div id="toast"></div>
 </div>
 <script>
 (function(){
-var API='https://script.google.com/macros/s/AKfycbysvuoEsBZzKvuVvfSqg3P7rqQcaaLyUz1U-gwm11YwkIaC86-v5vQRE9Kb2WPoGvzfRA/exec',CHAT='https://pf.kakao.com/_xmAlwj/chat',KP='atk-ski-k',KD='atk-ski-d1';
+var API='https://script.google.com/macros/s/AKfycbysvuoEsBZzKvuVvfSqg3P7rqQcaaLyUz1U-gwm11YwkIaC86-v5vQRE9Kb2WPoGvzfRA/exec',KP='atk-ski-k',KD='atk-ski-d1';
 var GRP=[['card','가이드 법인카드 결제','스키 패키지 손님 — 가이드가 한 번에 결제한 인원'],['direct','손님 직접 렌탈','손님이 카운터에서 직접 결제하고 빌린 인원'],['extra','추가 렌탈','손님이 직접 결제하고 빌린 수량'],['sale','판매 물품','손님이 직접 구매한 수량']];
 var $=function(i){return document.getElementById(i)},num=function(n){return n.toLocaleString('ko-KR')},won=function(n){return num(n)+'원'},n=function(v){v=parseInt(v,10);return v>0?v:0};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -92,7 +97,7 @@ function pick(e){if(e.target.closest('[data-all]')){CALLALL=true;drawCal();retur
 function load(d){$('teams').innerHTML='<div class="empty">불러오는 중…</div>';var my=++seq;
  return call('ski=day&d='+d).then(function(j){if(my!==seq)return;if(!j.ok)throw new Error(j.error);ITEMS=j.items;
   var base=fromServer(j.teams),old=saved(d)||[];
-  base.forEach(function(b){var o=old.filter(function(x){return x.trip===b.trip})[0];if(o){b.q=o.q||{};b.xn=o.xn||'';b.xa=o.xa||'';b.xo=!!o.xo;if(o.g)b.g=o.g}});
+  base.forEach(function(b){var o=old.filter(function(x){return x.trip===b.trip})[0];if(o){b.q=o.q||{};b.xn=o.xn||'';b.xa=o.xa||'';b.xo=!!o.xo;if(o.g)b.g=o.g;if(o.photo){b.photo=o.photo;b.pv=o.pv}}});
   teams=base.concat(old.filter(function(x){return x.extra}));draw();drawCal()})}
 function step(i,k,v,on){return'<div class="st'+(on?' on':'')+'"><button type="button" data-a="dec" data-k="'+k+'" aria-label="줄이기">−</button><input data-q="'+k+'" inputmode="numeric" value="'+esc(v||'')+'" placeholder="0"><button type="button" data-a="inc" data-k="'+k+'" aria-label="늘리기">＋</button></div>'}
 function draw(){var h='';if(!teams.length)h='<div class="empty">이 날짜에 예정된 아르바 팀이 없습니다. 팀이 왔다면 아래 「팀 추가」로 입력해 주세요.</div>';
@@ -102,6 +107,7 @@ function draw(){var h='';if(!teams.length)h='<div class="empty">이 날짜에 �
  GRP.forEach(function(g){var its=ITEMS.filter(function(x){return x.grp===g[0]});if(!its.length)return;
   h+='<div class="grp"><h3>'+g[1]+'</h3><p>'+g[2]+'</p>'+its.map(function(it){return'<div class="it"><div class="nm2">'+esc(it.n)+'<small>'+(it.u?esc(it.u)+' · ':'')+'수수료 '+num(it.c)+'</small></div>'+step(i,it.k,t.q[it.k],n(t.q[it.k]))+'</div>'}).join('')+'</div>'});
  h+=(t.xo||t.xn||n(t.xa)?'<div class="grp"><h3>그 밖의 품목</h3><p>위에 없는 품목만 — 내용과 수수료 합계를 적어 주세요</p><label class="fld"><span>품목·수량</span><input data-k="xn" value="'+esc(t.xn)+'" placeholder="품목과 수량" autocomplete="off"></label><label class="fld"><span>수수료 합계 (원)</span><input data-k="xa" inputmode="numeric" value="'+esc(t.xa)+'" placeholder="0"></label></div>':'<button type="button" class="fold" data-a="xo">＋ 위에 없는 품목 입력</button>')
+ +'<div class="ph'+(t.photo?' ok':'')+'"><b>📷 판매 신청서 사진 (필수)</b><label>'+(t.photo?'✅ 올림 — 다시 찍기':t._up?'⏳ 올리는 중…':'사진 찍기 / 고르기')+'<input type="file" accept="image/*" data-a="ph"></label>'+(t.pv?'<img src="'+t.pv+'" alt="">':'')+'<small>가이드 이름·품목·수량이 적힌 종이 전체가 보이게 찍어 주세요. 회사가 입력 숫자와 대조합니다.</small></div>'
  +'<div class="sub2" id="st'+i+'"></div></section>'});
  $('teams').innerHTML=h;calc()}
 function tot(t){var r=0,s=0;ITEMS.forEach(function(it){var v=n(t.q[it.k])*it.c;if(it.grp==='sale')s+=v;else r+=v});return{r:r,s:s,x:n(t.xa)}}
@@ -124,14 +130,24 @@ $('teams').addEventListener('input',function(e){var s=e.target.closest('.team');
 $('teams').addEventListener('click',function(e){var b=e.target.closest('button'),s=e.target.closest('.team');if(!b||!s)return;var i=+s.dataset.i,t=teams[i],a=b.dataset.a;
  if(a=='del'){teams.splice(i,1);draw()}else if(a=='xo'){t.xo=true;draw()}
  else if(a=='inc'||a=='dec'){var k=b.dataset.k,v=Math.max(0,Math.min(999,n(t.q[k])+(a=='inc'?1:-1)));t.q[k]=v?String(v):'';var inp=b.parentNode.querySelector('input');inp.value=t.q[k];mark(inp);calc()}});
+function shrink(file,cb){var img=new Image(),u=URL.createObjectURL(file);img.onload=function(){var m=1600,w=img.naturalWidth,h=img.naturalHeight,r=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*r);c.height=Math.round(h*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+ var t=document.createElement('canvas'),tr=Math.min(1,320/Math.max(w,h));t.width=Math.round(w*tr);t.height=Math.round(h*tr);t.getContext('2d').drawImage(img,0,0,t.width,t.height);cb(c.toDataURL('image/jpeg',.82),t.toDataURL('image/jpeg',.6))};img.onerror=function(){cb(null)};img.src=u}
+$('teams').addEventListener('change',function(e){if(e.target.dataset.a!=='ph')return;var s=e.target.closest('.team'),t=teams[+s.dataset.i],f=e.target.files&&e.target.files[0];if(!f)return;
+ t._up=1;draw();shrink(f,function(img,pv){if(!img){t._up=0;draw();toast('사진을 읽지 못했습니다. 다시 찍어 주세요');return}
+  fetch(API,{method:'POST',body:JSON.stringify({act:'skiphoto',k:K,d:$('dt').value,guide:String(t.g||'').trim(),img:img})}).then(function(r){return r.json()}).then(function(j){t._up=0;if(j&&j.ok){t.photo=j.id;t.pv=pv;save();draw();toast('사진을 올렸습니다')}else{draw();toast('사진을 올리지 못했습니다. 다시 시도해 주세요')}}).catch(function(){t._up=0;draw();toast('인터넷 연결을 확인하고 다시 올려 주세요')})})});
 $('cg').addEventListener('click',pick);$('cl').addEventListener('click',pick);
 $('add').onclick=function(){teams.push(blank());draw()};
 $('dt').onchange=function(){load($('dt').value).catch(function(){toast('불러오지 못했습니다. 다시 시도해 주세요')})};
 $('send').onclick=function(){var act=teams.filter(used);if(!act.length){toast('수량을 입력해 주세요');return}
  if(act.some(function(t){return!String(t.g).trim()})){toast('가이드 이름을 입력해 주세요');return}
- var s=calc(),body=JSON.stringify({d:$('dt').value,teams:act.map(function(t){var q={};ITEMS.forEach(function(it){if(n(t.q[it.k]))q[it.k]=n(t.q[it.k])});return{guide:String(t.g).trim(),q:q,xn:String(t.xn).trim(),xa:n(t.xa)}})});
- try{fetch(API+'?ski=send&k='+encodeURIComponent(K)+'&p='+encodeURIComponent(body),{keepalive:true}).catch(function(){})}catch(e){}
- copy(s).then(function(){toast('문구가 복사됐습니다. 채팅방에서 붙여넣기 해주세요');setTimeout(function(){location.href=CHAT},900)},function(){toast('복사가 안 됐습니다. 미리보기 문구를 길게 눌러 복사해 주세요')})};
+ var np=act.filter(function(t){return!t.photo});if(np.length){toast('팀마다 판매 신청서 사진을 올려 주세요');var el=document.querySelector('.team[data-i="'+teams.indexOf(np[0])+'"] .ph');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(act.some(function(t){return t._up})){toast('사진을 올리는 중입니다. 잠시만 기다려 주세요');return}
+ calc();var b=$('send'),body={d:$('dt').value,teams:act.map(function(t){var q={};ITEMS.forEach(function(it){if(n(t.q[it.k]))q[it.k]=n(t.q[it.k])});return{guide:String(t.g).trim(),q:q,xn:String(t.xn).trim(),xa:n(t.xa),photo:t.photo}})};
+ b.disabled=true;b.textContent='보내는 중…';
+ fetch(API,{method:'POST',body:JSON.stringify({act:'skisend',k:K,p:body})}).then(function(r){return r.json()}).then(function(j){b.disabled=false;b.textContent='보내기';
+  if(!j||!j.ok){toast('보내지 못했습니다. 다시 눌러 주세요');return}
+  var h='<div class="pv"><div class="pvh">✅ 보냈습니다 — 아르바 채팅방으로 정산 내역이 갑니다</div>';(j.res||[]).forEach(function(r){if(!r.guide)return;h+='<div style="font-size:14px;padding:3px 0">'+esc(r.guide)+' 가이드: '+(r.cmp==='같음'?'✅ 가이드가 센 수량과 같습니다':/^다름/.test(r.cmp||'')?'<b style="color:var(--acc)">⚠ 가이드가 센 수량과 다릅니다 — '+esc(String(r.cmp).replace(/^다름: /,''))+'</b><br><small>판매 신청서를 다시 보고, 틀렸으면 고쳐서 한 번 더 보내 주세요.</small>':'가이드 확인을 기다립니다')+'</div>'});
+  $('res').innerHTML=h+'</div>';$('res').scrollIntoView({behavior:'smooth'})}).catch(function(){b.disabled=false;b.textContent='보내기';toast('인터넷 연결을 확인하고 다시 눌러 주세요')})};
 function open(k){K=k;var d=today();$('dt').value=d;return load(d).then(function(){$('gate').hidden=true;$('app').hidden=false;cal();try{localStorage.setItem(KP,k)}catch(e){}})}
 var pin=$('pin'),err=$('err');
 function go(){err.textContent='';open(pin.value.trim()).catch(function(e){err.textContent=String(e.message)=='locked'?'여러 번 틀려 잠시 잠겼습니다. 10분 뒤 다시 시도해 주세요.':String(e.message)=='bad'?'번호가 맞지 않습니다.':'불러오지 못했습니다. 다시 시도해 주세요.'})}

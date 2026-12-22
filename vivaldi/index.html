@@ -189,6 +189,16 @@ Please tell me by tonight which option you would like 🙏</div>
   </ul>
 </div>
 
+<h2 id="skig">🧾 강산스키 판매 수량 보내기 <span class="x">(매장 나오기 전에)</span></h2>
+<div class="card" id="skigc">
+  <p style="margin:0 0 8px;font-size:14px">매장 <b>판매 신청서</b>를 보고 가이드님이 직접 센 수량을 보내 주세요. 매장이 입력한 숫자와 <b>자동으로 대조</b>해서, 다르면 바로 알려 드립니다. 수수료는 두 숫자가 맞아야 지급됩니다. <b>없는 품목은 0</b>으로 두세요.</p>
+  <div id="sgf"></div>
+  <label style="display:block;margin-top:8px;font-size:13.5px;font-weight:700">📷 판매 신청서 사진 (있으면 함께)<input type="file" id="sgph" accept="image/*" style="min-height:0;border:0;padding:6px 0"></label>
+  <label id="sgpinw" style="display:block;margin-top:6px;font-size:13.5px;font-weight:700">가이드님 휴대폰 번호 뒤 4자리<input id="sgpin" inputmode="numeric" maxlength="4" placeholder="0000"></label>
+  <div class="btnrow"><button class="btn p" id="sggo" type="button">수량 보내기</button></div>
+  <div id="sgm" style="font-size:14px;margin-top:8px"></div>
+</div>
+
 <details><summary>⛷ 스키 손님 도와주기 (가이드님 역할)</summary><div class="in">
   <ul>
     <li><b>장비 렌탈</b>을 같이 가서 도와주세요.</li>
@@ -275,6 +285,35 @@ Please tell me by tonight which option you would like 🙏</div>
   [].forEach.call(document.querySelectorAll('.sw button'),function(b){b.onclick=function(){kind(b.dataset.kind,b.dataset.kind!==S.kind)}});
   kind(S.kind||'group');
   draw(); VIV.prefill(S,function(s){S=s;kind(S.kind||'group');['skiPre','snowPre'].forEach(function(k){if(document.activeElement!==$(k))$(k).value=S[k]||''});draw();pre()});
+})();
+</script>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, box=$('skigc'); if(!box) return;
+  if(!VIV.slug){ box.innerHTML='<p class="x" style="margin:0">지침서의 비발디 버튼으로 들어오면 여기서 판매 수량을 보낼 수 있습니다.</p>'; return; }
+  var IT=[['ds','손님 직접 렌탈 — 스키복 상하의','명'],['dp','손님 직접 렌탈 — 스키 바지만(하의)','명'],['g1','일반 장갑','개'],['g2','고급 장갑','개'],['bc','바라클라바','개'],['et','기타 용품','개'],['on','현장 풀세트 신청 (가이드님께 120,000원)','명']];
+  var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return''}};
+  $('sgf').innerHTML=IT.map(function(x){return '<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="flex:1;font-size:14.5px">'+x[1]+'</span><input data-k="'+x[0]+'" inputmode="numeric" placeholder="0" style="width:72px;text-align:center"> <span class="x">'+x[2]+'</span></div>'}).join('');
+  var pin=LS('atk:viv:pin:'+VIV.slug); $('sgpin').value=pin; $('sgpinw').hidden=!!pin;
+  function mm(t,ok){$('sgm').innerHTML=t;$('sgm').style.color=ok?'':'var(--red)'}
+  function shrink(f,cb){var img=new Image(),u=URL.createObjectURL(f);img.onload=function(){var r=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*r);c.height=Math.round(img.naturalHeight*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.82))};img.onerror=function(){cb(null)};img.src=u}
+  $('sggo').onclick=function(){
+    var b=this, S=VIV.load(), d=S.date||VIV.date, q={}, on=0, p=$('sgpin').value.replace(/\D/g,'');
+    if(!d) return mm('위 계산기에서 날짜를 먼저 넣어 주세요.');
+    if(p.length!==4){$('sgpinw').hidden=false;return mm('휴대폰 번호 뒤 4자리를 넣어 주세요.')}
+    [].forEach.call(box.querySelectorAll('input[data-k]'),function(i){var v=VIV.n(i.value);if(i.dataset.k==='on')on=v;else q[i.dataset.k]=v});
+    b.disabled=true;b.textContent='보내는 중…';mm('',1);
+    var go=function(img){fetch(VIV.API,{method:'POST',body:JSON.stringify({act:'skig',slug:VIV.slug,pin:p,d:d,q:q,on:on,img:img||''})}).then(function(r){return r.json()}).then(function(j){
+      b.disabled=false;b.textContent='수량 보내기';
+      if(!j||!j.ok){var e=(j&&j.error)||'';if(e==='pin'){LS('atk:viv:pin:'+VIV.slug,'');$('sgpinw').hidden=false;return mm('휴대폰 번호 뒤 4자리가 맞지 않습니다.')}return mm(e==='date'?'지침서에 이 날짜 비발디 일정이 없습니다. 날짜를 확인해 주세요.':'보내지 못했습니다. 다시 눌러 주세요.')}
+      LS('atk:viv:pin:'+VIV.slug,p);
+      if(j.shop==='same') mm('✅ 보냈습니다. 매장 입력과 같습니다 — 일비와 함께 지급됩니다.',1);
+      else if(j.shop==='diff') mm('⚠ 보냈습니다. <b>매장 입력과 다릅니다</b>: '+j.diff.join(' / ')+'<br>매장에 판매 신청서를 다시 확인해 달라고 말씀해 주세요. 회사에도 알림이 갔습니다.');
+      else mm('✅ 보냈습니다. 매장이 입력하면 자동으로 대조해서, 다르면 알려 드립니다.',1);
+    }).catch(function(){b.disabled=false;b.textContent='수량 보내기';mm('인터넷 연결을 확인하고 다시 눌러 주세요.')})};
+    var f=$('sgph').files&&$('sgph').files[0]; if(f) shrink(f,go); else go('');
+  };
 })();
 </script>
 </body></html>
