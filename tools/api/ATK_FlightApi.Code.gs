@@ -654,6 +654,7 @@ function farmCal_(from, n, re, tag) {
 var SKI_RE_ = /vivaldi|비발디|스키|snowy|스노위|(^|[^a-z])ski/i;
 // grp: card = 가이드 법인카드 결제(스키 패키지 손님) · direct = 손님이 카운터에서 직접 렌탈 · sale = 판매 물품. c = 회사로 입금되는 수수료(1개). g = 그중 가이드 몫
 var SKI_ITEMS_ = [];   // 값은 Apps Script 편집기에만 (공개 저장소에 올리지 않음)
+var SKI_SHOP_ROOM_ = '';   // 강산스키 비즈카톡 방 번호 — 편집기에만
 function skiAuth_(k) {
   var C = CacheService.getScriptCache(), n = Number(C.get('ski:fail') || 0);
   if (n >= 8) return 'locked';
@@ -711,6 +712,28 @@ function skiSend_(raw) {
     lg.appendRow([new Date(), d, name, known ? known.trip : ''].concat(SKI_ITEMS_.map(function (it) { return cnt[it.k]; })).concat([xn, xa, rent, sale, rent + sale + xa, pre == null ? '메모 없음' : pre, pre == null ? '확인 필요 (직접 ' + dsN + ')' : onN, gsuit + gpants + gsale, qd]));
     res.push({ guide: name, q: qd });
   });
+  // 12/22 대표: 매장이 채팅방에 붙여넣지 않아도 정산 내역이 강산스키 방으로 가게 — 서버가 OUTBOX에 넣음 (카톡 받은편지함 작업이 09~21시 발송)
+  try { if (ob && SKI_SHOP_ROOM_) {
+    var S = ['이사님 안녕하세요, 아르바트래블코리아입니다.', ds + ' 강산스키 정산 내역 잘 받았습니다.'], tA = 0, k2 = 0;
+    var tel = function (x) { x = String(x || ''); return x.length === 11 ? x.slice(0, 3) + '-' + x.slice(3, 7) + '-' + x.slice(7) : x; };
+    (b.teams || []).slice(0, 12).forEach(function (t) {
+      var name = String(t.guide || '').trim().slice(0, 20), q = t.q || {}, lines = [], sub = 0; if (!name) return;
+      SKI_ITEMS_.forEach(function (it) { var v = num(q[it.k]); if (!v) return; sub += v * it.c; lines.push('   · ' + it.n + ' ' + v + ' × ' + won(it.c) + ' = ' + won(v * it.c)); });
+      var xa = parseInt(t.xa, 10); xa = xa > 0 && xa < 5000000 ? xa : 0;
+      if (xa) { sub += xa; lines.push('   · 그 밖의 품목: ' + String(t.xn || '-').replace(/[\r\n]+/g, ' ').slice(0, 80) + ' → ' + won(xa)); }
+      if (!sub) return; k2++; tA += sub;
+      var kn = day.filter(function (x) { return x.guide === name; })[0];
+      S.push(''); S.push(k2 + ') ' + (kn ? kn.trip + ' · ' : '') + '가이드: ' + name + (kn && kn.phone ? ' ' + tel(kn.phone) : ''));
+      lines.forEach(function (x) { S.push(x); }); S.push('   소계 ' + won(sub) + '원');
+    });
+    if (k2) {
+      S.push(''); S.push('▶ 오늘 입금액 ' + won(tA) + '원'); S.push('입금은 등록된 계좌로 당일 부탁드립니다. 다른 점이 있으면 알려주세요 🙏');
+      var base2 = [SKI_SHOP_ROOM_, ds + ' 비발디', '스키정산확인', ymd].join('|'), n2 = keys.filter(function (r) { return String(r[0]).indexOf(base2) === 0; }).length;
+      var id2 = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
+      ob.appendRow([id2, new Date(), 'kakao', SKI_SHOP_ROOM_, '한진 이사님 강산스키', ds + ' 비발디', '스키정산확인', base2 + (n2 ? '-' + (n2 + 1) : ''), S.join('\n'), 'queued', '스키샵페이지', '', n2 ? '같은 날 다시 보냄 (수정본)' : '']);
+      res.push({ shop: id2 });
+    }
+  } } catch (e2) { res.push({ shop: 'error ' + e2 }); }
   return { ok: true, res: res };
 }
 function skiWeb_(p) {
