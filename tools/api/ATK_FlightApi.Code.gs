@@ -179,7 +179,7 @@ function doPost(e) {
   var r;
   try {
     var b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (b.act === 'chg') r = chgSave_(b); else if (b.act === 'rt') r = rtSave_(b); else if (b.act === 'rcread') r = rcRead_(b); else if (b.act === 'vivmail') r = vivMail_(b); else r = { ok: false, error: 'act' };
+    if (b.act === 'chg') r = chgSave_(b); else if (b.act === 'rt') r = rtSave_(b); else if (b.act === 'rcread') r = rcRead_(b); else if (b.act === 'vivmail') r = vivMail_(b); else if (b.act === 'skiphoto') r = skiPhoto_(b); else if (b.act === 'skisend') r = (skiAuth_(b.k) === 'ok' ? skiSend_(typeof b.p === 'string' ? b.p : JSON.stringify(b.p || {})) : { ok: false, error: 'bad' }); else if (b.act === 'skig') r = skiGuide_(b); else r = { ok: false, error: 'act' };
   } catch (err) { r = { ok: false, error: String(err) }; }
   return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -672,14 +672,16 @@ function skiSend_(raw) {
   var day = farmDay_(d, SKI_RE_);
   var dd = new Date(+dm[1], +dm[2] - 1, +dm[3]), ds = (+dm[2]) + '/' + (+dm[3]) + '(' + '일월화수목금토'.charAt(dd.getDay()) + ')', ymd = dm[1] + dm[2] + dm[3];
   var ss = SpreadsheetApp.openById(FARM_OB_SS_), ob = ss.getSheetByName('OUTBOX'), lg = ss.getSheetByName('SKI_LOG');
-  var head = ['등록', '날짜', '가이드', 'Trip'].concat(SKI_ITEMS_.map(function (it) { return it.log; })).concat(['그 밖의 품목', '그 밖의 품목 수수료', '렌탈 수수료', '판매 수수료', '입금 합계', '사전 신청', '현장 신청 스키복', '가이드 몫(현장 스키복·바지 + 판매)', '가이드 확인 대기열']);
+  var head = ['등록', '날짜', '가이드', 'Trip'].concat(SKI_ITEMS_.map(function (it) { return it.log; })).concat(['그 밖의 품목', '그 밖의 품목 수수료', '렌탈 수수료', '판매 수수료', '입금 합계', '사전 신청', '현장 신청 스키복', '가이드 몫(현장 스키복·바지 + 판매)', '가이드 확인 대기열', '판매 신청서 사진', '가이드 입력 대조']);
   if (!lg) { lg = ss.insertSheet('SKI_LOG'); lg.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold'); lg.setFrozenRows(1); }
+  else if (lg.getLastColumn() < head.length) lg.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
   var keys = ob && ob.getLastRow() > 1 ? ob.getRange(2, 8, ob.getLastRow() - 1, 3).getValues() : [];
   var num = function (x) { x = parseInt(x, 10); return x > 0 && x < 1000 ? x : 0; }, won = function (x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
   var dcOf = function (s) { return (String(s).match(/(\d{6})(?:\/[A-Z0-9]+)?$/) || [])[1] || String(s); };
   var gr = (SKI_ITEMS_.filter(function (it) { return it.k === 'ds'; })[0] || {}).g || 0;
   // 12/20 대표: 스키복 하의(바지)만 직접 렌탈 — 판매가 15,000 · 회사 6,500 + 가이드 6,000 (k 'dp')
   var gpr = (SKI_ITEMS_.filter(function (it) { return it.k === 'dp'; })[0] || {}).g || 0;
+  var diffAll = [];
   (b.teams || []).slice(0, 12).forEach(function (t) {
     var name = String(t.guide || '').trim().slice(0, 20); if (!name) return;
     var known = day.filter(function (x) { return x.guide === name; })[0], q = t.q || {}, cnt = {}, rent = 0, sale = 0, gsale = 0, saleTxt = [], cardTxt = [];
@@ -691,26 +693,40 @@ function skiSend_(raw) {
     var pre = null;
     if (known) { pre = known.pre; day.forEach(function (x) { if (!x.guide && x.pre != null && dcOf(x.trip) === dcOf(known.trip)) pre = (pre || 0) + x.pre; }); }
     var cs = cnt.cs || 0, dsN = cnt.ds || 0, onCard = pre == null ? null : Math.max(0, cs - pre), onN = pre == null ? dsN : onCard + dsN, gsuit = onN * gr, dpN = cnt.dp || 0, gpants = dpN * gpr, qd = '';
+    // 12/22 대표: 고급 장갑 5개 매장 입력 누락 사고 → ① 판매 신청서 사진 ② 가이드가 따로 보낸 수량과 자동 대조 ③ 0개 품목까지 표시
+    var photo = /^[A-Za-z0-9_-]{20,}$/.test(String(t.photo || '')) ? 'https://drive.google.com/file/d/' + t.photo + '/view' : '';
+    var gEnt = null, gDiff = null; try { gEnt = skiGuideLast_(ss, d, name); if (gEnt) gDiff = skiDiff_(cnt, gEnt.q); } catch (ge) { }
+    var cmp = !gEnt ? '가이드 입력 없음' : gDiff.length ? '다름: ' + gDiff.join(' / ') : '같음';
+    if (gDiff && gDiff.length) { diffAll.push((known ? known.trip + ' ' : '') + name + ' — ' + gDiff.join(' / ')); t._diff = gDiff; }
     if (known && ob) {
-      var room = FARM_ROOMS_[name] || '', key = [room || name, known.trip, '스키판매확인', ymd].join('|');
-      var dup = keys.some(function (r) { return r[0] === key && ['queued', 'sending', 'sent', 'blocked'].indexOf(String(r[2])) >= 0; });
-      if (dup) qd = '이미 등록됨';
-      else {
-        var L = ['안녕하세요 ' + name + ' 가이드님 😊', ds + ' 강산스키 내역을 매장에서 받아 확인차 연락드립니다.'];
+      var room = FARM_ROOMS_[name] || '', key0 = [room || name, known.trip, '스키판매확인', ymd].join('|');
+      var prev = keys.filter(function (r) { return String(r[0]).indexOf(key0) === 0 && ['queued', 'sending', 'sent', 'blocked'].indexOf(String(r[2])) >= 0; });
+      var key = prev.length ? key0 + '-' + (prev.length + 1) : key0;
+      {
+        var L = ['안녕하세요 ' + name + ' 가이드님 😊', ds + ' 강산스키 내역을 매장에서 받아 확인차 연락드립니다.' + (prev.length ? ' (매장 수정본)' : '')];
         if (cardTxt.length) L.push('■ 법인카드 결제: ' + cardTxt.join(' · ') + (pre != null ? ' (사전 신청 ' + pre + '명)' : ''));
         if (pre != null) L.push(onN ? '■ 스키복 현장 신청 ' + onN + '명 × ' + won(gr) + '원 = ' + won(gsuit) + '원' + (onCard && dsN ? ' (가이드님께 신청 ' + onCard + '명 + 손님이 매장에서 직접 ' + dsN + '명)' : onCard ? ' (가이드님께 신청)' : ' (손님이 매장에서 직접 렌탈)') : '■ 스키복 현장 신청 없음');
         else L.push(dsN ? '■ 손님이 직접 빌린 스키복 ' + dsN + '명 × ' + won(gr) + '원 = ' + won(gsuit) + '원' : '■ 손님이 직접 빌린 스키복 없음');
         if (dpN) L.push('■ 손님이 직접 빌린 스키 바지(하의만) ' + dpN + '명 × ' + won(gpr) + '원 = ' + won(gpants) + '원');
-        L.push(saleTxt.length ? '■ 판매: ' + saleTxt.join(' · ') + ' → 판매 수수료 ' + won(gsale) + '원' : '■ 장갑 등 판매 없음 (판매 수수료 없음)');
+        L.push('■ 매장 입력 수량 (0개도 모두 표시)');
+        SKI_GKEYS_.forEach(function (k) { var it = skiItem_(k); if (it) L.push('   · ' + it.n + ' ' + (cnt[k] || 0) + (it.grp === 'sale' ? '개' : '명')); });
+        L.push(saleTxt.length ? '→ 판매 수수료 ' + won(gsale) + '원' : '→ 장갑 등 판매 없음 (판매 수수료 없음)');
         if (pre == null) L.push('현장에서 스키 풀세트를 신청하신 손님이 있었다면 인원도 함께 알려주세요.');
-        L.push('가이드님이 알고 계신 내용과 같은지, 다른 점이 있으면 알려주세요 🙏');
-        var id = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
-        ob.appendRow([id, new Date(), 'kakao', room, name, known.trip, '스키판매확인', key, L.join('\n'), 'queued', '스키샵페이지', '', room ? '' : '방 번호 없음 — 방 찾아서 발송']);
-        qd = id;
+        if (gEnt && !gDiff.length) L.push('✅ 가이드님이 보내주신 수량과 같습니다.');
+        else if (gEnt) L.push('⚠ 가이드님이 보내주신 수량과 다른 품목: ' + gDiff.join(' / ') + ' — 매장 판매 신청서를 한 번 더 확인해 주세요.');
+        else L.push('가이드님이 직접 센 수량은 비발디 페이지의 「강산스키 판매 수량 보내기」로 보내 주세요.');
+        L.push('0개로 표시된 품목 중 실제로 판 것이 있거나, 다른 점이 있으면 알려주세요 🙏');
+        var body1 = L.join('\n'), same = prev.some(function (r) { return String(r[1]).replace(' (매장 수정본)', '') === body1.replace(' (매장 수정본)', ''); });
+        if (same) qd = '이미 등록됨';
+        else {
+          var id = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
+          ob.appendRow([id, new Date(), 'kakao', room, name, known.trip, '스키판매확인', key, body1, 'queued', '스키샵페이지', '', room ? '' : '방 번호 없음 — 방 찾아서 발송']);
+          qd = id;
+        }
       }
     } else qd = known ? 'OUTBOX 없음' : '시트에 없는 가이드 — 확인 필요';
-    lg.appendRow([new Date(), d, name, known ? known.trip : ''].concat(SKI_ITEMS_.map(function (it) { return cnt[it.k]; })).concat([xn, xa, rent, sale, rent + sale + xa, pre == null ? '메모 없음' : pre, pre == null ? '확인 필요 (직접 ' + dsN + ')' : onN, gsuit + gpants + gsale, qd]));
-    res.push({ guide: name, q: qd });
+    lg.appendRow([new Date(), d, name, known ? known.trip : ''].concat(SKI_ITEMS_.map(function (it) { return cnt[it.k]; })).concat([xn, xa, rent, sale, rent + sale + xa, pre == null ? '메모 없음' : pre, pre == null ? '확인 필요 (직접 ' + dsN + ')' : onN, gsuit + gpants + gsale, qd, photo || '사진 없음', cmp]));
+    res.push({ guide: name, q: qd, cmp: cmp });
   });
   // 12/22 대표: 매장이 채팅방에 붙여넣지 않아도 정산 내역이 강산스키 방으로 가게 — 서버가 OUTBOX에 넣음 (카톡 받은편지함 작업이 09~21시 발송)
   try { if (ob && SKI_SHOP_ROOM_) {
@@ -725,6 +741,7 @@ function skiSend_(raw) {
       var kn = day.filter(function (x) { return x.guide === name; })[0];
       S.push(''); S.push(k2 + ') ' + (kn ? kn.trip + ' · ' : '') + '가이드: ' + name + (kn && kn.phone ? ' ' + tel(kn.phone) : ''));
       lines.forEach(function (x) { S.push(x); }); S.push('   소계 ' + won(sub) + '원');
+      if (t._diff && t._diff.length) S.push('   ⚠ 가이드가 센 수량과 다른 품목: ' + t._diff.join(' / ') + ' — 판매 신청서 확인 부탁드립니다');
     });
     if (k2) {
       S.push(''); S.push('▶ 오늘 입금액 ' + won(tA) + '원'); S.push('입금은 등록된 계좌로 당일 부탁드립니다. 다른 점이 있으면 알려주세요 🙏');
@@ -734,11 +751,13 @@ function skiSend_(raw) {
       res.push({ shop: id2 });
     }
   } } catch (e2) { res.push({ shop: 'error ' + e2 }); }
+  if (diffAll.length) skiTg_('⚠️ 강산스키 ' + ds + ' 매장 입력 ↔ 가이드 수량 다름\n' + diffAll.join('\n') + '\n→ 커미션 등록 보류, 판매 신청서 사진 확인');
   return { ok: true, res: res };
 }
 function skiWeb_(p) {
   var P = PropertiesService.getScriptProperties();
   if (p.ski === 'setpin') { if (P.getProperty('SKI_PIN') || !/^\d{4}$/.test(String(p.v))) return { ok: false, error: 'no' }; P.setProperty('SKI_PIN', String(p.v)); return { ok: true }; }
+  if (p.ski === 'paid') return skiPaid_(p);
   var a = skiAuth_(p.k); if (a !== 'ok') return { ok: false, error: a };
   try {
     if (p.ski === 'day') return { ok: true, items: SKI_ITEMS_.map(function (it) { return { k: it.k, n: it.n, grp: it.grp, c: it.c, u: it.u || '' }; }), teams: farmDay_(p.d, SKI_RE_) };
@@ -746,4 +765,120 @@ function skiWeb_(p) {
     if (p.ski === 'cal') return { ok: true, days: farmCal_(p.from, p.n, SKI_RE_, 'ski') };
   } catch (err) { return { ok: false, error: String(err) }; }
   return { ok: false, error: 'unknown' };
+}
+
+// ── 강산스키 누락 방지 (2026-12-22 대표 지시 — SEL/JT/FXP/181226 고급 장갑 5개 매장 입력 누락 사고) ──
+// ① 매장: 팀마다 판매 신청서 사진 필수 (act skiphoto → Drive 'ATK_강산스키_판매신청서') · SKI_LOG '판매 신청서 사진' 칸
+// ② 가이드: 비발디 페이지에서 직접 센 수량을 따로 보냄 (act skig → SKI_GUIDE 탭) → 매장 입력과 자동 대조, 다르면 대표 텔레그램
+// ③ 가이드 확인 메시지에 0개 품목까지 표시 (skiSend_)
+// ④ 입금 대조: skiPayCheck (매일 21시 트리거, skiPayInstall 한 번 실행) → 지난 날짜 입금 확인 안 된 금액을 대표 텔레그램 + 확인 링크(?ski=paid)
+var SKI_GKEYS_ = ['ds', 'dp', 'g1', 'g2', 'bc', 'et'];   // 가이드도 세는 품목 (가이드 몫이 있는 것만)
+function skiItem_(k) { return SKI_ITEMS_.filter(function (it) { return it.k === k; })[0] || null; }
+function skiTg_(txt) {
+  var chat = PropertiesService.getScriptProperties().getProperty('TG_CHAT'); if (!chat) return null;
+  return tgApi_('sendMessage', { chat_id: chat, text: String(txt).slice(0, 3900), disable_web_page_preview: 'true' });
+}
+function skiYmd_(v) { return v instanceof Date ? Utilities.formatDate(v, 'Asia/Seoul', 'yyyy-MM-dd') : String(v || '').slice(0, 10); }
+function skiDiff_(shop, guide) {
+  var out = [];
+  SKI_GKEYS_.forEach(function (k) { var a = +(shop[k] || 0), b = +(guide[k] || 0), it = skiItem_(k); if (a !== b) out.push((it ? it.n : k) + ' 매장 ' + a + ' · 가이드 ' + b); });
+  return out;
+}
+function skiGuideSheet_(ss) {
+  var sh = ss.getSheetByName('SKI_GUIDE');
+  if (!sh) { sh = ss.insertSheet('SKI_GUIDE'); sh.getRange(1, 1, 1, 9).setValues([['등록', '날짜', '가이드', 'Trip', '슬러그', '수량(JSON)', '현장 풀세트', '사진', '매장 대조']]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function skiGuideLast_(ss, d, name) {
+  var sh = ss.getSheetByName('SKI_GUIDE'); if (!sh || sh.getLastRow() < 2) return null;
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, 7).getValues();
+  for (var i = v.length - 1; i >= 0; i--) if (skiYmd_(v[i][1]) === d && String(v[i][2]).trim() === name) { var q = {}; try { q = JSON.parse(v[i][5] || '{}'); } catch (e) { } return { q: q, on: +v[i][6] || 0, row: i + 2 }; }
+  return null;
+}
+function skiShopLast_(ss, d, name) {
+  var lg = ss.getSheetByName('SKI_LOG'); if (!lg || lg.getLastRow() < 2) return null;
+  var w = lg.getLastColumn(), hd = lg.getRange(1, 1, 1, w).getValues()[0], v = lg.getRange(2, 1, lg.getLastRow() - 1, w).getValues();
+  for (var i = v.length - 1; i >= 0; i--) if (skiYmd_(v[i][1]) === d && String(v[i][2]).trim() === name) {
+    var q = {}; SKI_ITEMS_.forEach(function (it) { var c = hd.indexOf(it.log); if (c >= 0) q[it.k] = +v[i][c] || 0; }); return { q: q, trip: v[i][3], row: i + 2 };
+  }
+  return null;
+}
+function skiDir_() {
+  var P = PropertiesService.getScriptProperties(), id = P.getProperty('SKI_PHOTO_DIR');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { } }
+  var f = DriveApp.createFolder('ATK_강산스키_판매신청서'); P.setProperty('SKI_PHOTO_DIR', f.getId()); return f;
+}
+function skiSavePhoto_(img, name) {
+  var m = String(img || '').match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+\/=]+)$/);
+  if (!m || m[2].length > 4000000) return null;
+  var f = skiDir_().createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), 'image/' + m[1], name + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1])));
+  return f.getId();
+}
+// 매장 사진 올리기 {act:'skiphoto', k, d, guide, img}
+function skiPhoto_(b) {
+  if (skiAuth_(b.k) !== 'ok') return { ok: false, error: 'bad' };
+  var d = String(b.d || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { ok: false, error: 'date' };
+  var g = String(b.guide || '').replace(/[^\w가-힣 ]/g, '').trim().slice(0, 20) || '가이드미입력';
+  var id = skiSavePhoto_(b.img, d + '_매장_' + g + '_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'HHmmss'));
+  return id ? { ok: true, id: id } : { ok: false, error: 'img' };
+}
+// 가이드가 직접 센 수량 {act:'skig', slug, pin, d, q:{ds,dp,g1,g2,bc,et}, on, img?}
+function skiGuide_(b) {
+  var slug = String(b.slug || '').replace(/[^A-Za-z0-9_-]/g, '');
+  var vj = voucherJson_(slug, 'ko'); if (!vj.ok) return { ok: false, error: 'voucher' };
+  var D = vj.data || {}, g = D.guide || {}, ph = String(g.phone || '').replace(/\D/g, '');
+  if (!ph || String(b.pin || '').replace(/\D/g, '') !== ph.slice(-4)) return { ok: false, error: 'pin' };
+  var d = String(b.d || ''), day = (D.days || []).filter(function (x) { return x.d === d; })[0];
+  if (!day || !(day.items || []).some(function (it) { return /비발디|vivaldi|스노위|snowy|스키/i.test(String(it.text || '')); })) return { ok: false, error: 'date' };
+  var q = {}, num = function (x) { x = parseInt(x, 10); return x > 0 && x < 1000 ? x : 0; };
+  SKI_GKEYS_.forEach(function (k) { q[k] = num((b.q || {})[k]); });
+  var on = num(b.on), name = String(g.name || '').trim();
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var ss = SpreadsheetApp.openById(FARM_OB_SS_), sh = skiGuideSheet_(ss);
+    var photo = b.img ? skiSavePhoto_(b.img, d + '_가이드_' + name + '_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'HHmmss')) : null;
+    var shop = skiShopLast_(ss, d, name), diff = shop ? skiDiff_(shop.q, q) : null;
+    var cmp = !shop ? '매장 입력 전' : diff.length ? '다름: ' + diff.join(' / ') : '같음';
+    sh.appendRow([new Date(), d, name, D.tripId || '', slug, JSON.stringify(q), on, photo ? 'https://drive.google.com/file/d/' + photo + '/view' : '', cmp]);
+    if (diff && diff.length) skiTg_('⚠️ 강산스키 ' + d + ' ' + (D.tripId || '') + ' ' + name + '\n가이드가 보낸 수량 ↔ 매장 입력 다름\n' + diff.join('\n') + '\n→ 커미션 등록 보류, 매장 확인 필요');
+    return { ok: true, shop: !shop ? 'none' : diff.length ? 'diff' : 'same', diff: diff || [] };
+  } finally { lock.releaseLock(); }
+}
+// ④ 입금 대조 — 날짜별 매장 입금 예정액(SKI_LOG, 날짜·가이드별 마지막 줄) vs 대표 확인
+function skiDue_() {
+  var ss = SpreadsheetApp.openById(FARM_OB_SS_), lg = ss.getSheetByName('SKI_LOG'); if (!lg || lg.getLastRow() < 2) return {};
+  var w = lg.getLastColumn(), hd = lg.getRange(1, 1, 1, w).getValues()[0], ci = hd.indexOf('입금 합계'), v = lg.getRange(2, 1, lg.getLastRow() - 1, w).getValues(), last = {}, due = {};
+  v.forEach(function (r) { last[skiYmd_(r[1]) + '|' + String(r[2]).trim()] = +r[ci] || 0; });
+  Object.keys(last).forEach(function (k) { var d = k.split('|')[0]; due[d] = (due[d] || 0) + last[k]; });
+  return due;
+}
+function skiPaid_(p) {
+  var P = PropertiesService.getScriptProperties(), key = P.getProperty('SKI_PAY_KEY');
+  if (!key || String(p.t || '') !== key) return { ok: false, error: 'bad' };
+  var d = String(p.d || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { ok: false, error: 'date' };
+  var paid = {}; try { paid = JSON.parse(P.getProperty('SKI_PAID') || '{}'); } catch (e) { }
+  var due = skiDue_()[d] || 0, amt = p.amt ? parseInt(p.amt, 10) || 0 : due;
+  paid[d] = { amt: amt, due: due, at: Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm') };
+  P.setProperty('SKI_PAID', JSON.stringify(paid));
+  return { ok: true, d: d, due: due, amt: amt, diff: amt - due, msg: amt === due ? '✅ 입금 확인으로 기록했습니다' : '⚠️ 입금액이 예정액과 다릅니다 (' + (amt - due) + '원)' };
+}
+function skiPayCheck() {
+  var P = PropertiesService.getScriptProperties(), key = P.getProperty('SKI_PAY_KEY');
+  if (!key) { key = Utilities.getUuid().replace(/-/g, '').slice(0, 16); P.setProperty('SKI_PAY_KEY', key); }
+  var paid = {}; try { paid = JSON.parse(P.getProperty('SKI_PAID') || '{}'); } catch (e) { }
+  var due = skiDue_(), today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), won = function (x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }, L = [];
+  Object.keys(due).sort().forEach(function (d) {
+    if (d < '2026-12-22' || !due[d]) return;                       // 이 기능 이전 날짜는 제외
+    var pd = paid[d]; if (pd && pd.due === due[d]) return;         // 확인됨 (그 뒤 매장 수정으로 금액이 바뀌면 다시 물음)
+    if (d === today && new Date().getHours() < 20) return;           // 당일은 저녁부터
+    L.push('· ' + d + ' 예정 ' + won(due[d]) + '원' + (pd ? ' (확인한 금액 ' + won(pd.amt) + '원 → 매장 수정으로 바뀜)' : '') + '\n  확인되면 → ' + EXEC_URL_ + '?ski=paid&d=' + d + '&t=' + key + '\n  금액이 다르면 끝에 &amt=실제입금액');
+  });
+  if (L.length) skiTg_('💸 강산스키 입금 확인 필요\n' + L.join('\n'));
+  return L.length;
+}
+// 편집기에서 한 번 실행 → 매일 21시(서울) skiPayCheck
+function skiPayInstall() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'skiPayCheck') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('skiPayCheck').timeBased().atHour(21).everyDays(1).inTimezone('Asia/Seoul').create();
+  return 'ok';
 }
