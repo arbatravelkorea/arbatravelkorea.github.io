@@ -152,7 +152,7 @@
   function vvPray(d) { return /세이지|라벤더|\bsage\b|lavender/i.test(String(d.prayPlace || '')) || (d.items || []).some(function (it) { return VV_RE.test(String(it.text || '')); }); }
   function prayHtml(d) {
     if (!vvPray(d)) return d.prayPlace ? '<div class="pp">' + esc(d.prayPlace) + '</div>' : '';
-    return '<div class="pp">' + (EN ? 'Prayer place (Vivaldi): Sonobelle Tower A, SAGE I only' : '기도 장소 (비발디): 소노벨타워 A 세이지 Ⅰ (SAGE Ⅰ) — 올해는 이곳만') + '</div>' +
+    return '<div class="pp">' + (EN ? 'Prayer place (Vivaldi): Sonobelle Tower A, SAGE I only, the door left of SAGE II' : '기도 장소 (비발디): 소노벨타워 A 세이지 Ⅰ (SAGE Ⅰ) — 올해는 이곳만, 세이지 Ⅱ 왼쪽 문') + '</div>' +
       '<a class="vvbtn" target="_blank" rel="noopener" href="' + VP_WA + '">💬 ' + (EN ? 'Send the route to the guest WhatsApp group' : '손님 왓츠앱방에 길 안내 보내기') + '</a>' +
       '<a class="vvbtn" target="_blank" rel="noopener" href="/vivaldi/pray/">👀 ' + (EN ? 'Preview the route (video, photos)' : '길 안내 미리 보기 (영상·사진)') + '</a>';
   }
