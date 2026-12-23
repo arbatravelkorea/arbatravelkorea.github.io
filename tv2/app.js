@@ -494,9 +494,17 @@
   function inLine(e) { return !e.auto && e.into == null; }
   function rcSave(id) { LS('atk:rc:' + SLUG, JSON.stringify(RC)); if (id && CAP && CAP.db && RC[id]) { var r = RC[id]; CAP.db.doc('rcpt/' + id).set({ trip: SLUG, exp: r.exp, amt: r.amt || null, shop: r.shop || '', date: r.date || '', pay: r.pay || '', cat: r.cat || '', sum: r.sum || '', st: r.st, asset: r.asset || '', at: r.at || '', noRc: !!r.noRc, note: r.note || '', aicat: r.aicat || '', multi: r.multi || 0, pu: r.pu || '', okflag: r.okflag || '', okdup: r.okdup || '', c4: r.c4 || '', paysrc: r.paysrc || '', payWhy: r.payWhy || '', payAmb: r.payAmb || '' }).catch(function () { }); } }
   function rcPull() { caps().then(function (c) { if (!c.db) return; c.db.collection('rcpt').where('trip', '==', SLUG).get().then(function (q) { var ch = false; q.docs.forEach(function (s) { var v = s.data(); if (!RC[s.id]) { RC[s.id] = JSON.parse(JSON.stringify(v)); ch = true; } if (v.asset && !PH[s.id]) { PH[s.id] = '/_blob/' + v.asset; ch = true; } }); if (ch) { LS('atk:rc:' + SLUG, JSON.stringify(RC)); rcRefresh(); } }).catch(function () { }); }); }
-  function loadIm(file) { return new Promise(function (res) { var done = false, t = setTimeout(function () { if (!done) { done = true; res(null); } }, 8000); try { var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { if (!done) { done = true; clearTimeout(t); res(im); } }; im.onerror = function () { if (!done) { done = true; clearTimeout(t); res(null); } }; im.src = fr.result; }; fr.onerror = function () { if (!done) { done = true; clearTimeout(t); res(null); } }; fr.readAsDataURL(file); } catch (e) { done = true; clearTimeout(t); res(null); } }); }
+  // 사진 풀기 (12/23 고침): 주소 방식(objectURL)으로 가볍게, 한 번에 한 장씩, 30초까지 기다림 — 아이폰 2,400만 화소 사진이 8초 안에 안 풀려 원본이 그대로 올라가던 문제
+  var IMQ = Promise.resolve();
+  function loadIm1(file) { return new Promise(function (res) { var done = false, t = setTimeout(function () { fin(null); }, 30000); function fin(v) { if (done) return; done = true; clearTimeout(t); res(v); }
+    function viaFr() { try { var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { fin(im); }; im.onerror = function () { fin(null); }; im.src = fr.result; }; fr.onerror = function () { fin(null); }; fr.readAsDataURL(file); } catch (e) { fin(null); } }
+    try { var U = window.URL || window.webkitURL; if (!U || !U.createObjectURL) return viaFr(); var url = U.createObjectURL(file), im = new Image(); im.onload = function () { fin(im); }; im.onerror = function () { try { U.revokeObjectURL(url); } catch (e) { } viaFr(); }; im.src = url; } catch (e) { viaFr(); } }); }
+  function loadIm(file) { var p = IMQ.then(function () { return loadIm1(file); }); IMQ = p.then(function () { }, function () { }); return p; }
   function cvs(im, max) { var k = Math.min(1, max / Math.max(im.width || 1, im.height || 1)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.width * k)); cv.height = Math.max(1, Math.round(im.height * k)); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); return cv; }
-  function prep(file) { return loadIm(file).then(function (im) { var okOrig = file && file.size && file.size <= 4.5e6 && /image\/(jpeg|png|webp)/.test(file.type || ''); if (!im) return { thumb: '', blob: file }; var th = ''; try { th = cvs(im, 360).toDataURL('image/jpeg', 0.7); } catch (e) { } if (okOrig) return { thumb: th, blob: file }; return new Promise(function (res) { var big; try { big = cvs(im, 2400); } catch (e) { return res({ thumb: th, blob: file }); } var t = setTimeout(function () { res({ thumb: th, blob: file }); }, 5000); try { big.toBlob(function (b) { clearTimeout(t); res({ thumb: th, blob: b || file }); }, 'image/jpeg', 0.92); } catch (e) { clearTimeout(t); res({ thumb: th, blob: file }); } }); }); }
+  // 큰 사진은 여기서 한 번만 3200px 작업용으로 줄이고, 그 뒤 단계(위치 찾기·잘라 읽기)는 모두 작업용 사진으로 (12/23). 못 줄이면 원본 그대로 — 서버가 줄여서 읽음
+  function prep(file) { return loadIm(file).then(function (im) { if (!im) return { thumb: '', blob: file }; var th = ''; try { th = cvs(im, 360).toDataURL('image/jpeg', 0.7); } catch (e) { }
+    var okOrig = file && file.size && file.size <= 1.5e6 && (im.width || 0) * (im.height || 0) <= 8e6 && /image\/(jpeg|png|webp)/.test(file.type || ''); if (okOrig) return { thumb: th, blob: file };
+    return new Promise(function (res) { var big; try { big = cvs(im, 3200); } catch (e) { return res({ thumb: th, blob: file }); } var t = setTimeout(function () { res({ thumb: th, blob: file }); }, 15000); try { big.toBlob(function (b) { clearTimeout(t); res({ thumb: th, blob: b || file }); }, 'image/jpeg', 0.9); } catch (e) { clearTimeout(t); res({ thumb: th, blob: file }); } }); }); }
   function phSave() { try { LS('atk:ph:' + SLUG, JSON.stringify(PH)); } catch (e) { } }
   function phLoad() { try { var o = JSON.parse(LS('atk:ph:' + SLUG) || '{}') || {}; Object.keys(o).forEach(function (k) { if (!PH[k] && o[k]) PH[k] = o[k]; }); } catch (e) { } }
   // 영수증 읽기 v2 (12/19): 한 장씩 차례로, 실패하면 한 번 더, 사진 한 장에 영수증 여러 장이면 나눠서
@@ -544,7 +552,7 @@
       rcRefresh(); return 'done';
     }).catch(function (e) { var code = e && e.code;
       if (!n && code !== 'not_granted' && code !== 'no_sample' && code !== 'no_images') return 'retry';
-      return fixed(code === 'not_granted' ? (EN ? 'Reading not allowed — pick the item yourself' : '읽기 허용이 안 돼서 직접 골라주세요') : code === 'rate_limited' ? (EN ? 'Busy — tried twice. Enter it yourself or retake later' : '두 번 시도했지만 못 읽었어요 — 직접 넣거나 잠시 뒤 다시 찍어주세요') : (EN ? 'Could not read — pick the item yourself' : '읽지 못했어요 — 직접 골라주세요')); });
+      return fixed(code === 'not_granted' ? (EN ? 'Reading not allowed — pick the item yourself' : '읽기 허용이 안 돼서 직접 골라주세요') : code === 'rate_limited' ? (EN ? 'Busy — tried twice. Enter it yourself or retake later' : '두 번 시도했지만 못 읽었어요 — 직접 넣거나 잠시 뒤 다시 찍어주세요') : (code === 'img' || code === 'img_big') ? (EN ? 'Photo too large to read — retake it once, or send it to the company chat' : '사진이 커서 읽지 못했어요 — 한 번 더 찍거나 회사 카톡으로 보내주세요') : (EN ? 'Could not read — pick the item yourself' : '읽지 못했어요 — 직접 골라주세요')); });
   }
   function dupOf(k) { var r = RC[k]; if (!r || !(+r.amt > 0)) return ''; var o = Object.keys(RC).filter(function (j) { var x = RC[j]; return j !== k && cnt(x) && +x.amt === +r.amt && (!r.date || !x.date || x.date === r.date) && !(r.okdup && x.okdup && r.okdup === x.okdup); })[0]; return o || ''; }
   var LASTUP = null; // 방금 올린 사진 표시 (대표 12/19: 첨부됐는지 모르겠음)
@@ -555,7 +563,7 @@
     var ids = fs.map(function (file, n) { var id = 'r' + Date.now().toString(36) + n; RC[id] = { exp: tgt, st: tgt >= 0 ? 'ok' : 'read', at: new Date().toISOString(), cat: tgt >= 0 && E[tgt] ? (E[tgt].cat || '') : '', pu: tgt >= 0 && E[tgt] ? (C2P[E[tgt].cat] || '') : '', pay: tgt >= 0 && E[tgt] && /법인|corp/i.test(E[tgt].how || '') ? 'card' : '' }; return id; });
     LASTUP = { n: fs.length, tgt: tgt, at: Date.now(), ids: ids }; LS('atk:rc:' + SLUG, JSON.stringify(RC)); rcRefresh(); upFocus();
     fs.forEach(function (file, n) { var id = ids[n]; if (tgt < 0) FULL[id] = file;
-      prep(file).then(function (o) { if (o.thumb) { PH[id] = o.thumb; phSave(); } rcRefresh();
+      prep(file).then(function (o) { if (tgt < 0) FULL[id] = o.blob; if (o.thumb) { PH[id] = o.thumb; phSave(); } rcRefresh();
         upAsset(id, o.blob).then(function () { rcSave(id); qRead(id, o.blob, tgt >= 0); }); });
     });
   }

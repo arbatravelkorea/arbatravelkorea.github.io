@@ -9,6 +9,7 @@
 var RC_ALLOW_ = ['SEL-JT-FXP-261226-1kwb22', 'SEL-JT-STD-271226-b13u8j', 'demo-k7p2qx', 'SEL-JT-FXP-181226-umnh25', 'SEL-JT-STD-181226-3vjwo5', 'SEL-JT-STD-181226-2-6ew3oe', 'SEL-JT-STD-191226-aqrywn', 'SEL-JT-FXP-151226-bamkdz', 'PT-20261216212058723-4z214i'];
 var RC_SLUG_MAX_ = 150, RC_DAY_MAX_ = 600;
 var RC_MODEL_ = 'claude-opus-5-5';
+var RC_IMG_MAX_ = 4800000, RC_IMG_HARD_ = 28000000;  // base64 글자 수: 이보다 크면 줄여서 읽음 / 이보다 크면 받지 않음 (원본 약 20MB)
 
 function rcRead_(b) {
   var P = PropertiesService.getScriptProperties(), key = P.getProperty('ANTHROPIC_API_KEY');
@@ -18,8 +19,10 @@ function rcRead_(b) {
   var vj = voucherJson_(slug); if (!vj.ok) return { ok: false, error: 'slug' };
   if (slug !== 'demo-k7p2qx' && vExpired_(slug, vj.data)) return { ok: false, error: 'expired' };
   var img = String(b.img || '').replace(/^data:[^,]*,/, '');
-  if (!img || img.length > 4800000 || !/^[A-Za-z0-9+\/=]+$/.test(img)) return { ok: false, error: 'img' };
+  if (!img || img.length > RC_IMG_HARD_ || !/^[A-Za-z0-9+\/=]+$/.test(img)) return { ok: false, error: 'img' };
   var mt = /^image\/(jpeg|png|webp)$/.test(b.mt || '') ? b.mt : 'image/jpeg';
+  // 2026-12-23: 휴대폰이 사진을 못 줄여 원본(아이폰 2,400만 화소 등)이 그대로 와도 여기서 줄여서 읽음 (대표: "사진은 줄이지 않아도 인식할 수 있게")
+  if (img.length > RC_IMG_MAX_) { var sm = rcShrink_(img, mt); if (!sm) return { ok: false, error: 'img_big' }; img = sm.img; mt = sm.mt; }
   // 하루 한도
   var day = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd'), ks = 'rc:' + day + ':' + slug, kd = 'rc:' + day;
   var lock = LockService.getScriptLock(); try { lock.waitLock(10000); } catch (e) { return { ok: false, error: 'busy' }; }
@@ -41,8 +44,24 @@ function rcQRead_(D, crop) {
   var period = D.period || ((D.days || []).length ? (D.days[0].d + ' ~ ' + D.days[D.days.length - 1].d) : '');
   return 'You read a picture of Korean receipt(s) for a tour guide\'s expense report. Tour ' + (D.tripId || '') + ', ' + period + '.\n' +
     (crop ? 'The picture is cropped around ONE receipt; edges of neighbouring receipts may show — ignore them and return exactly one receipt.\n' : 'The picture may be a camera photo or a phone screenshot, may be rotated, tilted or partly cut off, and may show more than one receipt.\n') +
-    'Return JSON only, no other text: {"receipts": [ one object per separate receipt visible, max 6: {"readable": true|false, "shop": "shop name as printed", "date": "YYYY-MM-DD" or null, "time": "HH:MM" or null, "total": integer total paid in KRW or null, "payment": "card" | "cash_receipt" | "cash" | "unknown" (cash_receipt when it says 현금영수증 or 지출증빙; card when it shows a card approval), "card_no": for card payments, the card number exactly as printed with hidden digits written as * (e.g. "5531-47**-****-4260"), or null, "biz_no": for cash receipts, the identification number printed on it (사업자번호 / 식별번호 / 휴대폰) exactly as printed with hidden digits as *, or null, "summary": "what was bought, Korean, max 20 chars", "category": one of "호텔" (hotel), "입장료" (tickets, activities, ski, hanbok, farm experience), "식사" (restaurants, delivery food, water or snacks for guests), "교통" (bus, taxi, transit card, EV bus, parking, tolls), "기타", "match": -1} ]}. ' +
+    'Return JSON only, no other text: {"receipts": [ one object per separate receipt visible, max 12: {"readable": true|false, "shop": "shop name as printed", "date": "YYYY-MM-DD" or null, "time": "HH:MM" or null, "total": integer total paid in KRW or null, "payment": "card" | "cash_receipt" | "cash" | "unknown" (cash_receipt when it says 현금영수증 or 지출증빙; card when it shows a card approval), "card_no": for card payments, the card number exactly as printed with hidden digits written as * (e.g. "5531-47**-****-4260"), or null, "biz_no": for cash receipts, the identification number printed on it (사업자번호 / 식별번호 / 휴대폰) exactly as printed with hidden digits as *, or null, "summary": "what was bought, Korean, max 20 chars", "category": one of "호텔" (hotel), "입장료" (tickets, activities, ski, hanbok, farm experience), "식사" (restaurants, delivery food, water or snacks for guests), "교통" (bus, taxi, transit card, EV bus, parking, tolls), "기타", "match": -1} ]}. ' +
     'Set readable true whenever the final total is legible, even if other parts are blurry. Use the final amount actually paid (합계, 결제금액, 승인금액, 받을금액), not a subtotal or tax line. For T-money / transit card slips use the charged or paid amount. Never include approval numbers. Copy card_no and biz_no character by character; never guess a hidden digit.';
+}
+
+// 큰 사진 줄이기 (2026-12-23): Drive에 잠깐 올려 미리보기(가로 2400px)를 받아 쓰고 바로 휴지통으로. 사진을 남기지 않음.
+function rcShrink_(img, mt) {
+  var f = null;
+  try {
+    f = DriveApp.createFile(Utilities.newBlob(Utilities.base64Decode(img), mt, 'rc_tmp_' + Date.now() + (mt === 'image/png' ? '.png' : mt === 'image/webp' ? '.webp' : '.jpg')));
+    var id = f.getId(), tok = ScriptApp.getOAuthToken();
+    for (var i = 0; i < 8; i++) {
+      Utilities.sleep(i ? 1500 : 600);
+      var r = UrlFetchApp.fetch('https://drive.google.com/thumbnail?id=' + id + '&sz=w2400', { headers: { Authorization: 'Bearer ' + tok }, muteHttpExceptions: true });
+      var ct = String((r.getHeaders() || {})['Content-Type'] || '').split(';')[0];
+      if (r.getResponseCode() === 200 && /^image\/(jpeg|png|webp)$/.test(ct)) { var by = r.getBlob().getBytes(); if (by.length > 30000 && by.length < 3500000) return { img: Utilities.base64Encode(by), mt: ct }; }
+    }
+  } catch (e) { } finally { try { if (f) f.setTrashed(true); } catch (e2) { } }
+  return null;
 }
 
 // Claude Messages API (raw HTTP — Apps Script has no SDK). 거절이면 서버가 다른 모델로 이어서 처리 (fallbacks default).
