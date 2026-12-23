@@ -28,8 +28,9 @@ function rcRead_(b) {
   var lock = LockService.getScriptLock(); try { lock.waitLock(10000); } catch (e) { return { ok: false, error: 'busy' }; }
   try {
     var ns = parseInt(P.getProperty(ks), 10) || 0, nd = parseInt(P.getProperty(kd), 10) || 0;
-    if (ns >= RC_SLUG_MAX_ || nd >= RC_DAY_MAX_) return { ok: false, error: 'limit' };
+    if (ns >= RC_SLUG_MAX_ || nd >= RC_DAY_MAX_) { rcWarn_(P, day, slug, ns, nd, true); return { ok: false, error: 'limit' }; }
     P.setProperty(ks, String(ns + 1)); P.setProperty(kd, String(nd + 1));
+    if (ns + 1 >= RC_SLUG_MAX_ * 0.8 || nd + 1 >= RC_DAY_MAX_ * 0.8) rcWarn_(P, day, slug, ns + 1, nd + 1, false);
   } finally { lock.releaseLock(); }
   var D = vj.data || {}, q = b.mode === 'boxes' ? rcQBoxes_() : rcQRead_(D, !!b.crop);
   var r = rcCall_(key, q, img, mt);
@@ -76,6 +77,18 @@ function rcShrink_(img, mt) {
   RC_DBG_ = dbg.join(' ').slice(0, 600);
   return null;
 }
+
+// 읽기 횟수 알림 (2026-12-23 대표: "횟수 때문에 안 읽히는 상황이 오면 알려줘"): 한도의 80%에서 한 번, 한도에 닿아 막히면 한 번 (지침서·하루 기준) 텔레그램.
+function rcWarn_(P, day, slug, ns, nd, hit) {
+  try {
+    var k = 'rcw:' + day + ':' + (hit ? 'x' : 'w') + ':' + slug; if (P.getProperty(k)) return; P.setProperty(k, '1');
+    var tok = P.getProperty('TG_TOKEN'), chat = P.getProperty('TG_CHAT'); if (!tok || !chat) return;
+    var txt = (hit ? '🔴 영수증 자동 읽기 한도 도달 — 이 지침서는 지금부터 오늘 자동으로 안 읽힘 (가이드는 직접 입력 화면)' : '🟡 영수증 자동 읽기 한도 80% — 곧 막힐 수 있음') + '\n' + slug + '\n이 지침서 ' + ns + '/' + RC_SLUG_MAX_ + '회 · 전체 ' + nd + '/' + RC_DAY_MAX_ + '회 (오늘)\nhttps://arbatravelkorea.github.io/v/' + slug + '/';
+    UrlFetchApp.fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'post', payload: { chat_id: chat, text: txt, disable_web_page_preview: 'true' }, muteHttpExceptions: true });
+  } catch (e) { }
+}
+/** 편집기에서 한 번 실행: 큰 사진 줄이기(rcShrink_)에 필요한 Drive 권한 승인 화면을 띄움. 시험 파일은 바로 휴지통으로. */
+function rcAuth() { var f = DriveApp.createFile('rc_auth_test.txt', 'ok'); f.setTrashed(true); Logger.log('Drive 권한 OK'); }
 
 // Claude Messages API (raw HTTP — Apps Script has no SDK). 거절이면 서버가 다른 모델로 이어서 처리 (fallbacks default).
 // 400이면 한 번 더: fallbacks 없이 기본 요청으로.
