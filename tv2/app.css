@@ -386,3 +386,9 @@ button.upb{font:inherit;font-weight:800;font-size:16px}
 .atf li .btn{display:flex;min-height:44px;width:100%;text-align:left;font-size:13.5px;line-height:1.35;padding:8px 12px}
 .atf li small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
 .atf li.done .btn{opacity:.7}
+
+/* 12/23 영수증 사진 회사 저장 */
+.picbar{margin:8px 0;padding:9px 12px;border-radius:10px;background:#e7f3ea;color:#22543a;font-size:13.5px;font-weight:700;line-height:1.45}
+.picbar.bad{background:#fdf1d3;color:#6b4a00}.picbar b{display:block}.picbar .btn{margin-top:6px;min-height:40px}
+.atf .picget{margin-top:6px}
+.picbox{max-height:86vh;overflow:auto}.piclist img{display:block;width:100%;height:auto;margin:0 0 10px;border-radius:8px;border:1px solid #ddd;-webkit-touch-callout:default;user-select:auto}

@@ -18,6 +18,7 @@ function rcRead_(b) {
   if (!slug || (RC_ALLOW_.indexOf(slug) < 0 && P.getProperty('RC_ALL') !== '1')) return { ok: false, error: 'slug' };
   var vj = voucherJson_(slug); if (!vj.ok) return { ok: false, error: 'slug' };
   if (slug !== 'demo-k7p2qx' && vExpired_(slug, vj.data)) return { ok: false, error: 'expired' };
+  if (b.op) return rcPic_(b, slug, P);
   var img = String(b.img || '').replace(/^data:[^,]*,/, '');
   if (!img || img.length > RC_IMG_HARD_ || !/^[A-Za-z0-9+\/=]+$/.test(img)) return { ok: false, error: 'img' };
   var mt = /^image\/(jpeg|png|webp)$/.test(b.mt || '') ? b.mt : 'image/jpeg';
@@ -76,6 +77,32 @@ function rcShrink_(img, mt) {
   } catch (e) { dbg.push('ex ' + String(e).slice(0, 120)); } finally { try { if (f) f.setTrashed(true); } catch (e3) { } }
   RC_DBG_ = dbg.join(' ').slice(0, 600);
   return null;
+}
+
+// ☁️ 영수증 사진 회사 보관 (2026-12-23 대표): Drive ATK_Receipts/<슬러그>/ (공유 없음). op: save(id,img) · get(id) · names({id:이름}). 같은 지침서 폴더 안에서만.
+var RC_PIC_DAY_ = 400;
+function rcPicDir_(slug, P) {
+  var k = 'rcdir:' + slug, id = P.getProperty(k); if (id) { try { var d0 = DriveApp.getFolderById(id); if (!d0.isTrashed()) return d0; } catch (e) { } }
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { id = P.getProperty(k); if (id) { try { var d1 = DriveApp.getFolderById(id); if (!d1.isTrashed()) return d1; } catch (e) { } }
+    var rid = P.getProperty('rcdir'), root = null; if (rid) { try { root = DriveApp.getFolderById(rid); if (root.isTrashed()) root = null; } catch (e) { root = null; } }
+    if (!root) { root = DriveApp.createFolder('ATK_Receipts'); P.setProperty('rcdir', root.getId()); }
+    var d = root.createFolder(slug); P.setProperty(k, d.getId()); return d;
+  } finally { lock.releaseLock(); }
+}
+function rcPicFind_(dir, id) { var it = dir.getFiles(), tail = id + '.jpg'; while (it.hasNext()) { var f = it.next(), n = f.getName(); if (n === tail || n.slice(-(tail.length + 2)) === '__' + tail) return f; } return null; }
+function rcPic_(b, slug, P) {
+  var dir = rcPicDir_(slug, P);
+  if (b.op === 'names') { var m = b.m || {}, it = dir.getFiles(), c = 0; while (it.hasNext()) { var f0 = it.next(), h = f0.getName().match(/(?:^|__)([A-Za-z0-9]+)\.jpg$/); if (h && m[h[1]]) { f0.setName(String(m[h[1]]).replace(/[\\\/:*?"<>|\n]/g, ' ').slice(0, 90) + '__' + h[1] + '.jpg'); c++; } } return { ok: true, n: c }; }
+  var id = String(b.id || ''); if (!/^r[A-Za-z0-9]{4,40}(_full)?$/.test(id)) return { ok: false, error: 'id' };
+  if (b.op === 'get') { var g = rcPicFind_(dir, id); if (!g) return { ok: false, error: 'not found' }; return { ok: true, mt: 'image/jpeg', img: Utilities.base64Encode(g.getBlob().getBytes()) }; }
+  if (b.op !== 'save') return { ok: false, error: 'op' };
+  var img = String(b.img || ''); if (!img || img.length > 14000000 || !/^[A-Za-z0-9+\/=]+$/.test(img)) return { ok: false, error: 'img' };
+  var by = Utilities.base64Decode(img); if ((by[0] & 255) !== 0xFF || (by[1] & 255) !== 0xD8) return { ok: false, error: 'img' };
+  var kd = 'rp:' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd') + ':' + slug, n = parseInt(P.getProperty(kd), 10) || 0; if (n >= RC_PIC_DAY_) return { ok: false, error: 'limit' };
+  P.setProperty(kd, String(n + 1));
+  var old = rcPicFind_(dir, id); dir.createFile(Utilities.newBlob(by, 'image/jpeg', id + '.jpg')); if (old) old.setTrashed(true);
+  return { ok: true };
 }
 
 // 읽기 횟수 알림 (2026-12-23 대표: "횟수 때문에 안 읽히는 상황이 오면 알려줘"): 한도의 80%에서 한 번, 한도에 닿아 막히면 한 번 (지침서·하루 기준) 텔레그램.
