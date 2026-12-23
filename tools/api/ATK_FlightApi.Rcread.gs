@@ -22,7 +22,7 @@ function rcRead_(b) {
   if (!img || img.length > RC_IMG_HARD_ || !/^[A-Za-z0-9+\/=]+$/.test(img)) return { ok: false, error: 'img' };
   var mt = /^image\/(jpeg|png|webp)$/.test(b.mt || '') ? b.mt : 'image/jpeg';
   // 2026-12-23: 휴대폰이 사진을 못 줄여 원본(아이폰 2,400만 화소 등)이 그대로 와도 여기서 줄여서 읽음 (대표: "사진은 줄이지 않아도 인식할 수 있게")
-  if (img.length > RC_IMG_MAX_) { var sm = rcShrink_(img, mt); if (!sm) return { ok: false, error: 'img_big' }; img = sm.img; mt = sm.mt; }
+  if (img.length > RC_IMG_MAX_) { var sm = rcShrink_(img, mt); if (!sm) return { ok: false, error: 'img_big', dbg: RC_DBG_ }; img = sm.img; mt = sm.mt; }
   // 하루 한도
   var day = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd'), ks = 'rc:' + day + ':' + slug, kd = 'rc:' + day;
   var lock = LockService.getScriptLock(); try { lock.waitLock(10000); } catch (e) { return { ok: false, error: 'busy' }; }
@@ -48,19 +48,32 @@ function rcQRead_(D, crop) {
     'Set readable true whenever the final total is legible, even if other parts are blurry. Use the final amount actually paid (합계, 결제금액, 승인금액, 받을금액), not a subtotal or tax line. For T-money / transit card slips use the charged or paid amount. Never include approval numbers. Copy card_no and biz_no character by character; never guess a hidden digit.';
 }
 
-// 큰 사진 줄이기 (2026-12-23): Drive에 잠깐 올려 미리보기(가로 2400px)를 받아 쓰고 바로 휴지통으로. 사진을 남기지 않음.
+// 큰 사진 줄이기 (2026-12-23): Drive에 잠깐 올려 미리보기(긴 쪽 3200px, 크면 2400px)를 받아 쓰고 바로 휴지통으로. 사진을 남기지 않음.
+// ⚠️ 12/23 현재 웹앱 권한에 Drive 쓰기(auth/drive)가 없어 createFile에서 막힘 → {ok:false,error:'img_big',dbg} 반환. 대표가 편집기에서 권한을 승인하면 동작.
+var RC_DBG_ = '';
 function rcShrink_(img, mt) {
-  var f = null;
+  var f = null, dbg = [];
   try {
     f = DriveApp.createFile(Utilities.newBlob(Utilities.base64Decode(img), mt, 'rc_tmp_' + Date.now() + (mt === 'image/png' ? '.png' : mt === 'image/webp' ? '.webp' : '.jpg')));
-    var id = f.getId(), tok = ScriptApp.getOAuthToken();
+    var id = f.getId(), H = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
+    dbg.push('file');
     for (var i = 0; i < 8; i++) {
-      Utilities.sleep(i ? 1500 : 600);
-      var r = UrlFetchApp.fetch('https://drive.google.com/thumbnail?id=' + id + '&sz=w2400', { headers: { Authorization: 'Bearer ' + tok }, muteHttpExceptions: true });
-      var ct = String((r.getHeaders() || {})['Content-Type'] || '').split(';')[0];
-      if (r.getResponseCode() === 200 && /^image\/(jpeg|png|webp)$/.test(ct)) { var by = r.getBlob().getBytes(); if (by.length > 30000 && by.length < 3500000) return { img: Utilities.base64Encode(by), mt: ct }; }
+      Utilities.sleep(i ? 1500 : 500);
+      var link = '';
+      try { var m = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + id + '?fields=thumbnailLink', { headers: H, muteHttpExceptions: true }); if (m.getResponseCode() === 200) link = String(JSON.parse(m.getContentText()).thumbnailLink || ''); else dbg.push('m' + m.getResponseCode()); } catch (e1) { dbg.push('me ' + String(e1).slice(0, 80)); }
+      var urls = [];
+      if (link) { urls.push(link.replace(/=s\d+[^=]*$/, '=s3200')); urls.push(link.replace(/=s\d+[^=]*$/, '=s2400')); } else dbg.push('nolink');
+      urls.push('https://drive.google.com/thumbnail?id=' + id + '&sz=w2400');
+      for (var k = 0; k < urls.length; k++) {
+        try {
+          var r = UrlFetchApp.fetch(urls[k], { headers: H, muteHttpExceptions: true }), ct = String((r.getHeaders() || {})['Content-Type'] || '').split(';')[0], n = r.getResponseCode() === 200 && /^image\/(jpeg|png|webp)$/.test(ct) ? r.getBlob().getBytes() : null;
+          dbg.push('u' + k + ':' + r.getResponseCode() + ':' + ct + ':' + (n ? n.length : 0));
+          if (n && n.length > 30000 && n.length < 3550000) { RC_DBG_ = dbg.join(' '); return { img: Utilities.base64Encode(n), mt: ct }; }
+        } catch (e2) { dbg.push('ue ' + String(e2).slice(0, 80)); }
+      }
     }
-  } catch (e) { } finally { try { if (f) f.setTrashed(true); } catch (e2) { } }
+  } catch (e) { dbg.push('ex ' + String(e).slice(0, 120)); } finally { try { if (f) f.setTrashed(true); } catch (e3) { } }
+  RC_DBG_ = dbg.join(' ').slice(0, 600);
   return null;
 }
 
