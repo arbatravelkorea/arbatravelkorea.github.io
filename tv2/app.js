@@ -455,10 +455,14 @@
   // 12/20 대표 "자동 읽기까지 하고 보내": 실제 지침서(Claude 없음)에서는 회사 Apps Script(act rcread)가 Claude로 영수증을 읽음. 키가 없거나 안 되면 LIVEOFF → 직접 입력
   var LIVEOFF = false;
   function RDR() { return !NOAI() || !LIVEOFF; }
-  function b64(blob) { return new Promise(function (res, rej) { try { var fr = new FileReader(); fr.onload = function () { res(String(fr.result || '').replace(/^data:[^,]*,/, '')); }; fr.onerror = function () { rej({ code: 'img' }); }; fr.readAsDataURL(blob); } catch (e) { rej({ code: 'img' }); } }); }
+  // 사진 → 글자 (12/23 고침): 아이폰 차단 모드(Lockdown Mode)는 FileReader를 막음 → 캔버스로 먼저, 안 되면 arrayBuffer, 마지막에 FileReader
+  function b64buf(blob) { return Promise.resolve().then(function () { return blob.arrayBuffer ? blob.arrayBuffer() : new Response(blob).arrayBuffer(); }).then(function (ab) { var u = new Uint8Array(ab), out = ''; for (var i = 0; i < u.length; i += 32766) out += btoa(String.fromCharCode.apply(null, u.subarray(i, i + 32766))); if (!out) throw 0; return out; }); }
+  function b64fr(blob) { return new Promise(function (res, rej) { try { var fr = new FileReader(); fr.onload = function () { res(String(fr.result || '').replace(/^data:[^,]*,/, '')); }; fr.onerror = function () { rej({ code: 'img' }); }; fr.readAsDataURL(blob); } catch (e) { rej({ code: 'img' }); } }); }
+  function b64(blob) { return b64buf(blob).catch(function () { return b64fr(blob); }); }
+  function img64(blob, max) { return loadIm(blob).then(function (im) { var d = ''; if (im) { try { d = cvs(im, max).toDataURL('image/jpeg', 0.85); } catch (e) { } } return /^data:image\/jpeg;base64,.{200}/.test(d) ? d.slice(d.indexOf(',') + 1) : b64(blob); }); }
   function liveSample() { return { limits: function () { return Promise.resolve({ images: !LIVEOFF }); },
     json: function (q, o) { if (LIVEOFF) return Promise.reject({ code: 'no_sample' }); var bl = o && o.images && o.images[0]; if (!bl) return Promise.reject({ code: 'img' });
-      return small(bl, 2000).then(function (sb) { return b64(sb || bl); }).then(function (d) {
+      return img64(bl, 2000).then(function (d) {
         var ctl = window.AbortController ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, 90000) : 0;
         return fetch(API, { method: 'POST', body: JSON.stringify({ act: 'rcread', slug: SLUG, mode: q.indexOf('"boxes"') >= 0 ? 'boxes' : 'read', crop: q.indexOf('cropped around ONE') >= 0 ? 1 : 0, mt: 'image/jpeg', img: d }), signal: ctl ? ctl.signal : undefined })
           .then(function (r) { clearTimeout(t); return r.json(); }); })
@@ -512,7 +516,7 @@
   var RQ = [], RBUSY = false;
   var FULL = {}; // 원본 사진 (이 화면에 있는 동안만) — 여러 장 사진을 영수증별로 잘라 읽기 (12/19)
   function qRead(id, blob, keep) { RQ.push({ id: id, blob: blob, keep: keep, n: 0, split: !keep && !!FULL[id] }); pump(); }
-  function small(file, max) { return loadIm(file).then(function (im) { if (!im) return null; return new Promise(function (res) { try { cvs(im, max).toBlob(function (b) { res(b); }, 'image/jpeg', 0.85); } catch (e) { res(null); } }); }); }
+  function small(file, max) { return loadIm(file).then(function (im) { if (!im) return null; return new Promise(function (res) { var t = setTimeout(function () { res(null); }, 10000); try { cvs(im, max).toBlob(function (b) { clearTimeout(t); res(b); }, 'image/jpeg', 0.85); } catch (e) { clearTimeout(t); res(null); } }); }); }
   // 1단계: 사진 속 영수증 위치 찾기 → 2장 이상이면 원본에서 한 장씩 잘라 따로 읽기
   function splitRc(j) { var id = j.id, file = FULL[id], r = RC[id]; if (!r) return Promise.resolve();
     var q = 'This photo may show several separate paper receipts laid out together. Find each separate receipt (paper slip). Return JSON only: {"boxes": [[x0, y0, x1, y1], ...]} with one box per receipt, coordinates as integers 0-1000 relative to the image width (x) and height (y), covering the whole slip. Max 12 boxes. If there is only one receipt, return one box.';
