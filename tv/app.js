@@ -147,6 +147,16 @@
   // ⛷ 비발디 스키투어 — 일정 줄에서 진행 방법·여행사 확인증 페이지로 (대표 2026-11-29, claude/tour_voucher/지침서규칙_비발디스키투어_2627.md)
   var VV_RE = /비발디|vivaldi|스노위랜드|snowyland/i;
   function vvHtml(it, d) { if (!VV_RE.test(String(it.text || ''))) return ''; return '<a class="vvbtn" href="/vivaldi/?v=' + encodeURIComponent(SLUG || '') + '&d=' + esc((d && d.d) || '') + '">⛷ ' + (EN ? 'Vivaldi ski tour — how to run it · agency confirmation (MUST be printed on paper)' : '비발디 진행 방법 · 여행사 확인증 (🖨 꼭 종이로 출력)') + ' ›</a>'; }
+  // 🕌 비발디 기도실 = 올해는 세이지 Ⅰ만 (대표 2026-12-23) — 옛 자료의 세이지Ⅱ·라벤더 문구도 여기서 바꿔 보여줌
+  var VP_WA = 'https://wa.me/?text=%F0%9F%95%8C%20Prayer%20room%20at%20Vivaldi%20Park%3A%20SAGE%20I%20%28Sonobelle%20Tower%20A%29%0AVideo%20and%20step-by-step%20photos%20to%20find%20it%3A%0Ahttps%3A//arbatravelkorea.github.io/vivaldi/pray/';
+  function vvPray(d) { return /세이지|라벤더|\bsage\b|lavender/i.test(String(d.prayPlace || '')) || (d.items || []).some(function (it) { return VV_RE.test(String(it.text || '')); }); }
+  function prayHtml(d) {
+    if (!vvPray(d)) return d.prayPlace ? '<div class="pp">' + esc(d.prayPlace) + '</div>' : '';
+    return '<div class="pp">' + (EN ? 'Prayer place (Vivaldi): Sonobelle Tower A, SAGE I only' : '기도 장소 (비발디): 소노벨타워 A 세이지 Ⅰ (SAGE Ⅰ) — 올해는 이곳만') + '</div>' +
+      '<a class="vvbtn" target="_blank" rel="noopener" href="' + VP_WA + '">💬 ' + (EN ? 'Send the route to the guest WhatsApp group' : '손님 왓츠앱방에 길 안내 보내기') + '</a>' +
+      '<a class="vvbtn" target="_blank" rel="noopener" href="/vivaldi/pray/">👀 ' + (EN ? 'Preview the route (video, photos)' : '길 안내 미리 보기 (영상·사진)') + '</a>';
+  }
+
   function smsHref(c, d) { return 'sms:' + num(c.phone) + '?&body=' + encodeURIComponent(smsBody(c, d)); }
   function who(c, d) {
     if (!c) return '';
@@ -300,7 +310,7 @@
         (d.notes && d.notes.length ? '<div class="row"><span class="i">📝</span><div>' + d.notes.map(function (n) { return '<div style="margin-bottom:4px">' + esc(n) + '</div>'; }).join('') + '</div></div>' : '') +
         (d.warn ? '<div class="warn">' + esc(d.warn) + '</div>' : '') +
         (d.chips && d.chips.length ? '<div class="chips">' + d.chips.map(function (c) { return '<span' + (c.s ? ' class="s"' : '') + '>' + esc(c.text || c) + '</span>'; }).join('') + '</div>' : '') +
-        (d.pray !== false ? '<div class="pray" data-pray="' + esc(d.d) + '" data-loc="' + esc(d.loc || D.loc || 'SEL') + '"><span class="i">☪️</span><div><b>' + L.pray + '</b> <span class="cd" data-cd></span>' + (d.prayPlace ? '<div class="pp">' + esc(d.prayPlace) + '</div>' : '') + '<div class="tm" data-tm></div></div></div>' : '') +
+        (d.pray !== false ? '<div class="pray" data-pray="' + esc(d.d) + '" data-loc="' + esc(d.loc || D.loc || 'SEL') + '"><span class="i">☪️</span><div><b>' + L.pray + '</b> <span class="cd" data-cd></span>' + prayHtml(d) + '<div class="tm" data-tm></div></div></div>' : '') +
         '</div></details>';
     });
     // 전체 메모
