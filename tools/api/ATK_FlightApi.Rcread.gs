@@ -50,7 +50,7 @@ function rcQRead_(D, crop) {
 }
 
 // 큰 사진 줄이기 (2026-12-23): Drive에 잠깐 올려 미리보기(긴 쪽 3200px, 크면 2400px)를 받아 쓰고 바로 휴지통으로. 사진을 남기지 않음.
-// ⚠️ 12/23 현재 웹앱 권한에 Drive 쓰기(auth/drive)가 없어 createFile에서 막힘 → {ok:false,error:'img_big',dbg} 반환. 대표가 편집기에서 권한을 승인하면 동작.
+// 2026-12-23 16:46 대표가 rcAuth 실행·Drive 권한 승인 → 원본 4.3MB 사진 읽기 확인 (약 22초).
 var RC_DBG_ = '';
 function rcShrink_(img, mt) {
   var f = null, dbg = [];
