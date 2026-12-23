@@ -94,6 +94,15 @@ function rcPicFind_(dir, id) { var it = dir.getFiles(), tail = id + '.jpg'; whil
 function rcPic_(b, slug, P) {
   var dir = rcPicDir_(slug, P);
   if (b.op === 'names') { var m = b.m || {}, it = dir.getFiles(), c = 0; while (it.hasNext()) { var f0 = it.next(), h = f0.getName().match(/(?:^|__)([A-Za-z0-9]+)\.jpg$/); if (h && m[h[1]]) { f0.setName(String(m[h[1]]).replace(/[\\\/:*?"<>|\n]/g, ' ').slice(0, 90) + '__' + h[1] + '.jpg'); c++; } } return { ok: true, n: c }; }
+  // 📮 정산 제출 대기함 (2026-12-23 대표: 에어테이블 첨부를 가이드 대신 회사가). submit → settle_pending_<시각>.json 저장(앞선 대기분은 settle_old_) + 대표 텔레그램. qdone → settle_done_/settle_fail_ 로 이름 바꿈.
+  if (b.op === 'submit') { var its = b.items; if (!its || !its.length || its.length > 40) return { ok: false, error: 'items' };
+    var js = JSON.stringify({ slug: slug, at: Utilities.formatDate(new Date(), 'Asia/Seoul', "yyyy-MM-dd'T'HH:mm:ss"), trip: String(b.trip || '').slice(0, 80), guide: String(b.guide || '').slice(0, 40), items: its }); if (js.length > 60000) return { ok: false, error: 'size' };
+    var ks = 'rq:' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd') + ':' + slug, nq = parseInt(P.getProperty(ks), 10) || 0; if (nq >= 12) return { ok: false, error: 'limit' }; P.setProperty(ks, String(nq + 1));
+    var io = dir.getFiles(); while (io.hasNext()) { var fo = io.next(); if (/^settle_pending_/.test(fo.getName())) fo.setName(fo.getName().replace('settle_pending_', 'settle_old_')); }
+    var nm = 'settle_pending_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd_HHmmss') + '.json'; dir.createFile(nm, js, 'application/json');
+    try { var tk = P.getProperty('TELEGRAM_TOKEN') || P.getProperty('TG_TOKEN'), ch = P.getProperty('TELEGRAM_CHAT') || P.getProperty('TG_CHAT'); if (tk && ch) UrlFetchApp.fetch('https://api.telegram.org/bot' + tk + '/sendMessage', { method: 'post', payload: { chat_id: ch, text: '🧾 정산 제출 (' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'HH:mm') + ')\n' + String(b.trip || slug).slice(0, 80) + ' ' + String(b.guide || '').slice(0, 40) + ' — ' + its.length + '건\n에어테이블 등록 대기 (Claude 정산 작업이 사진과 함께 올립니다)', disable_web_page_preview: 'true' }, muteHttpExceptions: true }); } catch (e) { }
+    return { ok: true, name: nm }; }
+  if (b.op === 'qdone') { var qn = String(b.name || ''); if (!/^settle_pending_\d{8}_\d{6}\.json$/.test(qn)) return { ok: false, error: 'name' }; var iq = dir.getFilesByName(qn); if (!iq.hasNext()) return { ok: false, error: 'not found' }; iq.next().setName(qn.replace('settle_pending_', b.st === 'fail' ? 'settle_fail_' : 'settle_done_')); return { ok: true }; }
   var id = String(b.id || ''); if (!/^r[A-Za-z0-9]{4,40}(_full)?$/.test(id)) return { ok: false, error: 'id' };
   if (b.op === 'get') { var g = rcPicFind_(dir, id); if (!g) return { ok: false, error: 'not found' }; return { ok: true, mt: 'image/jpeg', img: Utilities.base64Encode(g.getBlob().getBytes()) }; }
   if (b.op !== 'save') return { ok: false, error: 'op' };
