@@ -497,8 +497,9 @@
   // 사진 풀기 (12/23 고침): 주소 방식(objectURL)으로 가볍게, 한 번에 한 장씩, 30초까지 기다림 — 아이폰 2,400만 화소 사진이 8초 안에 안 풀려 원본이 그대로 올라가던 문제
   var IMQ = Promise.resolve();
   function loadIm1(file) { return new Promise(function (res) { var done = false, t = setTimeout(function () { fin(null); }, 30000); function fin(v) { if (done) return; done = true; clearTimeout(t); res(v); }
+    function viaBmp() { try { if (!window.createImageBitmap) return viaFr(); window.createImageBitmap(file).then(function (bm) { if (bm && bm.width) fin(bm); else viaFr(); }, function () { viaFr(); }); } catch (e) { viaFr(); } }
     function viaFr() { try { var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { fin(im); }; im.onerror = function () { fin(null); }; im.src = fr.result; }; fr.onerror = function () { fin(null); }; fr.readAsDataURL(file); } catch (e) { fin(null); } }
-    try { var U = window.URL || window.webkitURL; if (!U || !U.createObjectURL) return viaFr(); var url = U.createObjectURL(file), im = new Image(); im.onload = function () { fin(im); }; im.onerror = function () { try { U.revokeObjectURL(url); } catch (e) { } viaFr(); }; im.src = url; } catch (e) { viaFr(); } }); }
+    try { var U = window.URL || window.webkitURL; if (!U || !U.createObjectURL) return viaFr(); var url = U.createObjectURL(file), im = new Image(); im.onload = function () { fin(im); }; im.onerror = function () { try { U.revokeObjectURL(url); } catch (e) { } viaBmp(); }; im.src = url; } catch (e) { viaBmp(); } }); }
   function loadIm(file) { var p = IMQ.then(function () { return loadIm1(file); }); IMQ = p.then(function () { }, function () { }); return p; }
   function cvs(im, max) { var k = Math.min(1, max / Math.max(im.width || 1, im.height || 1)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.width * k)); cv.height = Math.max(1, Math.round(im.height * k)); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); return cv; }
   // 큰 사진은 여기서 한 번만 3200px 작업용으로 줄이고, 그 뒤 단계(위치 찾기·잘라 읽기)는 모두 작업용 사진으로 (12/23). 못 줄이면 원본 그대로 — 서버가 줄여서 읽음
