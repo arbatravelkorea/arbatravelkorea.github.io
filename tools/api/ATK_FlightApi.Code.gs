@@ -674,7 +674,12 @@ function skiSend_(raw) {
   var ss = SpreadsheetApp.openById(FARM_OB_SS_), ob = ss.getSheetByName('OUTBOX'), lg = ss.getSheetByName('SKI_LOG');
   var head = ['등록', '날짜', '가이드', 'Trip'].concat(SKI_ITEMS_.map(function (it) { return it.log; })).concat(['그 밖의 품목', '그 밖의 품목 수수료', '렌탈 수수료', '판매 수수료', '입금 합계', '사전 신청', '현장 신청 스키복', '가이드 몫(현장 스키복·바지 + 판매)', '가이드 확인 대기열', '판매 신청서 사진', '가이드 입력 대조']);
   if (!lg) { lg = ss.insertSheet('SKI_LOG'); lg.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold'); lg.setFrozenRows(1); }
-  else if (lg.getLastColumn() < head.length) lg.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+  else {
+    // 12/23 품목이 늘면 그 자리에 열을 넣어 옛 줄이 밀리지 않게
+    var hd0 = lg.getRange(1, 1, 1, lg.getLastColumn()).getValues()[0];
+    head.forEach(function (h, i) { if (hd0.indexOf(h) >= 0) return; if (i < hd0.length) lg.insertColumnBefore(i + 1); hd0.splice(i, 0, h); });
+    lg.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+  }
   var keys = ob && ob.getLastRow() > 1 ? ob.getRange(2, 8, ob.getLastRow() - 1, 3).getValues() : [];
   var num = function (x) { x = parseInt(x, 10); return x > 0 && x < 1000 ? x : 0; }, won = function (x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
   var dcOf = function (s) { return (String(s).match(/(\d{6})(?:\/[A-Z0-9]+)?$/) || [])[1] || String(s); };
@@ -708,9 +713,12 @@ function skiSend_(raw) {
         if (pre != null) L.push(onN ? '■ 스키복 현장 신청 ' + onN + '명 × ' + won(gr) + '원 = ' + won(gsuit) + '원' + (onCard && dsN ? ' (가이드님께 신청 ' + onCard + '명 + 손님이 매장에서 직접 ' + dsN + '명)' : onCard ? ' (가이드님께 신청)' : ' (손님이 매장에서 직접 렌탈)') : '■ 스키복 현장 신청 없음');
         else L.push(dsN ? '■ 손님이 직접 빌린 스키복 ' + dsN + '명 × ' + won(gr) + '원 = ' + won(gsuit) + '원' : '■ 손님이 직접 빌린 스키복 없음');
         if (dpN) L.push('■ 손님이 직접 빌린 스키 바지(하의만) ' + dpN + '명 × ' + won(gpr) + '원 = ' + won(gpants) + '원');
-        L.push('■ 매장 입력 수량 (0개도 모두 표시)');
+        L.push('■ 판매 커미션 품목 — 매장 입력 수량 (0개도 표시)');
         SKI_GKEYS_.forEach(function (k) { var it = skiItem_(k); if (it) L.push('   · ' + it.n + ' ' + (cnt[k] || 0) + (it.grp === 'sale' ? '개' : '명')); });
         L.push(saleTxt.length ? '→ 판매 수수료 ' + won(gsale) + '원' : '→ 장갑 등 판매 없음 (판매 수수료 없음)');
+        // 12/23 대표: 바이저 헬멧·고글이 확인 글에서 빠지던 것 — 수량만 표시, 회사 수수료는 넣지 않음
+        var ext = SKI_ITEMS_.filter(function (it) { return it.grp === 'extra' && cnt[it.k]; });
+        if (ext.length) { L.push('■ 추가 렌탈 (판매 커미션 없음)'); ext.forEach(function (it) { L.push('   · ' + it.n + ' ' + cnt[it.k] + '개'); }); }
         if (pre == null) L.push('현장에서 스키 풀세트를 신청하신 손님이 있었다면 인원도 함께 알려주세요.');
         if (gEnt && !gDiff.length) L.push('✅ 가이드님이 보내주신 수량과 같습니다.');
         else if (gEnt) L.push('⚠ 가이드님이 보내주신 수량과 다른 품목: ' + gDiff.join(' / ') + ' — 매장 판매 신청서를 한 번 더 확인해 주세요.');
