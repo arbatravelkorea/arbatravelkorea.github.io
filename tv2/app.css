@@ -395,3 +395,4 @@ button.upb{font:inherit;font-weight:800;font-size:16px}
 .sumbox .pu.done summary,.sumbox .pu.auto.done .pu-s,.sumbox .pu.warn summary{--fg:#1d1a19;--mut:#5c5552;color:#1d1a19}
 .atq details{margin-top:8px}.atq summary{font-size:12.5px;color:var(--mut);cursor:pointer}.atq details .atf{margin-top:8px}
 .rr-c4{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12.5px;color:var(--mut)}.rr-c4 input{font:inherit;font-size:16px;width:74px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--fg);letter-spacing:1px}
+.picbar .bkh{display:block;font-weight:500;font-size:12.5px;margin:6px 0 2px;line-height:1.45}.picbar .bkb{display:inline-flex;margin-top:6px;min-height:44px;align-items:center}
