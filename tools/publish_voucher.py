@@ -8,6 +8,8 @@ payload = {"slug", "tripId", "guide"(한글 이름), "eng"(영문 이름), "dest
            "flights": [{"dir","date","time","ap","term","no"}], "picket"(없어도 됨), "bus"(없어도 됨), "off", "latest"}
 - 손님 명단 · 여권번호 · 예약번호 · 전화번호는 받지 않는다. 받은 값은 화면에 찍지 않는다 (공개 저장소의 실행 기록에 남기 때문).
 - 이미 있는 틀은 다시 만들지 않는다. 고쳐서 다시 만들려면 payload 에 "force": true.
+- GitHub repository_dispatch 는 맨 윗단 값을 10개까지만 받는다 (11개면 HTTP 422). 10개를 넘을 것 같으면
+  덜 중요한 값을 "x": {...} 안에 넣어 보낸다. "x" 안의 값은 맨 윗단에 있는 것처럼 읽는다 (맨 윗단 값이 우선).
 """
 import json, os, pathlib, re, subprocess, sys, tempfile
 
@@ -16,6 +18,7 @@ here = pathlib.Path(__file__).resolve().parent
 
 def main(pf, repo):
     p = json.load(open(pf, encoding='utf-8'))
+    if isinstance(p.get('x'), dict): p = {**p['x'], **{k: v for k, v in p.items() if k != 'x'}}
     slug = str(p.get('slug') or '')
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{2,80}', slug): sys.exit('슬러그 형식이 아님')
     trip, guide, dest = str(p.get('tripId') or ''), str(p.get('guide') or ''), str(p.get('dest') or 'Seoul')
