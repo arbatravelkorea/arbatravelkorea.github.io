@@ -18,6 +18,7 @@ function doGet(e) {
   var r;
   if (p.farm) return ContentService.createTextOutput(JSON.stringify(farmWeb_(p))).setMimeType(ContentService.MimeType.JSON);
   if (p.ski) return ContentService.createTextOutput(JSON.stringify(skiWeb_(p))).setMimeType(ContentService.MimeType.JSON);
+  if (p.ari) return ContentService.createTextOutput(JSON.stringify(ariWeb_(p))).setMimeType(ContentService.MimeType.JSON);
   if (p.v) {
     var vj = voucherJson_(p.v, p.lang), key = PropertiesService.getScriptProperties().getProperty('CHGLOG_KEY'), staff = !!(key && p.st === key);
     var sec = vj.ok && (vj.data.secure === true || p.v === 'demo-k7p2qx' || PropertiesService.getScriptProperties().getProperty('SECURE_ALL') === '1'); // 대표 확정 전엔 예시만 → 확정 후 속성 SECURE_ALL=1
@@ -179,7 +180,7 @@ function doPost(e) {
   var r;
   try {
     var b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (b.act === 'chg') r = chgSave_(b); else if (b.act === 'rt') r = rtSave_(b); else if (b.act === 'rcread') r = rcRead_(b); else if (b.act === 'vivmail') r = vivMail_(b); else if (b.act === 'skiphoto') r = skiPhoto_(b); else if (b.act === 'skisend') r = (skiAuth_(b.k) === 'ok' ? skiSend_(typeof b.p === 'string' ? b.p : JSON.stringify(b.p || {})) : { ok: false, error: 'bad' }); else if (b.act === 'skig') r = skiGuide_(b); else r = { ok: false, error: 'act' };
+    if (b.act === 'chg') r = chgSave_(b); else if (b.act === 'rt') r = rtSave_(b); else if (b.act === 'rcread') r = rcRead_(b); else if (b.act === 'vivmail') r = vivMail_(b); else if (b.act === 'skiphoto') r = skiPhoto_(b); else if (b.act === 'skisend') r = (skiAuth_(b.k) === 'ok' ? skiSend_(typeof b.p === 'string' ? b.p : JSON.stringify(b.p || {})) : { ok: false, error: 'bad' }); else if (b.act === 'skig') r = skiGuide_(b); else if (b.act === 'arisend') r = (ariAuth_(b.k) === 'ok' ? ariSend_(b.p) : { ok: false, error: 'bad' }); else r = { ok: false, error: 'act' };
   } catch (err) { r = { ok: false, error: String(err) }; }
   return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -889,4 +890,47 @@ function skiPayInstall() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'skiPayCheck') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('skiPayCheck').timeBased().atHour(21).everyDays(1).inTimezone('Asia/Seoul').create();
   return 'ok';
+}
+
+// ── 아리랑 잡화(동대문) 커미션 입력 페이지 /p/<slug>/ (2026-12-25) — ?ari=day|cal&k=<번호> · POST act arisend ──
+// 커미션은 매장 → 회사 계좌(가이드에게 주지 않음). 매장이 보낸 내역은 ARI_LOG 탭 + 대표 텔레그램. 열기 번호 = 스크립트 속성 ARI_PIN (?ari=setpin&v=4자리, 비어 있을 때 한 번만)
+var ARI_RE_ = /아리랑|arirang|동대문|두타|dongdaemun|doota|ddp/i;
+function ariAuth_(k) {
+  var C = CacheService.getScriptCache(), n = Number(C.get('ari:fail') || 0);
+  if (n >= 8) return 'locked';
+  var pin = PropertiesService.getScriptProperties().getProperty('ARI_PIN');
+  if (pin && String(k) === pin) return 'ok';
+  C.put('ari:fail', String(n + 1), 600); return 'bad';
+}
+function ariSend_(raw) {
+  var b = typeof raw === 'string' ? JSON.parse(raw) : (raw || {}), d = String(b.d || ''), dm = d.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!dm) return { ok: false, error: 'date' };
+  var list = (b.teams || []).slice(0, 20); if (!list.length) return { ok: false, error: 'empty' };
+  var num = function (v) { v = parseInt(v, 10); return v > 0 && v < 1e9 ? v : 0; }, won = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+  var day = []; try { day = farmDay_(d, ARI_RE_); } catch (e) { }
+  var ss = SpreadsheetApp.openById(FARM_OB_SS_), lg = ss.getSheetByName('ARI_LOG');
+  if (!lg) { lg = ss.insertSheet('ARI_LOG'); lg.getRange(1, 1, 1, 7).setValues([['등록', '날짜', '가이드', 'Trip', '손님 구매 합계', '커미션(입금 예정)', '비고']]).setFontWeight('bold'); lg.setFrozenRows(1); }
+  var dt = new Date(+dm[1], +dm[2] - 1, +dm[3]), ds = (+dm[2]) + '/' + (+dm[3]) + '(' + '일월화수목금토'.charAt(dt.getDay()) + ')';
+  var prev = 0; try { var last = lg.getLastRow(); if (last > 1) prev = lg.getRange(2, 2, last - 1, 1).getValues().filter(function (r) { return skiYmd_(r[0]) === d; }).length; } catch (e) { }
+  var total = 0, L = [], rows = [], now = new Date();
+  list.forEach(function (t) {
+    var name = String(t.guide || '').trim().slice(0, 40), com = num(t.com), sales = num(t.sales); if (!name || !com) return;
+    var known = day.filter(function (x) { return x.guide === name; })[0], trip = known ? known.trip : '';
+    total += com; rows.push([now, d, name, trip, sales || '', com, [known ? '' : '시트에 없는 가이드 이름 — 확인 필요', prev ? '같은 날 다시 보냄 (수정본)' : ''].filter(String).join(' · ')]);
+    L.push('· ' + name + (trip ? ' (' + trip + ')' : '') + ' 커미션 ' + won(com) + '원' + (sales ? ' / 구매 ' + won(sales) + '원' : ''));
+  });
+  if (!rows.length) return { ok: false, error: 'empty' };
+  lg.getRange(lg.getLastRow() + 1, 1, rows.length, 7).setValues(rows);
+  try { skiTg_('🛍 아리랑 잡화 ' + ds + ' 커미션 입력' + (prev ? ' (수정본)' : '') + '\n' + L.join('\n') + '\n▶ 회사 계좌 입금 예정 ' + won(total) + '원'); } catch (e) { }
+  return { ok: true, total: total, n: rows.length };
+}
+function ariWeb_(p) {
+  var P = PropertiesService.getScriptProperties();
+  if (p.ari === 'setpin') { if (P.getProperty('ARI_PIN') || !/^\d{4}$/.test(String(p.v))) return { ok: false, error: 'no' }; P.setProperty('ARI_PIN', String(p.v)); return { ok: true }; }
+  var a = ariAuth_(p.k); if (a !== 'ok') return { ok: false, error: a };
+  try {
+    if (p.ari === 'day') return { ok: true, teams: farmDay_(p.d, ARI_RE_) };
+    if (p.ari === 'cal') return { ok: true, days: farmCal_(p.from, p.n, ARI_RE_, 'ari') };
+  } catch (err) { return { ok: false, error: String(err) }; }
+  return { ok: false, error: 'unknown' };
 }
