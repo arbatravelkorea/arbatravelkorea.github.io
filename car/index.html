@@ -193,7 +193,6 @@ button,select,input{font:inherit;color:inherit}
   <ul id="terms"></ul>
   <div class="cta">
     <a class="btn pri" id="wa" target="_blank" rel="noopener" href="#">Send this plan on WhatsApp</a>
-    <button class="btn sec" id="copy" type="button">Copy the summary</button>
   </div>
   <p class="fine" id="fine"></p>
 </section>
@@ -235,13 +234,15 @@ const DEST = {
     {id:'seoul',label:'Seoul city',p:{staria:274000,solati:362000,county:450000,bus:560000},en:360000},
     {id:'gg',label:'Everland · Suwon · Paju DMZ · Incheon',p:{staria:307000,solati:406000,county:505000,bus:670000},en:410000},
     {id:'nami',label:'Nami Island · Petite France · Pocheon',p:{staria:318000,solati:417000,county:560000,bus:670000},en:410000},
-    {id:'viv',label:'Vivaldi Park · Chuncheon · Yeoju',p:{staria:340000,solati:439000,county:560000,bus:890000},en:460000},
+    {id:'viv',label:'Vivaldi Park · Chuncheon',p:{staria:340000,solati:439000,county:560000,bus:890000},en:460000},
     {id:'yp',label:'Yongpyong · Daegwallyeong',p:{staria:373000,solati:472000},en:null},
     {id:'gn',label:'Gangneung · Sokcho · Mt. Seorak',p:{staria:395000,solati:505000},en:null},
     {id:'jj',label:'Jeonju',p:{staria:395000,solati:505000},en:null},
     {id:'sb',label:'Seoul → Busan by road',p:{staria:560000,solati:670000},en:null}],
   busan:[{id:'busan',label:'Busan city',p:{staria:340000,solati:450000,county:450000,bus:560000},est:['staria'],en:null}],
-  jeju:[{id:'jeju',label:'Jeju island',p:{staria:285000,solati:390000,county:390000,bus:670000},en:360000}]
+  jeju:[{id:'jeju',label:'Jeju city',p:{staria:285000,solati:390000,county:390000,bus:670000},en:360000,tip:'One area per day: Jeju city, the east or the south. East and south together do not fit in one day. Price is for a hotel in Jeju city.'},
+        {id:'jejue',label:'East Jeju',p:{staria:285000,solati:390000,county:390000,bus:670000},en:360000,tip:'One area per day: Jeju city, the east or the south. East and south together do not fit in one day. Price is for a hotel in Jeju city.'},
+        {id:'jejus',label:'South Jeju',p:{staria:285000,solati:390000,county:390000,bus:670000},en:360000,tip:'One area per day: Jeju city, the east or the south. East and south together do not fit in one day. Price is for a hotel in Jeju city.'}]
 };
 const AIR = {staria:55000, solati:110000, county:110000, bus:220000};  // airport or station pick-up added to a day
 const AIR_EN = 50000;
@@ -357,6 +358,7 @@ function render(){
     const r=price(d,cur), f=cur?fit(cur):null, vc=cur?vanCount(cur,p):1;
     const needsFlight = d.svc==='transfer'||d.air;
     let notes='';
+    if(d.svc==='charter'&&item.tip) notes+=`<div class="note">${item.tip}</div>`;
     if(d.svc==='transfer'){ notes+=`<div class="note">${vans()} van${vans()>1?'s':''} for ${p} people and their luggage.${p===5?' Five adults is a tight fit.':''}${item.tip?' '+item.tip:''}</div>`; }
     const needVan=d.svc==='charter'&&d.air&&f&&f.k==='bad'&&f.n>0;
     if(needVan&&!d.van) notes+=`<div class="note bad">Your luggage will not fit with ${p} people on board. Add ${vc>1?vc+' luggage vans':'a luggage van'} for this day${cur!=='county'&&cur!=='bus'&&p>=7?', or pick a bigger vehicle below':''}.</div>`;
@@ -416,8 +418,6 @@ document.addEventListener('click',e=>{
   else if(b.dataset.veh){ S.vehicle=b.dataset.veh===recommended()?'auto':b.dataset.veh; }
   else if(b.dataset.del){ S.days.splice(+b.dataset.del,1); }
   else if(b.id==='addDay'){ const last=S.days[S.days.length-1]; S.days.push({region:last.region,svc:'charter',ref:DEST[last.region][0].id,air:false,van:false,place:last.place||'',flight:''}); }
-  else if(b.id==='copy'){ const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy the summary',1500)};
-    try{navigator.clipboard.writeText(summary()).then(done,()=>b.textContent='Copy not allowed here')}catch(_){b.textContent='Copy not allowed here'} return; }
   else return;
   if(S.vehicle!=='auto'){ const V=VEH.find(v=>v.id===S.vehicle); if(pax()>V.max||pax()<V.min) S.vehicle='auto'; }
   render();
