@@ -1,0 +1,16 @@
+/* 데이터 배치 시안 (2026-12-25) — /tv2/app.next.js 와 같이 쓰는 모양. 승인되면 arba.css 에 합칠 것 */
+/* 접힌 항공·호텔 카드: 한 줄만 보이고 「자세히」를 누르면 펼쳐짐 */
+.card.flc.min,.card.ht.min{padding:12px 16px}
+.card.flc.min>.pnr,.card.flc.min>.live,.card.flc.min>.st,.card.flc.min>.hint,.card.flc.min>a.lnk,.card.flc.min>span.lnk,.card.flc.min .fl .sub{display:none}
+.card.flc.min .fl b{font-size:18px}
+.card.ht.min>*:not(.n):not(.en):not(.minmore){display:none}
+.card.ht.min b.n{font-size:17px}
+.minmore{display:inline-flex;align-items:center;min-height:36px;margin:8px 0 0;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--fg);font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}
+/* 투어 2일차부터 단톡방은 버튼 하나 */
+.linkgrid .btn.wa.wide2{grid-column:1 / -1}
+h2.flup{margin-top:20px}
+/* 화면용 피켓 아래 인쇄용 링크 */
+.sg-pr{display:inline-block;margin-top:10px;color:#1F56B8;font-size:14px;font-weight:700}
+/* 글을 줄인 딸기체험 안내 */
+.sbx2 p{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--fg)}
+.sbx2 p b{display:block;margin:0;font-size:12.5px;color:var(--mut)}
