@@ -958,6 +958,8 @@
   }
 
   function afterDraw() {
+    // 12/25 최종 점검: 가리키는 칸이 없는 바로가기는 뺌 (식당 예약이 없는 프라이빗 팀의 「예약」이 눌러도 아무 일 없던 것). 「정산」은 칸이 아니라 정산 화면을 여는 버튼
+    [].forEach.call(document.querySelectorAll('nav.jump a[href^="#"]'), function (a) { var id = a.getAttribute('href').slice(1); if (id === 's-settle' ? !(CUR.expect && CUR.expect.length) : !document.getElementById(id)) a.remove(); });
     var ymd = TODAY(); todayFirst(); if (CUR.expect) rcPull();
     var days = [].slice.call(document.querySelectorAll('.day')), hit = null;
     days.forEach(function (d) { if (d.dataset.d === ymd) { d.open = true; d.classList.add('today'); hit = d; } });

@@ -22,7 +22,7 @@ page = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <link rel="stylesheet" href="/tv2/app.css?v=10">
 <link rel="stylesheet" href="/tv2/arba.css?v=5">
 </head><body><div class="wrap" id="app"><p class="loading">투어지침서를 여는 중…</p></div>
-<script src="/tv/prayer.js?v=1"></script><script src="/tv/halal_links.js?v=2"></script><script src="/tv/smsform.js?v=3"></script><script src="/tv/halal_contacts.js?v=2"></script><script src="/tv2/logo.js?v=2"></script><script src="/tv2/app.js?v=24"></script>
+<script src="/tv/prayer.js?v=1"></script><script src="/tv/halal_links.js?v=2"></script><script src="/tv/smsform.js?v=3"></script><script src="/tv/halal_contacts.js?v=2"></script><script src="/tv2/logo.js?v=2"></script><script src="/tv2/app.js?v=25"></script>
 <script>ATK.render({slug!r});</script></body></html>"""
 d = pathlib.Path(repo) / 'v' / slug; d.mkdir(parents=True, exist_ok=True)
 (d / 'index.html').write_text(page); print(d / 'index.html')
