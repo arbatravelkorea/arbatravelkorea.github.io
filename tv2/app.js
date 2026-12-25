@@ -752,7 +752,7 @@
   function signName(raw) {
     var s = String(raw || '').trim().replace(/^\s*(?:PT\s*)?\d+[_\s]*/, '').split(' · ')[0].replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim(), t = [], hit = true;
     while (hit) { hit = false; for (var i = 0; i < SG_T.length; i++) { var m = s.match(new RegExp('^(?:' + SG_T[i][0] + ')(?=\\s|$)\\s*', 'i')); if (m && s.slice(m[0].length).trim()) { t.push(SG_T[i][1]); s = s.slice(m[0].length).trim(); hit = true; break; } } }
-    return t.concat([s.split(/\s+(?:bin|binti|bte|bt)\s+/i)[0].trim()]).join(' ').toUpperCase();
+    return t.concat([s.split(/\s+(?:bin|binti|bte|bt|b\.|bt\.)\s+/i)[0].trim()]).join(' ').toUpperCase();
   }
   // 12/25 대표: 단체는 로고 + GUIDE 이름만 (상품명 STD·FXP·BSC 는 넣지 않음 — 인쇄용 피켓과 같게) · 프라이빗은 손님 이름 (인쇄용 피켓과 같게)
   function openSign() { var K = (CUR.links || {}), p = String(K.picket || ''), g = CUR.guide || {}, tid = String(CUR.tripId || ''), own = p && p.indexOf('JT|') !== 0 ? p : '';
@@ -1310,5 +1310,7 @@
     ov.addEventListener('click', function (ev) { if (ev.target.closest('[data-a="close3"]')) { if (OVS.indexOf(ov) >= 0) history.back(); else { closeOv(ov); render(SLUG); } } });
   }
   document.addEventListener('click', function (ev) { if (ev.target.closest('#openEdit')) { ev.preventDefault(); openEdit(); } });
-  window.ATK = { render: render };
+  // 피켓에 쓸 글자 (화면용 피켓 openSign 과 같은 규칙) — 주소 틀이 없을 때 404.html 이 인쇄용 피켓을 그릴 때 씀
+  function signText(D) { var K = (D.links || {}), p = String(K.picket || ''), g = D.guide || {}, tid = String(D.tripId || ''), own = p && p.indexOf('JT|') !== 0 ? p : ''; var pt = !/\/JT\//.test(tid) && (own || /^\s*(?:PT\s*)?\d{6,}[_\s]+\S/.test(tid)); return pt ? { pt: true, name: signName(own || tid) } : { pt: false, name: String(g.eng || g.name || '').toUpperCase() }; }
+  window.ATK = { render: render, signText: signText, api: API };
 })();

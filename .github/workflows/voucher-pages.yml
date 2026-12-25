@@ -1,0 +1,47 @@
+# 새 투어지침서의 주소 틀 · 링크 카드 · 공항 피켓을 만들어 올린다 (2026-12-25 대표: 예약 작업 대신 코드로).
+# 회사 서버(Apps Script)가 지침서 자료를 저장할 때 repository_dispatch(event_type: voucher)로 부른다.
+# 받은 값은 실행 기록에 찍지 않는다 (공개 저장소).
+name: voucher-pages
+on:
+  repository_dispatch:
+    types: [voucher]
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: 'publish_voucher.py 가 받는 JSON (시험용)'
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: voucher-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 카드 그리는 도구 준비
+        run: |
+          mkdir -p "$RUNNER_TEMP/n" && cd "$RUNNER_TEMP/n" && npm init -y >/dev/null && npm i playwright@1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: 틀 · 카드 · 피켓 만들기
+        env:
+          PAYLOAD: ${{ github.event_name == 'repository_dispatch' && toJson(github.event.client_payload) || inputs.payload }}
+          NODE_PATH: ${{ runner.temp }}/n/node_modules
+        run: |
+          printf '%s' "$PAYLOAD" > "$RUNNER_TEMP/payload.json"
+          python3 tools/publish_voucher.py "$RUNNER_TEMP/payload.json" .
+          git checkout -- tools/og/_og.html 2>/dev/null || true
+      - name: 올리기
+        run: |
+          git config user.name "ATK voucher bot"
+          git config user.email "noreply@arbatravel.com"
+          git add v img
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          git commit -q -m "Voucher pages: add stub, card and sign (automatic)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1

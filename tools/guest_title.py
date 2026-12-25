@@ -51,7 +51,7 @@ def split_title(name: str):
 
 
 def no_bin(s: str) -> str:
-    return re.split(r'\s+(?:bin|binti|bte|bt)\s+', s, flags=re.I)[0].strip()
+    return re.split(r'\s+(?:bin|binti|bte|bt|b\.|bt\.)\s+', s, flags=re.I)[0].strip()
 
 
 def sign_name(raw: str) -> str:
