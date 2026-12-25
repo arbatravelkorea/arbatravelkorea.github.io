@@ -223,6 +223,18 @@
   function TODAY() { var P = new URLSearchParams(location.search), q = P.get('today') || window.ATK_TODAY; if (q) return q; var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
   function addD(ymd, k) { var p = ymd.split('-'), t = new Date(+p[0], +p[1] - 1, +p[2] + k); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
   function md(ymd) { var p = String(ymd).split('-'); return (+p[1]) + '/' + (+p[2]); }
+  // 호텔 체크인·체크아웃 글에서 날짜 읽기 (base = 투어 첫날, 해가 바뀌는 팀은 가장 가까운 해로). 못 읽으면 ''
+  var HT_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  function htDate(txt, base) {
+    var t = String(txt || ''), m = t.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/) || t.match(/(\d{1,2})\/(\d{1,2})/), mo = 0, dd = 0, e;
+    if (m) { mo = +m[1]; dd = +m[2]; }
+    else if ((e = t.match(/(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i))) { dd = +e[1]; mo = HT_MON[e[2].toLowerCase()]; }
+    else if ((e = t.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})/i))) { mo = HT_MON[e[1].toLowerCase()]; dd = +e[2]; }
+    if (!(mo >= 1 && mo <= 12 && dd >= 1 && dd <= 31) || !/^\d{4}-\d\d-\d\d$/.test(base || '')) return '';
+    var y = +base.slice(0, 4), b = new Date(base + 'T00:00:00'), best = '', gap = 1e18;
+    [y - 1, y, y + 1].forEach(function (yy) { var c = yy + '-' + String(mo).padStart(2, '0') + '-' + String(dd).padStart(2, '0'), g = Math.abs(new Date(c + 'T00:00:00') - b); if (g < gap) { gap = g; best = c; } });
+    return best;
+  }
   function nowHM() { var n = new Date(); return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); }
   // 앱 안 입력창 — 휴대폰 기본 팝업(prompt) 대신. o = {title, body, fields:[{id,type,label,value,ph}], ok, cancel, extra:[{label,val}]} → cb(values|null, extraVal)
   function sheet(o, cb) {
@@ -884,14 +896,18 @@
         (f.pnr ? '<p class="pnr">PNR <b>' + esc(f.pnr) + '</b>' + cpBtn(f.pnr) + (f.airline ? ' · ' + esc(f.airline) : '') + '</p>' : '') +
         (icn ? '<div class="live" data-f="' + esc(f.no + '|' + (f.date || '').replace(/-/g, '') + '|' + f.dir + '|' + (f.time || '').replace(':', '')) + '"><div><small>' + L.sched + '</small><span>' + esc(f.time) + '</span></div><div><small>' + L.est + '</small><span class="est">—</span></div><div><small>' + L.term + '</small><span class="term">' + esc(f.term || '—') + '</span></div><div><small>' + (f.dir === 'A' ? L.exit : L.counter) + '</small><span class="exit">—</span></div></div><span class="st na">' + L.checking + '</span>' : '<span class="st na">' + esc(f.ap) + L.fsOnly + '</span>') +
         (f.note ? '<p class="hint" style="margin-top:8px">' + esc(f.note) + '</p>' : '') +
-        (fs ? fsLink(fs, f.date) : '') + (f.dir === 'A' && K.sign ? '<a class="lnk" target="_blank" rel="noopener" href="' + esc(K.sign) + '">🪧 ' + L.sign + '</a>' : '') + (fmin ? MORE : '') + '</div>';
+        (fs ? fsLink(fs, f.date) : '') + (f.dir === 'A' && K.sign ? '<a class="lnk" target="_blank" rel="noopener" href="' + esc(K.sign) + '">🪧 ' + L.sign + '</a>' : '') + (fmin ? (icn && (f.date || '') >= FT ? '<span class="flx" hidden></span>' : '') + MORE : '') + '</div>';
     });
-    h += '</div>' + TOPNOW;
-    // 호텔 (체크인 순서대로 카드 여러 장)
+    h += '</div>';
+    // 호텔 (체크인 순서대로 카드 여러 장) — 12/25 13:08 대표: 항공 바로 아래로. 예약 알림·오늘 카드는 그 다음
     if (D.hotels && D.hotels.length) {
       h += '<h2 id="s-ht">' + L.hotel + '</h2>';
-      D.hotels.forEach(function (ht) {
-        h += '<div class="card ht' + (ENDED ? ' min' : '') + '"><b class="n">' + esc(ht.name) + '</b>' + (ht.en ? '<span class="en">' + esc(ht.en) + '</span>' : '') + (ENDED ? MORE : '') + '<dl class="kv">' +
+      var HT0 = ((D.days || [])[0] || {}).d || '';
+      D.hotels.forEach(function (ht, hi) {
+        // 펼침: 체크인 날 · 투어 전에는 첫 호텔. 그 밖에는 이름 + 체크인/체크아웃 한 줄만 (날짜를 못 읽는 자료는 접지 않음)
+        var ci = htDate(ht.checkin, HT0), hmin = ENDED || (!!ci && (FT < HT0 ? hi !== 0 : FT !== ci));
+        var hline = ci && FT < ci ? (ht.checkin ? L.checkin + ' ' + ht.checkin : '') : (ht.checkout ? L.checkout + ' ' + ht.checkout : '');
+        h += '<div class="card ht' + (hmin ? ' min' : '') + '"><b class="n">' + esc(ht.name) + '</b>' + (ht.en ? '<span class="en">' + esc(ht.en) + '</span>' : '') + (hmin ? (hline && !ENDED ? '<span class="htl">' + esc(hline) + '</span>' : '') + MORE : '') + '<dl class="kv">' +
           (ht.booking ? '<dt>' + L.booking + '</dt><dd><b>' + esc(ht.booking) + '</b> ' + cpBtn(ht.booking) + '</dd>' : '') +
           (ht.checkin ? '<dt>' + L.checkin + '</dt><dd>' + esc(ht.checkin) + '</dd>' : '') + (ht.checkout ? '<dt>' + L.checkout + '</dt><dd>' + esc(ht.checkout) + '</dd>' : '') +
           (ht.breakfast ? '<dt>' + L.bf + '</dt><dd>' + esc(ht.breakfast) + '</dd>' : '') + (ht.rooms ? '<dt>' + L.rooms + '</dt><dd>' + nl(ht.rooms) + '</dd>' : '') + (ht.pay ? '<dt>' + L.pay + '</dt><dd>' + esc(ht.pay) + '</dd>' : '') +
@@ -902,6 +918,7 @@
           ((ht.map || ht.phone) ? '<div class="btnrow" style="margin-top:8px">' + (ht.map ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(ht.map) + '"><img class="nmap" src="' + (window.ATK_IMG || '/img/') + 'naver_map.png" alt="' + L.map + '"></a>' : '') + (ht.phone ? '<a class="btn" href="tel:' + num(ht.phone) + '">' + L.call + '</a>' : '') + '</div>' : '') + '</div>';
       });
     }
+    h += TOPNOW; // 예약 알림 + 오늘 카드 (링크 · 항공 · 호텔 다음)
     // 날짜 카드
     h += bookBoard(D);
     h += '<h2 id="s-days">' + L.days + '</h2>';
@@ -1035,12 +1052,16 @@
       var lim = /429|한도/.test(String(d.err || ''));
       txt += ' · ' + d.fetchedAt + (EN ? ' checked' : ' 확인') + (stale ? (lim ? (EN ? ' (last check — airport lookup limit reached)' : ' (공항 조회 한도 초과 — 마지막 확인 값)') : (EN ? ' (last check — retrying)' : ' (마지막 확인 — 다시 조회 중)')) : '');
       st.className = 'st ' + d.status; st.textContent = txt;
+      // 접힌 카드(모레 이후 편)에도 문제가 있으면 한 줄로: 결항 · 회항 · 지연 N분 → 바뀐 시간
+      var fx = el.parentNode.querySelector('.flx');
+      if (fx) { var sh = !bad ? '' : (d.status === 'cancel' || d.status === 'divert') ? L.status[d.status] : ((d.status === 'delay' && d.delayMin > 0 ? L.status.delay + ' ' + (d.delayMin >= 60 ? Math.floor(d.delayMin / 60) + L.h : '') + (d.delayMin % 60) + L.m : (EN ? 'Time changed' : '시간 변경')) + (late ? ' → ' + d.estimated : '')); fx.textContent = sh ? '⚠️ ' + sh : ''; fx.hidden = !sh; }
     }
     function lvMiss(el, fail) {
       var saved = null; try { saved = JSON.parse(localStorage.getItem(lvKey(el)) || 'null'); } catch (e) { }
       if (saved && saved.found) { lvShow(el, saved, true); return; }
       var st = el.parentNode.querySelector('.st'), p = el.dataset.f.split('|'), dt = new Date(+p[1].slice(0, 4), +p[1].slice(4, 6) - 1, +p[1].slice(6, 8)), days = Math.round((dt - new Date(new Date().toDateString())) / 86400000);
       st.className = 'st na'; st.textContent = fail ? L.liveFail : (days > 3 ? L.notYet : (EN ? 'Airport lookup failed for now — retrying' : '공항 조회가 잠깐 안 됨 — 다시 조회 중'));
+      var fx = el.parentNode.querySelector('.flx'); if (fx) { fx.textContent = ''; fx.hidden = true; }
     }
     var lvTimer = null;
     // 2026-12-05: 열자마자 이 기기에 저장된 마지막 값을 먼저 보여 주고(조회가 늦어도 빈칸 아님), 화면이 꺼져 있으면 조회하지 않음, 25초 넘으면 끊고 다시

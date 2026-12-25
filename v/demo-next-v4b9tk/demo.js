@@ -234,7 +234,7 @@
   function flightFake(key) { // key = NO|YYYYMMDD|A/D|HHMM
     var p = key.split('|'), arr = p[2] === 'A', hm = new Date(Date.now() + 9 * 3600e3), now = pad(hm.getUTCHours()) + ':' + pad(hm.getUTCMinutes());
     if (arr) return { ok: true, found: true, dir: 'A', flight: p[0], scheduled: '05:50', estimated: '06:25', delayMin: 35, status: 'delay', remark: 'DEMO', terminal: 'T1', exit: 'B', belt: '12', fetchedAt: now };
-    return { ok: true, found: true, dir: 'D', flight: p[0], scheduled: '06:50', estimated: '06:50', delayMin: 0, status: 'sched', remark: 'DEMO', terminal: 'T1', counter: 'H 1-12', fetchedAt: now };
+    return { ok: true, found: true, dir: 'D', flight: p[0], scheduled: '06:50', estimated: '07:30', delayMin: 40, status: 'delay', remark: 'DEMO', terminal: 'T1', counter: 'H 1-12', fetchedAt: now }; // 가짜 지연 40분 — 접힌 카드의 한 줄 표시를 볼 수 있게
   }
 
   window.fetch = function (u, o) {

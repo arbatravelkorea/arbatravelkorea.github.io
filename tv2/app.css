@@ -406,7 +406,17 @@ button.upb{font:inherit;font-weight:800;font-size:16px}
 .card.flc.min>.fl{grid-column:1;grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;gap:2px 8px}
 .card.flc.min .fl .when{font-size:14.5px;margin-top:0}
 .card.flc.min>.minmore{grid-column:2;grid-row:1;margin:0}
-.card.ht.min>*:not(.n):not(.en):not(.minmore){display:none}
+/* 접힌 호텔 카드: [이름 / 영문 / 체크인·체크아웃 한 줄] + 오른쪽 「자세히」 (12/25 13:08 대표: 호텔은 항공 바로 아래) */
+.card.ht .htl{display:none}
+.card.ht.min{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+.card.ht.min>*:not(.n):not(.en):not(.htl):not(.minmore){display:none}
+.card.ht.min>.n,.card.ht.min>.en,.card.ht.min>.htl{grid-column:1}
+.card.ht.min>.htl{display:block;margin-top:3px;font-size:13.5px;line-height:1.4;color:var(--mut)}
+.card.ht.min>.minmore{grid-column:2;grid-row:1 / span 3;margin:0}
+/* 접힌 항공 카드의 문제 표시: 결항 · 회항 · 지연 · 시간 변경 (자세히를 누르지 않아도 보임). 좁은 화면은 아랫줄, 넓은 화면은 가운데 빈칸 */
+.flx{display:none}
+.card.flc.min>.flx:not([hidden]){display:inline-block;grid-column:1 / -1;justify-self:start;margin-top:8px;padding:4px 12px;border-radius:999px;background:var(--pink-bg);color:var(--redt,var(--red));font-size:13px;font-weight:800}
+@media (min-width:640px){.card.flc.min{grid-template-columns:minmax(0,1fr) auto auto}.card.flc.min>.flx:not([hidden]){grid-column:2;grid-row:1;margin:0}.card.flc.min>.minmore{grid-column:3}}
 .card.ht.min b.n{font-size:17px}
 .minmore{display:inline-flex;align-items:center;min-height:36px;margin:8px 0 0;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--fg);font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}
 /* 투어 2일차부터 단톡방은 버튼 하나 */
