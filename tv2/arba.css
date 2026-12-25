@@ -124,6 +124,7 @@ h2.todayh{margin-top:20px}
 .live div{border-radius:12px;padding:10px 4px}
 .live small{font-size:11.5px;font-weight:600;margin-bottom:3px}
 .live span{font-size:18px}
+@media (max-width:345px){.live span{font-size:16px}} /* 아주 좁은 화면(320px)에서 05:50 같은 시간이 두 줄로 갈라지지 않게 */
 .st{margin-top:12px;padding:6px 14px;border-radius:999px;background:var(--ok-bg);color:var(--ok-fg)}
 .st.delay,.st.cancel,.st.divert{background:var(--pink-bg);color:var(--redt)}
 .st.na{background:var(--soft);color:var(--mut)}

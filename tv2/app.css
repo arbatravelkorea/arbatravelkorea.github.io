@@ -397,28 +397,40 @@ button.upb{font:inherit;font-weight:800;font-size:16px}
 .rr-c4{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12.5px;color:var(--mut)}.rr-c4 input{font:inherit;font-size:16px;width:74px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--fg);letter-spacing:1px}
 .picbar .bkh{display:block;font-weight:500;font-size:12.5px;margin:6px 0 2px;line-height:1.45}.picbar .bkb{display:inline-flex;margin-top:6px;min-height:44px;align-items:center}
 /* ---- 2026-12-25 데이터 배치 (대표 승인): 링크·항공이 예약 알림 위, 접힌 항공·호텔 카드, 단톡방 버튼 하나, 인쇄용 피켓 링크, 줄인 딸기체험 안내 ---- */
-/* 접힌 항공·호텔 카드: 한 줄만 보이고 「자세히」를 누르면 펼쳐짐 */
-.card.flc.min,.card.ht.min{padding:12px 16px}
-.card.flc.min>.pnr,.card.flc.min>.live,.card.flc.min>.st,.card.flc.min>.hint,.card.flc.min>a.lnk,.card.flc.min>span.lnk,.card.flc.min .fl .sub{display:none}
+/* 항공·호텔 카드 머리줄 + 펼침/접힘 버튼.
+   접힌 카드는 머리줄만 보이고, 오른쪽 위 버튼(「자세히 ▾」 ↔ 「접기 ▴」)으로 펼쳤다 접음.
+   12/25 13:36 대표: 「접기」는 「자세히」와 같은 자리 — 같은 곳을 두 번 누르면 펼쳤다 다시 접힘.
+   → 버튼은 두 상태 모두 머리줄의 오른쪽 위 칸에 있음 (카드 안쪽 여백에서 0px). 접힌 카드는 머리줄을 4px 당겨 낮추고 버튼만 4px 내려서 같은 자리를 지킴.
+   → 버튼 안에 두 글자를 겹쳐 놓아 폭도 같음. 이 두 가지가 깨지면 같은 자리를 눌러도 접히지 않으니, 고칠 때는 접힌 때와 펼친 때 버튼의 위치·크기가 같은지 꼭 재어 볼 것 */
+.card.flc>.fl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start}
+.card.flc .flt{grid-column:1;grid-row:1;align-self:center;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;min-width:0}
+.card.flc .flt .dir{flex:none}
+.card.flc .fl>.when{grid-column:1 / -1;grid-row:2}
+.card.flc .fl>.sub{grid-column:1 / -1;grid-row:3}
+.card.ht>.hth{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:start}
+.card.ht .htt{grid-column:1;grid-row:1;min-width:0}
+.card.flc .fl>.minmore,.card.ht .hth>.minmore{grid-column:-2 / -1;grid-row:1;align-self:start;margin:0}
+.minmore{display:inline-grid;align-items:center;justify-items:center;min-height:36px;margin:0;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--fg);font:inherit;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;text-decoration:none;cursor:pointer;touch-action:manipulation}
+.minmore>span{grid-area:1 / 1}
+.card.min .minmore .mm-c,.card:not(.min) .minmore .mm-o{visibility:hidden}
+/* 접힌 카드: 머리줄만 */
+.card.flc.min>*:not(.fl),.card.ht.min>*:not(.hth){display:none}
+.card.flc.min>.fl,.card.ht.min>.hth{margin:-4px 0}
+.card.flc.min .fl>.minmore,.card.ht.min .hth>.minmore{margin-top:4px}
+/* 접힌 항공 카드는 두 줄: [편명 입국·ICN / 날짜 시간] + 오른쪽 위 버튼 */
+.card.flc.min>.fl{row-gap:2px}
+.card.flc.min .fl>.minmore{grid-row:1 / span 2}
 .card.flc.min .fl b{font-size:18px}
-/* 접힌 항공 카드는 두 줄로: [편명 입국·ICN / 날짜 시간] + 오른쪽에 「자세히」 (맨 위에 있어서 낮게) */
-.card.flc.min{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
-.card.flc.min>.fl{grid-column:1;grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;gap:2px 8px}
-.card.flc.min .fl .when{font-size:14.5px;margin-top:0}
-.card.flc.min>.minmore{grid-column:2;grid-row:1;margin:0}
-/* 접힌 호텔 카드: [이름 / 영문 / 체크인·체크아웃 한 줄] + 오른쪽 「자세히」 (12/25 13:08 대표: 호텔은 항공 바로 아래) */
+.card.flc.min .fl>.when{grid-column:1;font-size:14.5px;margin-top:0}
+.card.flc.min .fl>.sub{display:none}
+/* 접힌 호텔 카드: [이름 / 영문 / 체크인·체크아웃 한 줄] + 오른쪽 위 버튼 (12/25 13:08 대표: 호텔은 항공 바로 아래) */
 .card.ht .htl{display:none}
-.card.ht.min{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
-.card.ht.min>*:not(.n):not(.en):not(.htl):not(.minmore){display:none}
-.card.ht.min>.n,.card.ht.min>.en,.card.ht.min>.htl{grid-column:1}
-.card.ht.min>.htl{display:block;margin-top:3px;font-size:13.5px;line-height:1.4;color:var(--mut)}
-.card.ht.min>.minmore{grid-column:2;grid-row:1 / span 3;margin:0}
+.card.ht.min .htl{display:block;margin-top:3px;font-size:13.5px;line-height:1.4;color:var(--mut)}
+.card.ht.min b.n{font-size:17px}
 /* 접힌 항공 카드의 문제 표시: 결항 · 회항 · 지연 · 시간 변경 (자세히를 누르지 않아도 보임). 좁은 화면은 아랫줄, 넓은 화면은 가운데 빈칸 */
 .flx{display:none}
-.card.flc.min>.flx:not([hidden]){display:inline-block;grid-column:1 / -1;justify-self:start;margin-top:8px;padding:4px 12px;border-radius:999px;background:var(--pink-bg);color:var(--redt,var(--red));font-size:13px;font-weight:800}
-@media (min-width:640px){.card.flc.min{grid-template-columns:minmax(0,1fr) auto auto}.card.flc.min>.flx:not([hidden]){grid-column:2;grid-row:1;margin:0}.card.flc.min>.minmore{grid-column:3}}
-.card.ht.min b.n{font-size:17px}
-.minmore{display:inline-flex;align-items:center;min-height:36px;margin:8px 0 0;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--fg);font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}
+.card.flc.min .fl>.flx:not([hidden]){display:inline-block;grid-column:1 / -1;grid-row:3;justify-self:start;margin-top:6px;padding:4px 12px;border-radius:999px;background:var(--pink-bg);color:var(--redt,var(--red));font-size:13px;font-weight:800}
+@media (min-width:640px){.card.flc>.fl{grid-template-columns:minmax(0,1fr) auto auto}.card.flc.min .fl>.flx:not([hidden]){grid-column:2;grid-row:1 / span 2;align-self:center;margin:0}}
 /* 투어 2일차부터 단톡방은 버튼 하나 */
 .linkgrid .btn.wa.wide2{grid-column:1 / -1}
 /* 화면용 피켓 아래 인쇄용 링크 */
