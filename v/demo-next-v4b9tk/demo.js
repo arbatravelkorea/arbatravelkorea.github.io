@@ -277,6 +277,8 @@
       var f = ''; try { var qs = new URL(h).searchParams, rows = []; qs.forEach(function (v, k) { if (/^prefill_/.test(k)) rows.push('<li><b>' + esc(k.replace(/^prefill_/, '').replace(/\+/g, ' ')) + ':</b> ' + esc(v) + '</li>'); }); if (rows.length) f = '<ul class="demo-l">' + rows.join('') + '</ul>'; } catch (e) { }
       if (isEN()) demoNote('HQ expense form — demo only', 'On a real voucher this opens HQ\'s TG Expenses form in Airtable with these fields already filled in. The guide only attaches the receipt photos and presses Submit. In this demo nothing was opened or sent.', f); else demoNote('본사 정산 양식 — 예시', '실제 지침서에서는 본사 에어테이블 정산 양식이 아래 내용이 채워진 채로 열립니다. 예시에서는 아무것도 열리거나 보내지지 않았습니다.', f); return;
     }
+    // 「지금 배치」의 비발디 버튼: 실제 안내 페이지를 예시 슬러그 없이 엶 (예시 숫자가 회사 서버로 가지 않게). 새 배치는 /vivaldi/next/ 로 감
+    if (/^\/vivaldi\/\?/.test(h)) { ev.preventDefault(); ev.stopImmediatePropagation(); location.href = '/vivaldi/?d=' + encodeURIComponent(new URLSearchParams(h.split('?')[1] || '').get('d') || ''); return; }
     if (/pf\.kakao\.com/.test(h)) { ev.preventDefault(); ev.stopImmediatePropagation(); demoNote(isEN() ? 'Company chat — demo only' : '회사 채팅 — 예시', isEN() ? 'On a real voucher this opens the ATK office chat.' : '실제 지침서에서는 회사 비즈카톡 채팅이 열립니다.'); return; }
   }, true);
 
@@ -287,7 +289,7 @@
     function href(set) { var q = new URLSearchParams(location.search); Object.keys(set).forEach(function (k) { if (set[k]) q.set(k, set[k]); else q.delete(k); }); var x = q.toString(); return location.pathname + (x ? '?' + x : ''); }
     function lk(set, lbl, on) { return '<a href="' + href(set) + '"' + (on ? ' class="on"' : '') + '>' + lbl + '</a>'; }
     var b = document.createElement('div'); b.id = 'demoBar';
-    b.innerHTML = '<b>' + (en ? 'DRAFT' : '시안') + '</b>' + (en ? 'Layout test voucher. Sample data only.' : '데이터 배치 테스트 지침서 — 자료는 가짜입니다. 「비발디 진행 방법」을 누르면 실제 안내 페이지가 열립니다.') +
+    b.innerHTML = '<b>' + (en ? 'DRAFT' : '시안') + '</b>' + (en ? 'Layout test voucher. Sample data only.' : '데이터 배치 테스트 지침서 — 자료는 가짜입니다. 「비발디 진행 방법」을 누르면 글을 줄인 시안이 열립니다.') +
       '<div class="demo-days"><span>' + (en ? 'Layout' : '배치') + '</span>' + lk({ old: '' }, en ? 'New' : '새 배치', !old) + lk({ old: '1' }, en ? 'Current' : '지금 배치', old) + '</div>' +
       '<div class="demo-days"><span>' + (en ? 'View as' : '시점') + '</span>' + lk({ today: addD(D0, -3) }, en ? 'Before' : '투어 전', cur === addD(D0, -3)) + lk({ today: D0 }, en ? 'Arrival day' : '도착일', cur === D0) + lk({ today: '' }, en ? 'Vivaldi day' : '비발디 날', !cur) + lk({ today: addD(D0, 4) }, en ? 'Departure day' : '출국일', cur === addD(D0, 4)) + lk({ today: addD(D0, 6) }, en ? 'After' : '투어 후', cur === addD(D0, 6)) + '</div>';
     document.body.insertBefore(b, document.body.firstChild);

@@ -139,13 +139,13 @@
          ['Your commission', 'KRW 5,000 per jam set or pack — not from the farm; paid with your daily fee after we confirm the numbers with you']]
       : [['손님께', '외투는 벗고 입장 · 만진 딸기는 꼭 따기 · 밭에서 먹지 않기 · 주머니에 넣지 않기'],
          ['현장 판매 (손님 결제)', '딸기잼 2병 · 딸기 1팩(400g) 각 20,000원 — 현금, 카드는 +10%'],
-         ['가이드님 수수료', '잼·딸기 각 5,000원 — 농장에서 받지 않고, 회사가 수량을 확인한 뒤 일비와 함께 입금']];
+         ['가이드님 커미션', '잼·딸기 각 5,000원 — 농장에서 받지 않고, 회사가 수량을 확인한 뒤 일비와 함께 입금']];
     return '<details class="sbx sbx2"><summary>🍓 ' + (EN ? 'Strawberry farm guide' : '딸기체험 안내') + '</summary>' + r.map(function (g) { return '<p><b>' + esc(g[0]) + '</b>' + esc(g[1]) + '</p>'; }).join('') +
       '<div>' + esc(SB.addr) + ' · <a target="_blank" rel="noopener" href="' + SB.photo + '">' + (EN ? '📷 Cup photo' : '📷 체험컵 사진') + '</a></div></details>';
   }
   // ⛷ 비발디 스키투어 — 일정 줄에서 진행 방법·여행사 확인증 페이지로 (대표 2026-11-29, claude/tour_voucher/지침서규칙_비발디스키투어_2627.md)
   var VV_RE = /비발디|vivaldi|스노위랜드|snowyland/i;
-  function vvHtml(it, d) { if (!VV_RE.test(String(it.text || ''))) return ''; return '<a class="vvbtn" href="/vivaldi/?v=' + encodeURIComponent(SLUG || '') + '&d=' + esc((d && d.d) || '') + '">⛷ ' + (EN ? 'Vivaldi ski tour — how to run it · agency confirmation (MUST be printed on paper)' : '비발디 진행 방법 · 여행사 확인증 (🖨 꼭 종이로 출력)') + ' ›</a>'; }
+  function vvHtml(it, d) { if (!VV_RE.test(String(it.text || ''))) return ''; return '<a class="vvbtn" href="' + (window.ATK_VIV || '/vivaldi/') + '?v=' + encodeURIComponent(SLUG || '') + '&d=' + esc((d && d.d) || '') + '">⛷ ' + (EN ? 'Vivaldi ski tour — how to run it · agency confirmation (MUST be printed on paper)' : '비발디 진행 방법 · 여행사 확인증 (🖨 꼭 종이로 출력)') + ' ›</a>'; }
   // 🕌 비발디 기도실 = 올해는 세이지 Ⅰ만 (대표 2026-12-23) — 옛 자료의 세이지Ⅱ·라벤더 문구도 여기서 바꿔 보여줌
   var VP_WA = 'https://wa.me/?text=%F0%9F%95%8C%20Prayer%20room%20at%20Vivaldi%20Park%3A%20SAGE%20I%20%28Sonobelle%20Tower%20A%29%0AVideo%20and%20step-by-step%20photos%20to%20find%20it%3A%0Ahttps%3A//arbatravelkorea.github.io/vivaldi/pray/';
   function vvPray(d) { return /세이지|라벤더|\bsage\b|lavender/i.test(String(d.prayPlace || '')) || (d.items || []).some(function (it) { return VV_RE.test(String(it.text || '')); }); }
@@ -289,7 +289,7 @@
         (nx ? '<p class="nw-next"><span>' + (EN ? 'Next' : '다음') + ' ' + esc(nx.tm) + '</span> ' + esc(nx.text) + '</p>' : '') +
         (tmr.length ? '<p class="nw-s">' + (EN ? 'Book for tomorrow:' : '내일 예약 확인:') + '</p><ul class="bkl">' + tmr.map(function (b) { NOWBK[b.r] = 1; return bkRow(b, today); }).join('') + '</ul>' : '') +
         rcToday(today, nh); // 12/25 대표: 「오늘 일정 보기」 버튼 없음 — 오늘 일정 카드가 바로 아래에 붙어 있음 (todayFirst)
-      if (di !== 0 || (D.flights || []).some(function (f) { return f.dir === 'A' && f.date === today; })) sgB = ''; // 도착일에는 바로 아래 입국편 카드에 피켓 링크가 있음
+      if (di !== 0 || (D.flights || []).some(function (f) { return f.dir === 'A' && f.date === today; })) sgB = ''; // 도착일에는 위 입국편 카드에 피켓 링크가 있음
     } else {
       var set = (K.settle || ((D.trips || [])[0] || {}).settle || '');
       h = '<b class="nw-t">' + (EN ? 'Tour finished — thank you!' : '투어가 끝났어요. 수고하셨습니다') + '</b><p class="nw-s">' + (EN ? 'Upload receipts by item in Settle expenses, and send any cash collected on site to the office account.' : '정산하기에 항목별로 영수증을 올리고, 현장에서 받은 현금은 회사로 입금해주세요.') + '</p>' + (D.expect && D.expect.length ? '<a class="btn red stlbtn" id="stlbtn" href="#s-settle" data-gosettle="1">' + stlLabel(D) + '</a>' : set ? '<a class="btn red" target="_blank" rel="noopener" href="' + esc(set) + '">🧾 ' + L.settle + '</a>' : '');
@@ -761,9 +761,7 @@
     var over = late.filter(function (b) { return today > b.due; }).length;
     return '<div class="alertbar"><b>⚠️ ' + (over ? (EN ? 'Booking not recorded: ' : '예약 기록이 없는 곳 ') : (EN ? 'Book today: ' : '오늘까지 예약할 곳 ')) + late.length + (EN ? '' : '곳') + '</b>' + late.map(function (b) { return '<span class="ab-i">' + '<button type="button" data-go="' + esc(b.r) + '" data-gd="' + esc(b.d) + '">' + md(b.d) + ' ' + esc(b.name) + (b.callOnly ? (EN ? ' (call)' : ' (전화)') : '') + (today > b.due ? (EN ? ' · was due ' + md(b.due) : ' · ' + md(b.due) + '까지였어요') : '') + '</button>' + bkDoneBtn(b) + '</span>'; }).join('') + '</div>'; }
   // 1) 오늘 중심 — 투어 중엔 오늘 일정 카드를 맨 위로, 마지막 내용 저장(신호 약한 곳)
-  function todayFirst() { var today = TODAY(), d = document.querySelector('.day[data-d="' + today + '"]'), now = document.querySelector('.now'); if (!d || !now) return; var h = document.createElement('h2'); h.className = 'todayh'; h.textContent = '📅 ' + (EN ? "Today's plan" : '오늘 일정'); now.after(h); h.after(d); d.open = true;
-    // 도착일·출국일: 항공 칸(오늘 편은 펼쳐져 있음)을 오늘 카드 바로 밑으로
-    var fb = document.querySelector('.flbox'), fh = document.getElementById('s-fl'); if (fb && fh && fb.querySelector('.flc[data-fd="' + today + '"]')) { now.after(fh); fh.after(fb); fh.classList.add('flup'); } }
+  function todayFirst() { var today = TODAY(), d = document.querySelector('.day[data-d="' + today + '"]'), now = document.querySelector('.now'); if (!d || !now) return; var h = document.createElement('h2'); h.className = 'todayh'; h.textContent = '📅 ' + (EN ? "Today's plan" : '오늘 일정'); now.after(h); h.after(d); d.open = true; }
   // 인사말 v3 테스트 (2026-12-19): 순서 = 만나는 곳 → 출발 전 준비 → 날씨·옷 → 식사·기도, 시즌·날씨·일정 따라 줄이 자동으로 붙음
   function greet3(D) {
     if (D.greeting || (D.greet || {}).handover) return greet(D);
@@ -846,7 +844,8 @@
       '<div class="kv2"><div><small>' + L.in + '</small>' + esc(D.arrival) + '</div><div><small>' + L.out + '</small>' + esc(D.departure) + '</div><div><small>' + L.city + '</small>' + esc(D.dest) + '</div><div><small>' + L.tl + '</small><b>' + (TR ? TR.map(function (t) { return esc((t.short || t.tripId) + ': ' + (t.tlName || L.none)); }).join('<br>') : esc(D.tlName || L.none)) + '</b></div></div>' +
       (TR ? TR.map(function (t) { return '<div class="paxl">' + esc(t.short || t.tripId) + (t.meals === false ? ' · ' + L.noMeals : t.meals ? ' · ' + L.meals : '') + '</div>' + paxGrid(t.pax || {}); }).join('') + '<div class="paxl">' + L.paxSum + '</div>' + paxGrid(px) : paxGrid(px)) +
       (D.chips && D.chips.length ? '<div style="margin-top:12px">' + D.chips.map(function (c) { return '<span class="hon' + (c.amber ? ' amber' : '') + '">' + esc(c.text || c) + '</span>'; }).join('') + '</div>' : '') + '</div>';
-    h += navBar(D) + (OFF ? '<div class="offbar">📶 ' + (EN ? 'Weak signal — showing the copy saved at ' : '인터넷이 약해서 마지막으로 저장된 지침서를 보여드려요 · ') + new Date(OFF).toLocaleString(EN ? 'en-GB' : 'ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</div>' : '') + (function () { var nc = nowCard(D); return alertBar(D) + nc; })();
+    h += navBar(D) + (OFF ? '<div class="offbar">📶 ' + (EN ? 'Weak signal — showing the copy saved at ' : '인터넷이 약해서 마지막으로 저장된 지침서를 보여드려요 · ') + new Date(OFF).toLocaleString(EN ? 'en-GB' : 'ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</div>' : '');
+    var TOPNOW = (function () { var nc = nowCard(D); return alertBar(D) + nc; })(); // 12/25 대표: 링크·항공을 「예약 기록이 없는 곳」 바로 위에 → 알림·오늘 카드는 항공 칸 다음에 붙임
     // 링크: 왓츠앱(왼쪽 위) 할랄(오른쪽 위) 시즌(왼쪽 아래) 정산(오른쪽 아래)
     var K = D.links || {}; var HO = !!((D.greet || {}).handover);
     // 왓츠앱: 팀별 단톡방이 다르면 버튼 2개, 한 방에 다 모여 있으면(같은 주소·links.wa만) 1개
@@ -875,19 +874,19 @@
     }
     // 항공
     h += '<h2 id="s-fl">' + L.flights + '</h2><div class="flbox">';
-    var FT = TODAY(), FD = (D.flights || []).map(function (f) { return f.date || ''; }), FNX = FD.indexOf(FT) >= 0 ? FT : FD.filter(function (x) { return x > FT; }).sort()[0] || '';
+    var FT = TODAY(), FT1 = addD(FT, 1), FD = (D.flights || []).map(function (f) { return f.date || ''; }), FNX = TODAY() < (((D.days || [])[0] || {}).d || '') ? (FD.filter(function (x) { return x >= FT; }).sort()[0] || '') : ''; // 투어 전에는 첫 편
     var MORE = '<button type="button" class="lnk minmore" data-minmore="1">' + (EN ? 'Details ▾' : '자세히 ▾') + '</button>';
     (D.flights || []).forEach(function (f) {
       var icn = f.ap === 'ICN', m = (f.no || '').match(/^([A-Z0-9]{2})(\d+)/i), ymd = (f.date || '').split('-');
       var fs = m ? 'https://www.flightstats.com/v2/flight-tracker/' + m[1] + '/' + m[2] + '?year=' + ymd[0] + '&month=' + (+ymd[1]) + '&date=' + (+ymd[2]) : '';
-      var fmin = (f.date || '') !== FNX;
+      var fmin = !(f.date && (f.date === FT || f.date === FT1 || f.date === FNX)); // 오늘·내일 편, 투어 전에는 첫 편만 펼침
       h += '<div class="card flc' + (fmin ? ' min' : '') + '" data-fd="' + esc(f.date || '') + '"><div class="fl"><b>' + esc(f.no) + '</b><span class="dir">' + (f.dir === 'A' ? L.in : L.out) + ' · ' + esc(f.ap) + '</span><div class="when">' + esc(f.when) + '</div>' + (f.sub ? '<div class="sub">' + esc(f.sub) + '</div>' : '') + '</div>' +
         (f.pnr ? '<p class="pnr">PNR <b>' + esc(f.pnr) + '</b>' + cpBtn(f.pnr) + (f.airline ? ' · ' + esc(f.airline) : '') + '</p>' : '') +
         (icn ? '<div class="live" data-f="' + esc(f.no + '|' + (f.date || '').replace(/-/g, '') + '|' + f.dir + '|' + (f.time || '').replace(':', '')) + '"><div><small>' + L.sched + '</small><span>' + esc(f.time) + '</span></div><div><small>' + L.est + '</small><span class="est">—</span></div><div><small>' + L.term + '</small><span class="term">' + esc(f.term || '—') + '</span></div><div><small>' + (f.dir === 'A' ? L.exit : L.counter) + '</small><span class="exit">—</span></div></div><span class="st na">' + L.checking + '</span>' : '<span class="st na">' + esc(f.ap) + L.fsOnly + '</span>') +
         (f.note ? '<p class="hint" style="margin-top:8px">' + esc(f.note) + '</p>' : '') +
         (fs ? fsLink(fs, f.date) : '') + (f.dir === 'A' && K.sign ? '<a class="lnk" target="_blank" rel="noopener" href="' + esc(K.sign) + '">🪧 ' + L.sign + '</a>' : '') + (fmin ? MORE : '') + '</div>';
     });
-    h += '</div>';
+    h += '</div>' + TOPNOW;
     // 호텔 (체크인 순서대로 카드 여러 장)
     if (D.hotels && D.hotels.length) {
       h += '<h2 id="s-ht">' + L.hotel + '</h2>';
@@ -945,7 +944,7 @@
     var days = [].slice.call(document.querySelectorAll('.day')), hit = null;
     days.forEach(function (d) { if (d.dataset.d === ymd) { d.open = true; d.classList.add('today'); hit = d; } });
     if (!hit && days.length) { var up = days.filter(function (d) { return d.dataset.d >= ymd; })[0]; if (up) up.open = true; } // 투어가 끝난 뒤에는 펼치지 않음
-    else if (hit) setTimeout(function () { (document.querySelector('h2.flup') || hit).scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+    else if (hit) setTimeout(function () { (document.getElementById('s-links') || hit).scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
     // 투어 전에는 「전체 메모」를 오늘 카드 바로 밑으로 (읽고 시작하도록)
     (function () { var mh = document.getElementById('s-memo'), nw = document.querySelector('.now'), d0 = days[0] && days[0].dataset.d; if (mh && nw && d0 && ymd < d0) { var mc = mh.nextElementSibling; nw.after(mh); if (mc) mh.after(mc); } })();
     // 날씨 (지역별 1회 조회) — 날짜 옆에 아이콘·기온·강수
