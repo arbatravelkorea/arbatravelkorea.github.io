@@ -235,6 +235,7 @@
     [y - 1, y, y + 1].forEach(function (yy) { var c = yy + '-' + String(mo).padStart(2, '0') + '-' + String(dd).padStart(2, '0'), g = Math.abs(new Date(c + 'T00:00:00') - b); if (g < gap) { gap = g; best = c; } });
     return best;
   }
+  function moreTxt(min) { return min ? (EN ? 'Details ▾' : '자세히 ▾') : (EN ? 'Less ▴' : '접기 ▴'); }
   function nowHM() { var n = new Date(); return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); }
   // 앱 안 입력창 — 휴대폰 기본 팝업(prompt) 대신. o = {title, body, fields:[{id,type,label,value,ph}], ok, cancel, extra:[{label,val}]} → cb(values|null, extraVal)
   function sheet(o, cb) {
@@ -715,7 +716,7 @@
   });
   document.addEventListener('click', function (ev) {
     var ru = ev.target.closest('[data-rowup]'); if (ru) { upSheet(+ru.dataset.rowup); return; }
-    var mm = ev.target.closest('[data-minmore]'); if (mm) { var mc2 = mm.closest('.card'); if (mc2) mc2.classList.remove('min'); mm.remove(); return; }
+    var mm = ev.target.closest('[data-minmore]'); if (mm) { var mc2 = mm.closest('.card'); if (mc2) { var mnow = mc2.classList.toggle('min'); mm.textContent = moreTxt(mnow); if (mnow) mc2.scrollIntoView({ block: 'nearest' }); } return; } // 자세히 ↔ 접기
     var gs = ev.target.closest('[data-gosettle],[data-stlopen],a[href="#s-settle"]'); if (gs && CUR.expect && CUR.expect.length) { ev.preventDefault(); openSettle(); return; }
     var sx = ev.target.closest('[data-stlx]'); if (sx) { var ovx = sx.closest('.stlov'); if (ovx) backOv(ovx); return; }
     var pu = ev.target.closest('[data-pu]'); if (pu) { var rp = RC[pu.dataset.id]; rp.pu = pu.dataset.pu; delete rp.err; rcSave(pu.dataset.id); rcRefresh(); return; }
@@ -887,7 +888,7 @@
     // 항공
     h += '<h2 id="s-fl">' + L.flights + '</h2><div class="flbox">';
     var FT = TODAY(), FT1 = addD(FT, 1), FD = (D.flights || []).map(function (f) { return f.date || ''; }), FNX = TODAY() < (((D.days || [])[0] || {}).d || '') ? (FD.filter(function (x) { return x >= FT; }).sort()[0] || '') : ''; // 투어 전에는 첫 편
-    var MORE = '<button type="button" class="lnk minmore" data-minmore="1">' + (EN ? 'Details ▾' : '자세히 ▾') + '</button>';
+    var MORE = function (min) { return '<button type="button" class="lnk minmore" data-minmore="1">' + moreTxt(min) + '</button>'; };
     (D.flights || []).forEach(function (f) {
       var icn = f.ap === 'ICN', m = (f.no || '').match(/^([A-Z0-9]{2})(\d+)/i), ymd = (f.date || '').split('-');
       var fs = m ? 'https://www.flightstats.com/v2/flight-tracker/' + m[1] + '/' + m[2] + '?year=' + ymd[0] + '&month=' + (+ymd[1]) + '&date=' + (+ymd[2]) : '';
@@ -896,7 +897,7 @@
         (f.pnr ? '<p class="pnr">PNR <b>' + esc(f.pnr) + '</b>' + cpBtn(f.pnr) + (f.airline ? ' · ' + esc(f.airline) : '') + '</p>' : '') +
         (icn ? '<div class="live" data-f="' + esc(f.no + '|' + (f.date || '').replace(/-/g, '') + '|' + f.dir + '|' + (f.time || '').replace(':', '')) + '"><div><small>' + L.sched + '</small><span>' + esc(f.time) + '</span></div><div><small>' + L.est + '</small><span class="est">—</span></div><div><small>' + L.term + '</small><span class="term">' + esc(f.term || '—') + '</span></div><div><small>' + (f.dir === 'A' ? L.exit : L.counter) + '</small><span class="exit">—</span></div></div><span class="st na">' + L.checking + '</span>' : '<span class="st na">' + esc(f.ap) + L.fsOnly + '</span>') +
         (f.note ? '<p class="hint" style="margin-top:8px">' + esc(f.note) + '</p>' : '') +
-        (fs ? fsLink(fs, f.date) : '') + (f.dir === 'A' && K.sign ? '<a class="lnk" target="_blank" rel="noopener" href="' + esc(K.sign) + '">🪧 ' + L.sign + '</a>' : '') + (fmin ? (icn && (f.date || '') >= FT ? '<span class="flx" hidden></span>' : '') + MORE : '') + '</div>';
+        (fs ? fsLink(fs, f.date) : '') + (f.dir === 'A' && K.sign ? '<a class="lnk" target="_blank" rel="noopener" href="' + esc(K.sign) + '">🪧 ' + L.sign + '</a>' : '') + (icn && (f.date || '') >= FT ? '<span class="flx" hidden></span>' : '') + MORE(fmin) + '</div>';
     });
     h += '</div>';
     // 호텔 (체크인 순서대로 카드 여러 장) — 12/25 13:08 대표: 항공 바로 아래로. 예약 알림·오늘 카드는 그 다음
@@ -907,7 +908,7 @@
         // 펼침: 체크인 날 · 투어 전에는 첫 호텔. 그 밖에는 이름 + 체크인/체크아웃 한 줄만 (날짜를 못 읽는 자료는 접지 않음)
         var ci = htDate(ht.checkin, HT0), hmin = ENDED || (!!ci && (FT < HT0 ? hi !== 0 : FT !== ci));
         var hline = ci && FT < ci ? (ht.checkin ? L.checkin + ' ' + ht.checkin : '') : (ht.checkout ? L.checkout + ' ' + ht.checkout : '');
-        h += '<div class="card ht' + (hmin ? ' min' : '') + '"><b class="n">' + esc(ht.name) + '</b>' + (ht.en ? '<span class="en">' + esc(ht.en) + '</span>' : '') + (hmin ? (hline && !ENDED ? '<span class="htl">' + esc(hline) + '</span>' : '') + MORE : '') + '<dl class="kv">' +
+        h += '<div class="card ht' + (hmin ? ' min' : '') + '"><b class="n">' + esc(ht.name) + '</b>' + (ht.en ? '<span class="en">' + esc(ht.en) + '</span>' : '') + (hline && !ENDED ? '<span class="htl">' + esc(hline) + '</span>' : '') + '<dl class="kv">' +
           (ht.booking ? '<dt>' + L.booking + '</dt><dd><b>' + esc(ht.booking) + '</b> ' + cpBtn(ht.booking) + '</dd>' : '') +
           (ht.checkin ? '<dt>' + L.checkin + '</dt><dd>' + esc(ht.checkin) + '</dd>' : '') + (ht.checkout ? '<dt>' + L.checkout + '</dt><dd>' + esc(ht.checkout) + '</dd>' : '') +
           (ht.breakfast ? '<dt>' + L.bf + '</dt><dd>' + esc(ht.breakfast) + '</dd>' : '') + (ht.rooms ? '<dt>' + L.rooms + '</dt><dd>' + nl(ht.rooms) + '</dd>' : '') + (ht.pay ? '<dt>' + L.pay + '</dt><dd>' + esc(ht.pay) + '</dd>' : '') +
@@ -915,7 +916,7 @@
           (ht.notes || []).map(function (n) { return '<dt>·</dt><dd>' + esc(n) + '</dd>'; }).join('') + '</dl>' +
           (K.namelists && K.namelists.length ? '<button type="button" class="btn wide nlbtn">' + L.namelist + (K.namelists.length > 1 ? ' (' + K.namelists.map(function (x) { return esc(x.n); }).join(' + ') + ')' : '') + '</button>' : K.namelist ? '<a class="btn wide" target="_blank" rel="noopener" href="' + esc(K.namelist) + '">' + L.namelist + '</a>' : '<span class="btn wide dis">' + L.nonamelist + '</span>') +
           (D.honorific && !/없음|none|해당 없|N\/A/i.test(D.honorific) ? '<p class="hint" style="margin:6px 2px 4px">👑 ' + esc(D.honorific) + '</p>' : '') +
-          ((ht.map || ht.phone) ? '<div class="btnrow" style="margin-top:8px">' + (ht.map ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(ht.map) + '"><img class="nmap" src="' + (window.ATK_IMG || '/img/') + 'naver_map.png" alt="' + L.map + '"></a>' : '') + (ht.phone ? '<a class="btn" href="tel:' + num(ht.phone) + '">' + L.call + '</a>' : '') + '</div>' : '') + '</div>';
+          ((ht.map || ht.phone) ? '<div class="btnrow" style="margin-top:8px">' + (ht.map ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(ht.map) + '"><img class="nmap" src="' + (window.ATK_IMG || '/img/') + 'naver_map.png" alt="' + L.map + '"></a>' : '') + (ht.phone ? '<a class="btn" href="tel:' + num(ht.phone) + '">' + L.call + '</a>' : '') + '</div>' : '') + MORE(hmin) + '</div>';
       });
     }
     h += TOPNOW; // 예약 알림 + 오늘 카드 (링크 · 항공 · 호텔 다음)
