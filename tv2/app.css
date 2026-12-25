@@ -144,7 +144,7 @@ ul.memo li::marker{color:var(--red)}
 /* ===== v3 테스트 (2026-12-19) ===== */
 html{scroll-padding-top:58px;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-h2{font-size:15px;letter-spacing:.02em;scroll-margin-top:58px}
+h2{font-size:15px;letter-spacing:.02em} /* 바로가기로 갈 때의 여백은 html 의 scroll-padding-top 하나로 (둘 다 주면 두 배로 내려감) */
 h2 .cnt{display:inline-block;margin-left:6px;background:var(--red);color:#fff;border-radius:99px;padding:1px 9px;font-size:12.5px;letter-spacing:0;vertical-align:1px}
 .jump{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 10px;padding:8px 14px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .jump::-webkit-scrollbar{display:none}
@@ -396,3 +396,23 @@ button.upb{font:inherit;font-weight:800;font-size:16px}
 .atq details{margin-top:8px}.atq summary{font-size:12.5px;color:var(--mut);cursor:pointer}.atq details .atf{margin-top:8px}
 .rr-c4{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12.5px;color:var(--mut)}.rr-c4 input{font:inherit;font-size:16px;width:74px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--fg);letter-spacing:1px}
 .picbar .bkh{display:block;font-weight:500;font-size:12.5px;margin:6px 0 2px;line-height:1.45}.picbar .bkb{display:inline-flex;margin-top:6px;min-height:44px;align-items:center}
+/* ---- 2026-12-25 데이터 배치 (대표 승인): 링크·항공이 예약 알림 위, 접힌 항공·호텔 카드, 단톡방 버튼 하나, 인쇄용 피켓 링크, 줄인 딸기체험 안내 ---- */
+/* 접힌 항공·호텔 카드: 한 줄만 보이고 「자세히」를 누르면 펼쳐짐 */
+.card.flc.min,.card.ht.min{padding:12px 16px}
+.card.flc.min>.pnr,.card.flc.min>.live,.card.flc.min>.st,.card.flc.min>.hint,.card.flc.min>a.lnk,.card.flc.min>span.lnk,.card.flc.min .fl .sub{display:none}
+.card.flc.min .fl b{font-size:18px}
+/* 접힌 항공 카드는 두 줄로: [편명 입국·ICN / 날짜 시간] + 오른쪽에 「자세히」 (맨 위에 있어서 낮게) */
+.card.flc.min{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+.card.flc.min>.fl{grid-column:1;grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;gap:2px 8px}
+.card.flc.min .fl .when{font-size:14.5px;margin-top:0}
+.card.flc.min>.minmore{grid-column:2;grid-row:1;margin:0}
+.card.ht.min>*:not(.n):not(.en):not(.minmore){display:none}
+.card.ht.min b.n{font-size:17px}
+.minmore{display:inline-flex;align-items:center;min-height:36px;margin:8px 0 0;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--fg);font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}
+/* 투어 2일차부터 단톡방은 버튼 하나 */
+.linkgrid .btn.wa.wide2{grid-column:1 / -1}
+/* 화면용 피켓 아래 인쇄용 링크 */
+.sg-pr{display:inline-block;margin-top:10px;color:#1F56B8;font-size:14px;font-weight:700}
+/* 글을 줄인 딸기체험 안내 */
+.sbx2 p{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--fg)}
+.sbx2 p b{display:block;margin:0;font-size:12.5px;color:var(--mut)}

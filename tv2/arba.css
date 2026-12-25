@@ -35,7 +35,7 @@ header .lang{right:0;top:0;display:flex;align-items:center;min-height:36px;paddi
 
 /* ---------- 카드 · 제목 ---------- */
 .card{border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
-h2{font-size:20px;letter-spacing:-.01em;line-height:1.25;color:var(--fg);margin:28px 2px 10px;scroll-margin-top:70px}
+h2{font-size:20px;letter-spacing:-.01em;line-height:1.25;color:var(--fg);margin:28px 2px 10px}
 h2 .cnt{background:var(--red);font-size:13px;padding:2px 10px;margin-left:8px;vertical-align:3px}
 h2.todayh{margin-top:20px}
 

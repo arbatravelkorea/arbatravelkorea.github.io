@@ -128,20 +128,19 @@
     var o = {}; for (var k in it) o[k] = it[k];
     o.cash = !!(it.cash || /현금영수증|cash receipt/i.test(String(it.x || ''))); o.phone = SB.phone; o.sms = true; o.sb = 1; o.contact = ''; o.callLabel = EN ? 'Book' : '예약';
     o.map = 'https://map.naver.com/p/search/' + encodeURIComponent(SB.addr);
-    o.note = (/윤기네|yungi/i.test(o.text) ? '' : (EN ? "Yungi's Organic Strawberry Farm · " : '윤기네 유기농 딸기농장 · ')) + (o.cash ? (EN ? '150g cup · KRW 12,000 per person, cash + cash receipt · **book in advance**' : '체험 150g · 1인 12,000원 현금 + 현금영수증 · **미리 예약**') : (EN ? '150g cup · KRW 12,000 per person, company card · **book in advance**' : '체험 150g · 1인 12,000원 법인카드 · **미리 예약**'));
+    o.note = (/윤기네|yungi/i.test(o.text) ? '' : (EN ? "Yungi's Organic Strawberry Farm · " : '윤기네 유기농 딸기농장 · ')) + (o.cash ? (EN ? '150g cup · KRW 12,000 per person, cash + cash receipt · **book in advance**' : '체험 150g · 1인 12,000원 현금 + 현금영수증 · **미리 예약**') : (EN ? '150g cup · KRW 12,000 per person (adult/child same), company card · **book in advance**' : '체험 150g · 1인 12,000원 (성인·아동 같음) 법인카드 · **미리 예약**'));
     return o;
   }
+  // 12/25 대표 승인: 글을 줄인 딸기체험 안내 — 같은 내용을 세 묶음으로 (체험비는 위 줄에 이미 있어 뺌, 성인·아동 같음은 위 줄로 옮김)
   function sbHtml() {
     var r = EN
-      ? [['Tell the guests', ['Take off thick padded coats before entering', 'If you touch a strawberry, pick it', 'No eating in the field', 'Nothing in pockets']],
-         ['On-site sales (guests pay, cash · card +10%)', ['Organic strawberry jam, 2 jars — KRW 20,000', 'Strawberries, 1 pack (400g) — KRW 20,000']],
-         ['Commission (yours)', ['Jam and pack: KRW 5,000 each', 'Do not take it from the farm — the farm reports the sales to the company; we confirm the numbers with you and pay it with your daily fee']],
-         ['Payment', ['Picking: KRW 12,000 per person (adult/child same), company card — group and private tours alike']]]
-      : [['손님 안내', ['두꺼운 롱패딩·외투는 벗어두고 입장', '한번 만진 딸기는 꼭 따기', '딸기밭에서 시식 금지', '주머니에 넣기 금지']],
-         ['현장 판매 (손님이 직접 결제 · 현금, 카드는 +10%)', ['유기농 딸기잼 2병 20,000원', '딸기 1팩(400g) 20,000원']],
-         ['커미션 (가이드님 몫)', ['잼·딸기 각 5,000원', '농장에서 직접 받지 않습니다 — 농장이 회사로 판매 내역을 보내면, 회사가 가이드님과 수량을 확인한 뒤 일비와 함께 입금']],
-         ['결제', ['체험비 1인 12,000원 (성인·아동 동일) 법인카드 — 단체·프라이빗 동일']]];
-    return '<details class="sbx"><summary>🍓 ' + (EN ? 'Strawberry farm guide' : '딸기체험 안내') + '</summary>' + r.map(function (g) { return '<b>' + esc(g[0]) + '</b><ul>' + g[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; }).join('') +
+      ? [['Tell the guests', 'Coats off before entering · pick what you touch · no eating in the field · nothing in pockets'],
+         ['On-site sales (guests pay)', 'Jam 2 jars · strawberries 1 pack (400g), KRW 20,000 each — cash, card +10%'],
+         ['Your commission', 'KRW 5,000 per jam set or pack — not from the farm; paid with your daily fee after we confirm the numbers with you']]
+      : [['손님께', '외투는 벗고 입장 · 만진 딸기는 꼭 따기 · 밭에서 먹지 않기 · 주머니에 넣지 않기'],
+         ['현장 판매 (손님 결제)', '딸기잼 2병 · 딸기 1팩(400g) 각 20,000원 — 현금, 카드는 +10%'],
+         ['가이드님 커미션', '잼·딸기 각 5,000원 — 농장에서 받지 않고, 회사가 수량을 확인한 뒤 일비와 함께 입금']];
+    return '<details class="sbx sbx2"><summary>🍓 ' + (EN ? 'Strawberry farm guide' : '딸기체험 안내') + '</summary>' + r.map(function (g) { return '<p><b>' + esc(g[0]) + '</b>' + esc(g[1]) + '</p>'; }).join('') +
       '<div>' + esc(SB.addr) + ' · <a target="_blank" rel="noopener" href="' + SB.photo + '">' + (EN ? '📷 Cup photo' : '📷 체험컵 사진') + '</a></div></details>';
   }
   // ⛷ 비발디 스키투어 — 일정 줄에서 진행 방법·여행사 확인증 페이지로 (대표 2026-11-29, claude/tour_voucher/지침서규칙_비발디스키투어_2627.md)
@@ -274,26 +273,26 @@
   function depInfo(D) { var f = (D.flights || []).filter(function (x) { return x.dir === 'D'; })[0]; if (!f || !/^\d\d:\d\d$/.test(f.time || '')) return null; var h = +f.time.slice(0, 2), m = +f.time.slice(3), pre = f.ap === 'ICN' ? 180 : 110;
     function hm(x) { x = (x + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); } var t = h * 60 + m; return { f: f, ap: hm(t - pre), dep: hm(t - pre - 65), lobby: hm(t - pre - 80), dawn: h < 9 }; }
   function nowCard(D) {
-    var today = TODAY(), days = D.days || [], first = (days[0] || {}).d, last = (days[days.length - 1] || {}).d, BK = bookings(D), K = D.links || {}, C = D.company || {}, h = '';
+    var today = TODAY(), days = D.days || [], first = (days[0] || {}).d, last = (days[days.length - 1] || {}).d, BK = bookings(D), K = D.links || {}, C = D.company || {}, h = ''; NOWBK = {};
     var nlB = K.namelists && K.namelists.length ? '<button type="button" class="btn nlbtn">📋 ' + (EN ? 'Name list' : '명단·여권번호') + '</button>' : '', sgB = K.sign ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(K.sign) + '">🪧 ' + (EN ? 'Airport sign' : '공항 피켓') + '</a>' : '';
     if (!first) return '';
     if (today < first) {
       var left = Math.round((new Date(first + 'T00:00:00') - new Date(today + 'T00:00:00')) / 864e5), todo = BK.filter(function (b) { return bkState(b, today) !== 'ok'; }), ok = BK.length - todo.length;
       var wa = (K.hint || '').match(/(\d{1,2}\/\d{1,2})까지/);
       h = '<b class="nw-t">' + (EN ? 'Tour starts in ' + left + ' day' + (left > 1 ? 's' : '') : '투어 시작까지 ' + left + '일') + '</b><p class="nw-s">' + (EN ? 'Bookings ' + ok + ' of ' + BK.length + ' done' : '예약 ' + BK.length + '곳 중 ' + ok + '곳 완료') + '</p>' + (wa || K.wa ? (function () { var a1 = !!LS('atk:wa1:' + SLUG), a2 = !!LS('atk:wa2:' + SLUG); return '<button type="button" class="nw-wa' + (a2 ? ' done' : '') + '"><span class="nw-ck">' + (a2 ? '✅' : a1 ? '◐' : '⬜') + '</span>' + (EN ? 'Join WhatsApp group → send greeting' : '단톡방 입장 → 인사말 보내기') + (wa ? (EN ? ' (by ' + wa[1] + ')' : ' (' + wa[1] + '까지)') : '') + '</button>'; })() : '') +
-        (todo.length ? '<ul class="bkl">' + todo.slice(0, 3).map(function (b) { return bkRow(b, today); }).join('') + '</ul>' + (todo.length > 3 ? '<a class="nw-more" href="#s-book">' + (EN ? 'All bookings' : '예약 현황 전체') + ' (' + todo.length + ') ↓</a>' : '') : '<p class="nw-s">' + (EN ? 'All bookings recorded.' : '예약이 모두 기록돼 있어요.') + '</p>');
+        (todo.length ? '<ul class="bkl">' + todo.slice(0, 3).map(function (b) { NOWBK[b.r] = 1; return bkRow(b, today); }).join('') + '</ul>' + (todo.length > 3 ? '<a class="nw-more" href="#s-book">' + (EN ? 'All bookings' : '예약 현황 전체') + ' (' + todo.length + ') ↓</a>' : '') : '<p class="nw-s">' + (EN ? 'All bookings recorded.' : '예약이 모두 기록돼 있어요.') + '</p>');
     } else if (today <= last) {
       var di = days.map(function (d) { return d.d; }).indexOf(today), d = days[di];
       if (!d) return '';
       var nh = nowHM(), nx = (d.items || []).filter(function (it) { return it.tm && it.tm >= nh; })[0], tmr = BK.filter(function (b) { return b.d === addD(today, 1) && bkState(b, today) !== 'ok'; });
-      h = '<b class="nw-t">' + (EN ? 'Today · day ' : '오늘 · ' ) + (di + 1) + (EN ? '' : '일차') + ' (' + esc(d.label) + ')</b><p class="nw-s">' + esc(d.summary || '') + '</p>' +
+      h = '<b class="nw-t">' + (EN ? 'Today · day ' : '오늘 · ' ) + (di + 1) + (EN ? '' : '일차') + ' (' + esc(d.label) + ')</b>' +
         (nx ? '<p class="nw-next"><span>' + (EN ? 'Next' : '다음') + ' ' + esc(nx.tm) + '</span> ' + esc(nx.text) + '</p>' : '') +
-        (tmr.length ? '<p class="nw-s">' + (EN ? 'Book for tomorrow:' : '내일 예약 확인:') + '</p><ul class="bkl">' + tmr.map(function (b) { return bkRow(b, today); }).join('') + '</ul>' : '') +
+        (tmr.length ? '<p class="nw-s">' + (EN ? 'Book for tomorrow:' : '내일 예약 확인:') + '</p><ul class="bkl">' + tmr.map(function (b) { NOWBK[b.r] = 1; return bkRow(b, today); }).join('') + '</ul>' : '') +
         rcToday(today, nh); // 12/25 대표: 「오늘 일정 보기」 버튼 없음 — 오늘 일정 카드가 바로 아래에 붙어 있음 (todayFirst)
-      if (di !== 0) sgB = '';
+      if (di !== 0 || (D.flights || []).some(function (f) { return f.dir === 'A' && f.date === today; })) sgB = ''; // 도착일에는 위 입국편 카드에 피켓 링크가 있음
     } else {
       var set = (K.settle || ((D.trips || [])[0] || {}).settle || '');
-      h = '<b class="nw-t">' + (EN ? 'Tour finished — thank you!' : '투어가 끝났어요. 수고하셨습니다') + '</b><p class="nw-s">' + (EN ? 'Upload receipts by item in Settle expenses, and send any cash collected on site to the office account.' : '정산하기에 항목별로 영수증을 올리고, 현장에서 받은 현금은 회사로 입금해주세요.') + '</p>' + (D.expect && D.expect.length ? '<a class="btn red" href="#s-settle" data-gosettle="1">🧾 ' + (EN ? 'Settle expenses' : '정산하기 · 영수증 올리기') + '</a>' : set ? '<a class="btn red" target="_blank" rel="noopener" href="' + esc(set) + '">🧾 ' + L.settle + '</a>' : '');
+      h = '<b class="nw-t">' + (EN ? 'Tour finished — thank you!' : '투어가 끝났어요. 수고하셨습니다') + '</b><p class="nw-s">' + (EN ? 'Upload receipts by item in Settle expenses, and send any cash collected on site to the office account.' : '정산하기에 항목별로 영수증을 올리고, 현장에서 받은 현금은 회사로 입금해주세요.') + '</p>' + (D.expect && D.expect.length ? '<a class="btn red stlbtn" id="stlbtn" href="#s-settle" data-gosettle="1">' + stlLabel(D) + '</a>' : set ? '<a class="btn red" target="_blank" rel="noopener" href="' + esc(set) + '">🧾 ' + L.settle + '</a>' : '');
       nlB = ''; sgB = '';
     }
     return '<section class="now">' + h + '<div class="nw-btns">' + nlB + sgB + '' + '</div></section>';
@@ -704,6 +703,7 @@
   });
   document.addEventListener('click', function (ev) {
     var ru = ev.target.closest('[data-rowup]'); if (ru) { upSheet(+ru.dataset.rowup); return; }
+    var mm = ev.target.closest('[data-minmore]'); if (mm) { var mc2 = mm.closest('.card'); if (mc2) mc2.classList.remove('min'); mm.remove(); return; }
     var gs = ev.target.closest('[data-gosettle],[data-stlopen],a[href="#s-settle"]'); if (gs && CUR.expect && CUR.expect.length) { ev.preventDefault(); openSettle(); return; }
     var sx = ev.target.closest('[data-stlx]'); if (sx) { var ovx = sx.closest('.stlov'); if (ovx) backOv(ovx); return; }
     var pu = ev.target.closest('[data-pu]'); if (pu) { var rp = RC[pu.dataset.id]; rp.pu = pu.dataset.pu; delete rp.err; rcSave(pu.dataset.id); rcRefresh(); return; }
@@ -745,7 +745,7 @@
   // 12/25 대표: 단체는 로고 + GUIDE 이름만 (상품명 STD·FXP·BSC 는 넣지 않음 — 인쇄용 피켓과 같게) · 프라이빗은 손님 이름 (인쇄용 피켓과 같게)
   function openSign() { var K = (CUR.links || {}), p = String(K.picket || ''), g = CUR.guide || {}, tid = String(CUR.tripId || ''), own = p && p.indexOf('JT|') !== 0 ? p : '';
     var pt = !/\/JT\//.test(tid) && (own || /^\s*(?:PT\s*)?\d{6,}[_\s]+\S/.test(tid)), who = pt ? signName(own || tid) : '';
-    var s = document.createElement('div'); s.className = 'signov'; s.innerHTML = '<button type="button" class="btn sg-x">✕ ' + (EN ? 'Close' : '닫기') + '</button><div class="sg"><img class="sg-l" src="' + (window.ATK_LOGO || '/img/arba_logo.png') + '" alt="ARBA TRAVEL">' + '<div class="sg-g">' + esc(who || 'GUIDE ' + String(g.eng || g.name || '').toUpperCase()) + '</div></div><p class="sg-h">' + (EN ? 'Turn the phone sideways and raise the brightness.' : '휴대폰을 가로로 돌리고 화면 밝기를 올려주세요.') + '</p>';
+    var s = document.createElement('div'); s.className = 'signov'; s.innerHTML = '<button type="button" class="btn sg-x">✕ ' + (EN ? 'Close' : '닫기') + '</button><div class="sg"><img class="sg-l" src="' + (window.ATK_LOGO || '/img/arba_logo.png') + '" alt="ARBA TRAVEL">' + '<div class="sg-g">' + esc(who || 'GUIDE ' + String(g.eng || g.name || '').toUpperCase()) + '</div></div><p class="sg-h">' + (EN ? 'Turn the phone sideways and raise the brightness.' : '휴대폰을 가로로 돌리고 화면 밝기를 올려주세요.') + (K.sign ? '<br><a class="sg-pr" target="_blank" rel="noopener" href="' + esc(K.sign) + '">🖨 ' + (EN ? 'Open the printable version' : '인쇄용 열기') + '</a>' : '') + '</p>';
     document.body.appendChild(s); document.body.style.overflow = 'hidden'; try { s.requestFullscreen && s.requestFullscreen().catch(function () { }); } catch (e) { }
     s.querySelector('.sg-x').addEventListener('click', function () { try { document.fullscreenElement && document.exitFullscreen(); } catch (e) { } s.remove(); document.body.style.overflow = ''; }); }
   function openIn(u, title) { var s = document.createElement('div'); s.className = 'nlov'; s.innerHTML = '<div class="nlbar"><b>' + esc(title) + '</b><button type="button" class="nlx inx">✕</button></div>' + (window.ATK_PREVIEW ? '<p class="inpv">' + (EN ? 'Preview cannot show other pages inside. On the real voucher this page opens right here.' : '미리보기에서는 다른 페이지를 안에 띄울 수 없어요. 실제 지침서에서는 이 자리에 바로 열려요.') + '</p>' : '<iframe class="nlf inf" src="' + esc(u) + '"></iframe>') + '<a class="nlo" target="_blank" rel="noopener" href="' + esc(u) + '">' + (EN ? 'Open in new tab' : '새 창으로 열기') + ' ↗</a>'; document.body.appendChild(s); document.body.style.overflow = 'hidden'; s.querySelector('.inx').addEventListener('click', function () { s.remove(); document.body.style.overflow = ''; }); }
@@ -756,7 +756,8 @@
     if (/arbatravelkorea\.github\.io\/(halal|season)\//.test(h)) { ev.preventDefault(); openIn(h, a.textContent.trim()); }
   });
   // 6) 예약 안 된 곳 알림 (지침서 안 표시만)
-  function alertBar(D) { var today = TODAY(), late = bookings(D).filter(function (b) { return bkState(b, today) === 'late'; }); if (!late.length) return '';
+  var NOWBK = {}; // 오늘 카드에 이미 나온 예약 (알림 상자에서 다시 보여주지 않음)
+  function alertBar(D) { var today = TODAY(), late = bookings(D).filter(function (b) { return bkState(b, today) === 'late' && !NOWBK[b.r]; }); if (!late.length) return '';
     var over = late.filter(function (b) { return today > b.due; }).length;
     return '<div class="alertbar"><b>⚠️ ' + (over ? (EN ? 'Booking not recorded: ' : '예약 기록이 없는 곳 ') : (EN ? 'Book today: ' : '오늘까지 예약할 곳 ')) + late.length + (EN ? '' : '곳') + '</b>' + late.map(function (b) { return '<span class="ab-i">' + '<button type="button" data-go="' + esc(b.r) + '" data-gd="' + esc(b.d) + '">' + md(b.d) + ' ' + esc(b.name) + (b.callOnly ? (EN ? ' (call)' : ' (전화)') : '') + (today > b.due ? (EN ? ' · was due ' + md(b.due) : ' · ' + md(b.due) + '까지였어요') : '') + '</button>' + bkDoneBtn(b) + '</span>'; }).join('') + '</div>'; }
   // 1) 오늘 중심 — 투어 중엔 오늘 일정 카드를 맨 위로, 마지막 내용 저장(신호 약한 곳)
@@ -843,16 +844,18 @@
       '<div class="kv2"><div><small>' + L.in + '</small>' + esc(D.arrival) + '</div><div><small>' + L.out + '</small>' + esc(D.departure) + '</div><div><small>' + L.city + '</small>' + esc(D.dest) + '</div><div><small>' + L.tl + '</small><b>' + (TR ? TR.map(function (t) { return esc((t.short || t.tripId) + ': ' + (t.tlName || L.none)); }).join('<br>') : esc(D.tlName || L.none)) + '</b></div></div>' +
       (TR ? TR.map(function (t) { return '<div class="paxl">' + esc(t.short || t.tripId) + (t.meals === false ? ' · ' + L.noMeals : t.meals ? ' · ' + L.meals : '') + '</div>' + paxGrid(t.pax || {}); }).join('') + '<div class="paxl">' + L.paxSum + '</div>' + paxGrid(px) : paxGrid(px)) +
       (D.chips && D.chips.length ? '<div style="margin-top:12px">' + D.chips.map(function (c) { return '<span class="hon' + (c.amber ? ' amber' : '') + '">' + esc(c.text || c) + '</span>'; }).join('') + '</div>' : '') + '</div>';
-    h += navBar(D) + (OFF ? '<div class="offbar">📶 ' + (EN ? 'Weak signal — showing the copy saved at ' : '인터넷이 약해서 마지막으로 저장된 지침서를 보여드려요 · ') + new Date(OFF).toLocaleString(EN ? 'en-GB' : 'ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</div>' : '') + alertBar(D) + nowCard(D);
+    h += navBar(D) + (OFF ? '<div class="offbar">📶 ' + (EN ? 'Weak signal — showing the copy saved at ' : '인터넷이 약해서 마지막으로 저장된 지침서를 보여드려요 · ') + new Date(OFF).toLocaleString(EN ? 'en-GB' : 'ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</div>' : '');
+    var TOPNOW = (function () { var nc = nowCard(D); return alertBar(D) + nc; })(); // 12/25 대표: 링크·항공을 「예약 기록이 없는 곳」 바로 위에 → 알림·오늘 카드는 항공 칸 다음에 붙임
     // 링크: 왓츠앱(왼쪽 위) 할랄(오른쪽 위) 시즌(왼쪽 아래) 정산(오른쪽 아래)
     var K = D.links || {}; var HO = !!((D.greet || {}).handover);
     // 왓츠앱: 팀별 단톡방이 다르면 버튼 2개, 한 방에 다 모여 있으면(같은 주소·links.wa만) 1개
-    var ENDED = TODAY() > (((D.days || []).slice(-1)[0] || {}).d || '9999');
+    var ENDED = TODAY() > (((D.days || []).slice(-1)[0] || {}).d || '9999'), STARTED = TODAY() > (((D.days || [])[0] || {}).d || '9999'); // STARTED = 2일차부터
     var WAS = []; if (TR) TR.forEach(function (t) { var u = t.wa || ''; if (u && !WAS.some(function (w) { return w.u === u; })) WAS.push({ u: u, n: t.short || t.tripId }); }); if (!WAS.length && K.wa) WAS.push({ u: K.wa, n: '' });
     var SET = TR ? TR.filter(function (t) { return t.settle; }).map(function (t) { return { u: t.settle, n: t.short || t.tripId }; }) : (K.settle ? [{ u: K.settle, n: '' }] : []);
     // 2026-11-06 대표: 버튼 5개를 한 격자(투어 전 → 투어 중 → 투어 후 순)로, 설명은 격자 아래 한 번만
     h += '<h2 id="s-links">' + L.links + '</h2><div class="linkgrid">' +
       (function () { if (ENDED) return ''; // 12/20 대표: 투어가 끝나면 왓츠앱 입장·인사말 칸은 숨김
+        if (STARTED && !HO) return WAS.map(function (w) { return '<a class="btn wa wide2" target="_blank" rel="noopener" href="' + esc(w.u) + '">' + WA_SVG + (EN ? 'Open the WhatsApp group' : '단톡방 열기') + (WAS.length > 1 ? ' — ' + esc(w.n) : '') + '</a>'; }).join('');
         var w1 = !!LS('atk:wa1:' + SLUG), w2 = !!LS('atk:wa2:' + SLUG), by = ((K.hint || '').match(/(\d{1,2}\/\d{1,2})까지/) || [])[1];
         return '<div class="wasteps"><div class="ws-h">💬 ' + (EN ? 'WhatsApp group — in this order' : '왓츠앱 단톡방 — 순서대로') + (by ? (EN ? ' (by ' + by + ')' : ' (' + by + '까지)') : '') + '</div><div class="ws-row">' +
           (WAS.length ? WAS.map(function (w) { return '<a class="btn wa ws1' + (w1 ? ' done' : '') + '" data-ws1="1" target="_blank" rel="noopener" href="' + esc(w.u) + '">' + WA_SVG + '① ' + L.waBtn + (WAS.length > 1 ? ' — ' + esc(w.n) : '') + '<i class="ws-ck">✓</i></a>'; }).join('') : '<span class="btn wa dis">' + WA_SVG + '① ' + L.waBtn + ' (' + L.tba + ')</span>') +
@@ -860,8 +863,8 @@
           '<p class="ws-n">' + (w2 ? '✅ ' + (EN ? 'Joined and greeting sent.' : '입장하고 인사말까지 보냈어요.') : w1 ? (EN ? 'Now tap ② — the group you just joined is at the top of the share list.' : '이제 ②를 누르세요 — 공유창 맨 위에 방금 들어간 방이 있어요.') + ' <button type="button" class="lnk" data-ws2done="1">' + (EN ? 'Already sent it' : '이미 보냈어요') + '</button>' : (EN ? 'Join first with ①, then send the greeting with ②.' : '①로 먼저 방에 들어간 뒤 ②로 인사말을 보내요.')) + '</p></div>'; })() +
       (K.season ? '<a class="btn season" target="_blank" rel="noopener" href="' + esc(K.season) + '">🌸 ' + L.season + '</a>' : '') +
       (K.halal ? '<a class="btn halal' + (K.season ? '' : ' wide2') + '" target="_blank" rel="noopener" href="' + esc(halalUrl(K.halal, D)) + '">🕌 ' + L.halal + '</a>' : '') +
-      (D.expect && D.expect.length ? '<a class="btn red wide2 stlbtn" id="stlbtn" href="#s-settle" data-gosettle="1">' + stlLabel(D) + '</a>' : SET.map(function (x) { return '<a class="btn red wide2" target="_blank" rel="noopener" href="' + esc(x.u) + '">🧾 ' + L.settle + (x.n ? ' — ' + esc(x.n) : '') + '</a>'; }).join('')) + '</div>' +
-      '<p class="hint linkhint">' + (K.hint && !ENDED ? esc(K.hint) + '<br>' : '') + (ENDED ? '' : HO ? L.greetHintHo : L.greetHint) + (WAS.length > 1 ? '<br>' + L.waTwo : '') + (SET.length > 1 ? '<br>' + L.settleTwo : '') + '</p>';
+      (D.expect && D.expect.length ? (ENDED ? '' : '<a class="btn red wide2 stlbtn" id="stlbtn" href="#s-settle" data-gosettle="1">' + stlLabel(D) + '</a>') : ENDED && SET.length < 2 ? '' : SET.map(function (x) { return '<a class="btn red wide2" target="_blank" rel="noopener" href="' + esc(x.u) + '">🧾 ' + L.settle + (x.n ? ' — ' + esc(x.n) : '') + '</a>'; }).join('')) + '</div>' +
+      '<p class="hint linkhint">' + (K.hint && !ENDED && !(STARTED && !HO) ? esc(K.hint) + '<br>' : '') + (ENDED || (STARTED && !HO) ? '' : HO ? L.greetHintHo : L.greetHint) + (WAS.length > 1 ? '<br>' + L.waTwo : '') + (SET.length > 1 ? '<br>' + L.settleTwo : '') + '</p>';
     // 2026-12-16 대표: FlightStats는 앞뒤 3일만 조회됨 → 그 전에는 링크 대신 'M/D부터 추적 가능' 안내 (눌러서 DATE IS OUT OF RANGE 뜨지 않게)
     function fsLink(u, dstr) {
       var p = String(dstr || '').split('-'), dt = p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null;
@@ -870,21 +873,25 @@
       return '<a class="lnk" target="_blank" rel="noopener" href="' + esc(u) + '">' + L.track + '</a>';
     }
     // 항공
-    h += '<h2 id="s-fl">' + L.flights + '</h2>';
+    h += '<h2 id="s-fl">' + L.flights + '</h2><div class="flbox">';
+    var FT = TODAY(), FT1 = addD(FT, 1), FD = (D.flights || []).map(function (f) { return f.date || ''; }), FNX = TODAY() < (((D.days || [])[0] || {}).d || '') ? (FD.filter(function (x) { return x >= FT; }).sort()[0] || '') : ''; // 투어 전에는 첫 편
+    var MORE = '<button type="button" class="lnk minmore" data-minmore="1">' + (EN ? 'Details ▾' : '자세히 ▾') + '</button>';
     (D.flights || []).forEach(function (f) {
       var icn = f.ap === 'ICN', m = (f.no || '').match(/^([A-Z0-9]{2})(\d+)/i), ymd = (f.date || '').split('-');
       var fs = m ? 'https://www.flightstats.com/v2/flight-tracker/' + m[1] + '/' + m[2] + '?year=' + ymd[0] + '&month=' + (+ymd[1]) + '&date=' + (+ymd[2]) : '';
-      h += '<div class="card"><div class="fl"><b>' + esc(f.no) + '</b><span class="dir">' + (f.dir === 'A' ? L.in : L.out) + ' · ' + esc(f.ap) + '</span><div class="when">' + esc(f.when) + '</div>' + (f.sub ? '<div class="sub">' + esc(f.sub) + '</div>' : '') + '</div>' +
+      var fmin = !!f.date && !(f.date === FT || f.date === FT1 || f.date === FNX); // 오늘·내일 편, 투어 전에는 첫 편만 펼침 (날짜 없는 자료는 접지 않음)
+      h += '<div class="card flc' + (fmin ? ' min' : '') + '" data-fd="' + esc(f.date || '') + '"><div class="fl"><b>' + esc(f.no) + '</b><span class="dir">' + (f.dir === 'A' ? L.in : L.out) + ' · ' + esc(f.ap) + '</span><div class="when">' + esc(f.when) + '</div>' + (f.sub ? '<div class="sub">' + esc(f.sub) + '</div>' : '') + '</div>' +
         (f.pnr ? '<p class="pnr">PNR <b>' + esc(f.pnr) + '</b>' + cpBtn(f.pnr) + (f.airline ? ' · ' + esc(f.airline) : '') + '</p>' : '') +
         (icn ? '<div class="live" data-f="' + esc(f.no + '|' + (f.date || '').replace(/-/g, '') + '|' + f.dir + '|' + (f.time || '').replace(':', '')) + '"><div><small>' + L.sched + '</small><span>' + esc(f.time) + '</span></div><div><small>' + L.est + '</small><span class="est">—</span></div><div><small>' + L.term + '</small><span class="term">' + esc(f.term || '—') + '</span></div><div><small>' + (f.dir === 'A' ? L.exit : L.counter) + '</small><span class="exit">—</span></div></div><span class="st na">' + L.checking + '</span>' : '<span class="st na">' + esc(f.ap) + L.fsOnly + '</span>') +
         (f.note ? '<p class="hint" style="margin-top:8px">' + esc(f.note) + '</p>' : '') +
-        (fs ? fsLink(fs, f.date) : '') + (f.dir === 'A' && K.sign ? '<a class="lnk" target="_blank" rel="noopener" href="' + esc(K.sign) + '">🪧 ' + L.sign + '</a>' : '') + '</div>';
+        (fs ? fsLink(fs, f.date) : '') + (f.dir === 'A' && K.sign ? '<a class="lnk" target="_blank" rel="noopener" href="' + esc(K.sign) + '">🪧 ' + L.sign + '</a>' : '') + (fmin ? MORE : '') + '</div>';
     });
+    h += '</div>' + TOPNOW;
     // 호텔 (체크인 순서대로 카드 여러 장)
     if (D.hotels && D.hotels.length) {
       h += '<h2 id="s-ht">' + L.hotel + '</h2>';
       D.hotels.forEach(function (ht) {
-        h += '<div class="card ht"><b class="n">' + esc(ht.name) + '</b>' + (ht.en ? '<span class="en">' + esc(ht.en) + '</span>' : '') + '<dl class="kv">' +
+        h += '<div class="card ht' + (ENDED ? ' min' : '') + '"><b class="n">' + esc(ht.name) + '</b>' + (ht.en ? '<span class="en">' + esc(ht.en) + '</span>' : '') + (ENDED ? MORE : '') + '<dl class="kv">' +
           (ht.booking ? '<dt>' + L.booking + '</dt><dd><b>' + esc(ht.booking) + '</b> ' + cpBtn(ht.booking) + '</dd>' : '') +
           (ht.checkin ? '<dt>' + L.checkin + '</dt><dd>' + esc(ht.checkin) + '</dd>' : '') + (ht.checkout ? '<dt>' + L.checkout + '</dt><dd>' + esc(ht.checkout) + '</dd>' : '') +
           (ht.breakfast ? '<dt>' + L.bf + '</dt><dd>' + esc(ht.breakfast) + '</dd>' : '') + (ht.rooms ? '<dt>' + L.rooms + '</dt><dd>' + nl(ht.rooms) + '</dd>' : '') + (ht.pay ? '<dt>' + L.pay + '</dt><dd>' + esc(ht.pay) + '</dd>' : '') +
@@ -905,6 +912,7 @@
       h += '<details class="day" id="d-' + esc(d.d) + '" data-d="' + esc(d.d) + '" data-loc="' + esc(d.loc || D.loc || 'SEL') + '"><summary><span class="d" data-today="' + L.today + '">' + esc(d.label) + '</span><span class="s">' + esc(d.summary) + '</span><span class="ar">▶</span></summary><div class="body">' + depBox(D, d) +
         '<ul class="tl" data-d="' + esc(d.d) + '">' + (d.items || []).map(function (it, ii) { it = sbFix(it); return '<li data-i="' + ii + '" data-r="' + esc(it._r || (d.d + ':' + ii)) + '"' + (it.chg ? ' class="chg"' : '') + ((mealKey(it.text) && it.phone) || it.sb || (it.phone && /김밥|gimbap/i.test(it.text || '')) ? ' data-meal="1"' : '') + '>' + '' + '<span class="tm">' + esc(it.tm || '') + '</span><span>' + esc(it.text) + (it.chg ? ' <span class="chgb" title="' + (EN ? 'changed by guide' : '가이드가 변경') + '">✎</span>' : '') + (it.cnote ? '<span class="x cnote">📝 ' + esc(it.cnote) + '</span>' : '') + who(it, d) + (it.x ? '<span class="x">' + nl(it.x).replace(/\*\*(.+?)\*\*/g, '<b class="imp">$1</b>') + '</span>' : '') + (it.sb ? sbHtml() : '') + vvHtml(it, d) + (it.jt && d.joint ? jointHtml(d.joint, d, it.jt, it) : '') + '</span></li>'; }).join('') + '</ul>' +
         (D.reorder ? '<div class="reo"><button type="button" class="rbtn" data-reo="' + esc(d.d) + '">✏️ ' + (EN ? 'Change order' : '순서 바꾸기') + '</button><span class="rst" data-rst="' + esc(d.d) + '"></span></div>' : '') +
+        (d.pray !== false ? '<div class="pray" data-pray="' + esc(d.d) + '" data-loc="' + esc(d.loc || D.loc || 'SEL') + '"><span class="i">☪️</span><div><b>' + L.pray + '</b> <span class="cd" data-cd></span>' + prayHtml(d) + '<div class="tm" data-tm></div></div></div>' : '') +
         '<div class="row"><span class="i">🍽</span><div class="meal">' + mealSpan(0, 'b') + mealSpan(1, 'l') + mealSpan(2, 'd') + '</div></div>' +
         (d.move ? '<div class="row"><span class="i">🚐</span><div>' + esc(d.move) + who(d.moveWho, d) + (d.moveSub ? '<br><span class="x">' + esc(d.moveSub) + '</span>' : '') + '</div></div>' : '') +
         (d.stay ? '<div class="row"><span class="i">🏨</span><div>' + esc(d.stay) + '</div></div>' : '') +
@@ -912,8 +920,7 @@
         (d.notes && d.notes.length ? '<div class="row"><span class="i">📝</span><div>' + d.notes.map(function (n) { return '<div style="margin-bottom:4px">' + esc(n) + '</div>'; }).join('') + '</div></div>' : '') +
         (d.warn ? '<div class="warn">' + esc(d.warn) + '</div>' : '') +
         (d.chips && d.chips.length ? '<div class="chips">' + d.chips.map(function (c) { return '<span' + (c.s ? ' class="s"' : '') + '>' + esc(c.text || c) + '</span>'; }).join('') + '</div>' : '') +
-        (d.pray !== false ? '<div class="pray" data-pray="' + esc(d.d) + '" data-loc="' + esc(d.loc || D.loc || 'SEL') + '"><span class="i">☪️</span><div><b>' + L.pray + '</b> <span class="cd" data-cd></span>' + prayHtml(d) + '<div class="tm" data-tm></div></div></div>' : '') +
-        '</div></details>';
+                '</div></details>';
     });
     // 전체 메모
     // 정산 칸은 일정 아래에 따로 두지 않음 — 맨 위 「정산하기」 버튼 하나로 (12/19 대표)
@@ -936,8 +943,10 @@
     var ymd = TODAY(); todayFirst(); if (CUR.expect) rcPull();
     var days = [].slice.call(document.querySelectorAll('.day')), hit = null;
     days.forEach(function (d) { if (d.dataset.d === ymd) { d.open = true; d.classList.add('today'); hit = d; } });
-    if (!hit && days.length) { var up = days.filter(function (d) { return d.dataset.d >= ymd; })[0] || days[0]; up.open = true; }
-    else if (hit) setTimeout(function () { hit.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+    if (!hit && days.length) { var up = days.filter(function (d) { return d.dataset.d >= ymd; })[0]; if (up) up.open = true; } // 투어가 끝난 뒤에는 펼치지 않음
+    else if (hit) setTimeout(function () { (document.getElementById('s-links') || hit).scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+    // 투어 전에는 「전체 메모」를 오늘 카드 바로 밑으로 (읽고 시작하도록)
+    (function () { var mh = document.getElementById('s-memo'), nw = document.querySelector('.now'), d0 = days[0] && days[0].dataset.d; if (mh && nw && d0 && ymd < d0) { var mc = mh.nextElementSibling; nw.after(mh); if (mc) mh.after(mc); } })();
     // 날씨 (지역별 1회 조회) — 날짜 옆에 아이콘·기온·강수
     var locs = {}; days.forEach(function (d) { var p = d.querySelector('.pray'); locs[(p && p.dataset.loc) || d.dataset.loc || 'SEL'] = 1; });
     Object.keys(locs).forEach(function (loc) { weather(loc).then(function (W) { if (loc === (CUR.loc || 'SEL')) { var los = [], his = []; days.forEach(function (d) { var w = W[d.dataset.d]; if (w) { los.push(w.lo); his.push(w.hi); } }); if (los.length) { WXR = { lo: Math.min.apply(null, los), hi: Math.max.apply(null, his) }; var gb = document.querySelector('.btn.greet'); if (gb) gb.dataset.greet = (CUR.greet || {}).handover ? greet(CUR) : greet3(CUR); } } days.forEach(function (d) { var p = d.querySelector('.pray'); var l = (p && p.dataset.loc) || d.dataset.loc || 'SEL'; if (l !== loc) return; var w = W[d.dataset.d]; if (!w) return; var el = d.querySelector('summary .d'); if (!el || el.querySelector('.wx')) return; var sp = document.createElement('span'); sp.className = 'wx'; sp.textContent = wxIcon(w.c) + ' ' + w.lo + '°/' + w.hi + '°' + (w.mm > 0 ? ' · ' + w.mm + 'mm' : (w.pp >= 40 ? ' · ' + (EN ? 'rain ' : '비 ') + w.pp + '%' : '')); el.appendChild(sp); }); }); });

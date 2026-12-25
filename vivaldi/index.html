@@ -1,10 +1,11 @@
-<!doctype html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
+<!DOCTYPE html>
+
+<html lang="ko"><head><meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="noindex,nofollow" name="robots"/>
 <title>비발디 스키투어 진행 방법 (26/27) — ARBA 투어지침서</title>
-<link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link href="/img/favicon.png" rel="icon" type="image/png"/>
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet"/>
 <style>
 :root{--red:#BE1E2D;--fg:#1C1716;--mut:#6B6360;--line:#E7E1DE;--bg:#FAF7F5;--card:#fff;--green:#1F7A4D;--amber:#8A5A00;--amber-bg:#FFF4D6;--blue:#1A5FD0;--blue-bg:#EAF1FF;--pink-bg:#FFF0F2;--soft:#F7F4F2}
 @media (prefers-color-scheme:dark){:root{--fg:#F3EDEA;--mut:#B5ABA7;--line:#3a3331;--bg:#171313;--card:#221d1c;--blue:#8FB4FF;--blue-bg:#1f2a40;--pink-bg:#3a1f23;--amber-bg:#3a2e12;--amber:#F3D08A;--soft:#2a2423;--green:#6FCB9B}}
@@ -67,84 +68,104 @@ details .in{padding:0 14px 14px}
 body.k-group [data-k="p"],body.k-private [data-k="g"]{display:none!important}
 body.l-inc [data-l="exc"],body.l-exc [data-l="inc"]{display:none!important}
 .case{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:8px 0 2px;font-size:14px;line-height:1.55}.case b.h{display:block;margin-bottom:2px}
+
+/* ---- 2026-12-25 글을 줄인 화면 (대표 승인): 할 일은 한 줄씩(누르면 설명) · 입력칸 두 개를 위로 · 수수료는 판매 수량 칸 한 곳 · 나머지는 접기 ---- */
+.pay1{margin:0 2px 2px;font-size:14px;line-height:1.5;word-break:keep-all}
+.sgr{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.sgr:first-child{border-top:0}
+.sgl{flex:1;font-size:14.5px;line-height:1.35;word-break:keep-all}
+.sgl small{display:block;margin-top:1px;font-size:12.5px;color:var(--mut)}
+.sgl small b{color:var(--green);font-weight:700}
+ol.steps li{padding:3px 0 3px 34px}
+ol.steps li::before{top:6px}
+details.sd{background:none;border:0;border-radius:0;margin:0}
+details.sd summary{padding:5px 0;font-size:14.5px;font-weight:400;line-height:1.45;align-items:flex-start;gap:8px;word-break:keep-all}
+details.sd summary b{font-weight:800}
+.sh{color:var(--mut);font-size:13.5px;margin-left:4px}
+details.sd .sb{padding:0 0 8px;font-size:13.5px;line-height:1.55}
+details.fold{background:var(--soft);border:0;border-radius:10px;margin:10px 0 0}
+details.fold summary{padding:10px 12px;font-size:14px}
+details.fold>ul,details.fold>p,details.fold>div{margin:0 12px;padding-bottom:10px}
+details.fold>ul{padding-left:18px}
+details.fold .say{background:var(--card);margin-top:0}
 </style></head><body>
-<div class="wrap">
-<header><div class="t">ARBA TRAVEL KOREA · 가이드용</div><h1>⛷ 비발디 스키투어 진행 방법</h1><p>26/27 시즌 (12/1 ~ 3/1) · <span id="kindtxt">단체 투어</span> 안내</p><div class="sw"><button type="button" data-kind="group">단체</button><button type="button" data-kind="private">프라이빗</button></div></header>
-
-<div class="key">
-  <div class="co"><b>💳 법인카드로 결제</b><b>옵션 A.</b> 렌탈+무빙워크 · 스키복 · 헬멧 (사전 &amp; 현장 신청)<br><b>옵션 B.</b> 스노위랜드 (사전 &amp; 현장 신청)<br>→ 현장 신청으로 받은 현금은 투어 뒤 회사로 입금</div>
-  <div class="me"><b>🎁 가이드님 수수료</b><b>현장 신청</b> 손님 스키복 렌탈 1인 <b>12,000원</b> + 강산스키 판매 물품(장갑·바라클라바 등)<br>→ 매장 → 회사 → 확인 후 <b>일비와 함께 입금</b></div>
-</div>
-
+<!-- 2026-12-25 대표 승인: 글을 줄인 화면. 예전 긴 화면은 저장소 커밋 01c16e8 의 vivaldi/index.html --><div class="wrap">
+<header><div class="t">ARBA TRAVEL KOREA · 가이드용</div><h1>⛷ 비발디 스키투어 진행 방법</h1><p>26/27 시즌 (12/1 ~ 3/1) · <span id="kindtxt">단체 투어</span> 안내</p><div class="sw"><button data-kind="group" type="button">단체</button><button data-kind="private" type="button">프라이빗</button></div></header>
+<p class="pay1">💳 결제는 모두 <b>법인카드</b> · 현장 신청으로 받은 <b class="imp">현금</b>은 투어 뒤 회사로 입금</p>
 <h2>📋 순서대로 하면 됩니다</h2>
 <div class="card">
-  <div class="when">전날까지</div>
-  <ol class="steps">
-    <li data-k="g"><b>신청자 확인</b> — 사전 신청자는 Final 명단(네임리스트)에 적혀 있습니다. 인솔자와 명단을 같이 확인하세요. <span class="x">사전 신청 인원은 아래 계산기에 미리 들어가 있습니다.</span></li>
-    <li data-k="p"><b>포함 인원 확인</b> — 견적에 포함된 인원은 아래 계산기 <b>사전 신청</b> 칸에 미리 들어가 있습니다. 손님과 한 번 확인하세요.</li>
-    <li data-k="g"><b>현장 신청 받기</b> — 왓츠앱방에 아래 요금을 안내하고, 신청자에게 <b class="imp">현금</b>을 받아 보관합니다.</li>
-    <li data-k="p"><b>추가 신청 받기</b> — 포함되지 않은 손님이 원하면 아래 요금을 안내하고 <b class="imp">현금</b>을 받아 보관합니다. <span class="x">원하는 손님이 없으면 넘어갑니다.</span></li>
-    <li><b>강산스키에 예약 연락</b> — 방문 시간·스키 인원을 한진 이사님께 미리 알립니다. <span class="x" data-k="p">스키 손님이 없으면 넘어갑니다.</span></li>
-    <li data-k="g"><b>점심 신촌버거 주문</b> — 에버랜드 갈 때와 똑같이, 가이드님이 연락해 같은 장소·시간에 배달받습니다.</li>
-    <li data-k="p"><b>점심</b> — 신촌버거는 주문하지 않습니다. 스노위랜드는 올라가면 <b class="imp">할랄 음식이 없으니</b> 손님께 미리 알려 주세요.
+<div class="when">전날까지</div>
+<ol class="steps">
+<li data-k="g"><details class="sd"><summary><span><b>신청자 확인</b><span class="sh">명단을 인솔자와 확인</span></span></summary><div class="sb">사전 신청자는 Final 명단(네임리스트)에 적혀 있습니다. 인솔자와 명단을 같이 확인하세요. <span class="x">사전 신청 인원은 아래 계산기에 미리 들어가 있습니다.</span></div></details></li>
+<li data-k="p"><details class="sd"><summary><span><b>포함 인원 확인</b><span class="sh">손님과 한 번 확인</span></span></summary><div class="sb">견적에 포함된 인원은 아래 계산기 <b>사전 신청</b> 칸에 미리 들어가 있습니다. 손님과 한 번 확인하세요.</div></details></li>
+<li data-k="g"><details class="sd"><summary><span><b>현장 신청 받기</b><span class="sh">요금 안내 후 현금으로 받기</span></span></summary><div class="sb">왓츠앱방에 아래 요금을 안내하고, 신청자에게 <b class="imp">현금</b>을 받아 보관합니다.</div></details></li>
+<li data-k="p"><details class="sd"><summary><span><b>추가 신청 받기</b><span class="sh">원하는 손님만 · 현금</span></span></summary><div class="sb">포함되지 않은 손님이 원하면 아래 요금을 안내하고 <b class="imp">현금</b>을 받아 보관합니다. <span class="x">원하는 손님이 없으면 넘어갑니다.</span></div></details></li>
+<li><details class="sd"><summary><span><b>강산스키에 예약 연락</b><span class="sh">방문 시간 · 스키 인원</span></span></summary><div class="sb">방문 시간·스키 인원을 한진 이사님께 미리 알립니다. <span class="x" data-k="p">스키 손님이 없으면 넘어갑니다.</span></div></details></li>
+<li data-k="g"><details class="sd"><summary><span><b>점심 신촌버거 주문</b><span class="sh">에버랜드 때와 같게 배달</span></span></summary><div class="sb">에버랜드 갈 때와 똑같이, 가이드님이 연락해 같은 장소·시간에 배달받습니다.</div></details></li>
+<li data-k="p"><details class="sd"><summary><span><b>점심</b><span class="sh">할랄 음식 없음 — 미리 안내</span></span></summary><div class="sb">신촌버거는 주문하지 않습니다. 스노위랜드는 올라가면 <b class="imp">할랄 음식이 없으니</b> 손님께 미리 알려 주세요.
       <div class="case" data-l="exc"><b class="h">점심 불포함 (손님 결제)</b>비발디에 도착하면 올라가기 전에 <b>포장해서 가지고 올라가시도록</b> 안내합니다. 포장이 싫으시면 언제든 내려와 식당에서 직접 결제하고 드시면 됩니다.</div>
-      <div class="case" data-l="inc"><b class="h">점심 포함 (법인카드)</b>손님과 상의해 <b>케밥 포장</b>(이태원 24시간 케밥집, 출발 전 픽업) 또는 비발디 안 <b>동문익스프레스</b>에서 결제해 드립니다.</div></li>
-    <li><b>여행사 확인증</b> — <b class="imp">반드시 종이로 출력해서 가져가야 합니다.</b> 휴대폰 화면·메일로는 발권되지 않습니다 (비발디파크 확인 12/4). 아래 버튼에서 인원을 넣고 확인증을 열어 <b>전날까지 인쇄</b>해 두세요 (집·호텔 프런트·편의점 출력).</li>
-  </ol>
-  <div class="when" style="margin-top:12px">당일</div>
-  <ol class="steps" style="counter-reset:s 5">
-    <li data-k="g"><b>출발</b> — 스키 손님이 있으면 호텔 07:30, 없으면 08:00. 출발 전 날씨 확인.</li>
-    <li data-k="p"><b>출발</b> — 지침서의 출발 시간대로 (정해진 시간이 없으면 스키 손님이 있을 때 07:30, 없을 때 08:00을 권합니다). 출발 전 날씨 확인.</li>
-    <li><b>강산스키</b> — 스키 손님 스키복·헬멧 대여 (법인카드). <span class="x">스키 손님이 없으면 들르지 않아도 됩니다.</span></li>
-    <li data-k="g"><b>비발디 매표소</b> — <b>출력해 온 확인증(종이)</b>을 내고 <b>렌탈+무빙워크</b>·<b>스노위랜드</b>를 법인카드로 발권. <b>15명당 1명 무료(COMP)</b>를 꼭 물어보세요 (스키·스노위랜드 따로 계산).</li>
-    <li data-k="p"><b>비발디 매표소</b> — <b>출력해 온 확인증(종이)</b>을 내고 <b>렌탈+무빙워크</b>·<b>스노위랜드</b>를 법인카드로 발권합니다.</li>
-    <li><b>기도실 안내</b> → 아래 🕌 기도실 칸에서 길 안내를 손님 왓츠앱방에 보내기 (올해는 세이지 Ⅰ만).</li>
-    <li data-k="g"><b>서울 복귀</b> — 비발디에서 15:00 이후 출발.</li>
-    <li data-k="p"><b>서울 복귀</b> — 정해진 출발 시간은 없습니다. <b>하루 10시간 기준</b> 안에서 서울에 돌아오면 됩니다. 손님이 저녁을 서울에서 먹지 않고 더 머물고 싶어 하면 그렇게 하셔도 됩니다.</li>
-  </ol>
-  <div class="when" style="margin-top:12px">투어가 끝나면</div>
-  <ol class="steps" style="counter-reset:s 10">
-    <li data-k="g"><b>현장 신청 현금 전액</b>을 회사 계좌로 입금 (한복과 같은 방식).</li>
-    <li data-k="p"><b>현장에서 받은 현금</b>이 있으면 전액 회사 계좌로 입금 (한복과 같은 방식).</li>
-    <li data-k="g">정산하기에 <b>영수증</b> 올리기 — 매표소·강산스키는 <b>입장료</b>로, 신촌버거는 <b>식대</b>에 합산.</li>
-    <li data-k="p">정산하기에 <b>영수증</b> 올리기 — 매표소·강산스키는 <b>입장료</b>로, 점심이 포함인 팀의 점심 영수증은 <b>식대</b>로.</li>
-  </ol>
+<div class="case" data-l="inc"><b class="h">점심 포함 (법인카드)</b>손님과 상의해 <b>케밥 포장</b>(이태원 24시간 케밥집, 출발 전 픽업) 또는 비발디 안 <b>동문익스프레스</b>에서 결제해 드립니다.</div></div></details></li>
+<li><details class="sd"><summary><span><b>여행사 확인증</b><span class="sh"><b class="imp">꼭 종이로 출력</b> (전날까지)</span></span></summary><div class="sb"><b class="imp">반드시 종이로 출력해서 가져가야 합니다.</b> 휴대폰 화면·메일로는 발권되지 않습니다 (비발디파크 확인 12/4). 아래 버튼에서 인원을 넣고 확인증을 열어 <b>전날까지 인쇄</b>해 두세요 (집·호텔 프런트·편의점 출력).</div></details></li>
+</ol>
+<div class="when" style="margin-top:12px">당일</div>
+<ol class="steps" style="counter-reset:s 5">
+<li data-k="g"><details class="sd"><summary><span><b>출발</b><span class="sh">스키 있으면 07:30 · 없으면 08:00</span></span></summary><div class="sb">스키 손님이 있으면 호텔 07:30, 없으면 08:00. 출발 전 날씨 확인.</div></details></li>
+<li data-k="p"><details class="sd"><summary><span><b>출발</b><span class="sh">지침서 시간대로</span></span></summary><div class="sb">지침서의 출발 시간대로 (정해진 시간이 없으면 스키 손님이 있을 때 07:30, 없을 때 08:00을 권합니다). 출발 전 날씨 확인.</div></details></li>
+<li><details class="sd"><summary><span><b>강산스키</b><span class="sh">스키복·헬멧 대여 (법인카드)</span></span></summary><div class="sb">스키 손님 스키복·헬멧 대여 (법인카드). <span class="x">스키 손님이 없으면 들르지 않아도 됩니다.</span></div></details></li>
+<li data-k="g"><details class="sd"><summary><span><b>비발디 매표소</b><span class="sh">확인증 내고 발권 · <b class="imp">15명당 1명 무료</b></span></span></summary><div class="sb"><b>출력해 온 확인증(종이)</b>을 내고 <b>렌탈+무빙워크</b>·<b>스노위랜드</b>를 법인카드로 발권. <b>15명당 1명 무료(COMP)</b>를 꼭 물어보세요 (스키·스노위랜드 따로 계산).</div></details></li>
+<li data-k="p"><details class="sd"><summary><span><b>비발디 매표소</b><span class="sh">확인증 내고 발권</span></span></summary><div class="sb"><b>출력해 온 확인증(종이)</b>을 내고 <b>렌탈+무빙워크</b>·<b>스노위랜드</b>를 법인카드로 발권합니다.</div></details></li>
+<li><details class="sd"><summary><span><b>기도실 안내</b><span class="sh">길 안내를 왓츠앱방에 보내기</span></span></summary><div class="sb">아래 🕌 기도실 칸에서 길 안내를 손님 왓츠앱방에 보내기 (올해는 세이지 Ⅰ만).</div></details></li>
+<li data-k="g"><details class="sd"><summary><span><b>서울 복귀</b><span class="sh">15:00 이후 출발</span></span></summary><div class="sb">비발디에서 15:00 이후 출발.</div></details></li>
+<li data-k="p"><details class="sd"><summary><span><b>서울 복귀</b><span class="sh">10시간 안에서 자유롭게</span></span></summary><div class="sb">정해진 출발 시간은 없습니다. <b>하루 10시간 기준</b> 안에서 서울에 돌아오면 됩니다. 손님이 저녁을 서울에서 먹지 않고 더 머물고 싶어 하면 그렇게 하셔도 됩니다.</div></details></li>
+</ol>
+<div class="when" style="margin-top:12px">투어가 끝나면</div>
+<ol class="steps" style="counter-reset:s 10">
+<li data-k="g"><b>현장 신청 현금 전액</b>을 회사 계좌로 입금 (한복과 같은 방식).</li>
+<li data-k="p"><b>현장에서 받은 현금</b>이 있으면 전액 회사 계좌로 입금 (한복과 같은 방식).</li>
+<li data-k="g">정산하기에 <b>영수증</b> 올리기 — 매표소·강산스키는 <b>입장료</b>로, 신촌버거는 <b>식대</b>에 합산.</li>
+<li data-k="p">정산하기에 <b>영수증</b> 올리기 — 매표소·강산스키는 <b>입장료</b>로, 점심이 포함인 팀의 점심 영수증은 <b>식대</b>로.</li>
+</ol>
 </div>
-
 <h2>🧮 오늘 얼마 걷고, 얼마 결제하나</h2>
 <div class="card">
-  <div class="day"><input id="date" type="date"><span class="tag" id="daytag">날짜 선택</span></div>
-  <div class="cnt">
-    <span></span><label>사전 신청</label><label>현장 신청</label><label>COMP</label>
-    <b>A ⛷ 스키</b><input id="skiPre" inputmode="numeric" placeholder="0"><input id="skiOn" inputmode="numeric" placeholder="0"><input id="skiComp" inputmode="numeric" placeholder="0">
-    <b>B ☃️ 스노위랜드</b><input id="snowPre" inputmode="numeric" placeholder="0"><input id="snowOn" inputmode="numeric" placeholder="0"><input id="snowComp" inputmode="numeric" placeholder="0">
-  </div>
-  <p class="x" id="prenote" hidden style="margin:8px 2px 0"></p>
-  <div class="res" id="res"></div>
-  <div class="warn" id="special" hidden>⚠️ 이 날짜는 비발디 <b>별도 요금 기간</b>(크리스마스·연말·구정 연휴)입니다. 매표소 금액이 다를 수 있으니 회사에 먼저 확인하세요.</div>
-  <div class="btnrow"><a class="btn p" id="toconf" href="confirm/">📄 여행사 확인증 열기</a></div>
-  <p class="x" style="margin:8px 2px 0">COMP는 매표소에서 무료로 받은 인원입니다 (스키·스노위랜드 각각 15명당 1명, 사전·현장 인원 안에서 빼고 결제). 여기 넣은 인원(사전 + 현장)이 확인증에 그대로 들어가고, 인원이 바뀌면 숫자만 고치면 됩니다. 입력한 내용은 이 휴대폰에만 저장됩니다.</p>
+<div class="day"><input id="date" type="date"/><span class="tag" id="daytag">날짜 선택</span></div>
+<div class="cnt">
+<span></span><label>사전 신청</label><label>현장 신청</label><label>COMP</label>
+<b>A ⛷ 스키</b><input id="skiPre" inputmode="numeric" placeholder="0"/><input id="skiOn" inputmode="numeric" placeholder="0"/><input id="skiComp" inputmode="numeric" placeholder="0"/>
+<b>B ☃️ 스노위랜드</b><input id="snowPre" inputmode="numeric" placeholder="0"/><input id="snowOn" inputmode="numeric" placeholder="0"/><input id="snowComp" inputmode="numeric" placeholder="0"/>
 </div>
-
+<p class="x" hidden="" id="prenote" style="margin:8px 2px 0"></p>
+<div class="res" id="res"></div>
+<div class="warn" hidden="" id="special">⚠️ 이 날짜는 비발디 <b>별도 요금 기간</b>(크리스마스·연말·구정 연휴)입니다. 매표소 금액이 다를 수 있으니 회사에 먼저 확인하세요.</div>
+<div class="btnrow"><a class="btn p" href="confirm/" id="toconf">📄 여행사 확인증 열기</a></div>
+<details class="fold"><summary>COMP · 입력 안내</summary><p class="x" style="margin:8px 2px 0">COMP는 매표소에서 무료로 받은 인원입니다 (스키·스노위랜드 각각 15명당 1명, 사전·현장 인원 안에서 빼고 결제). 여기 넣은 인원(사전 + 현장)이 확인증에 그대로 들어가고, 인원이 바뀌면 숫자만 고치면 됩니다. 입력한 내용은 이 휴대폰에만 저장됩니다.</p></details>
+</div><h2 id="skig">🧾 강산스키 판매 수량 보내기 <span class="x">(매장 나오기 전에)</span></h2><div class="card" id="skigc">
+<p style="margin:0 0 8px;font-size:14px">매장 <b>판매 신청서</b>를 보고 직접 센 수량을 넣어 주세요. 매장 숫자와 맞으면 수수료를 <b>일비와 함께 입금</b>합니다 (매장에서 직접 받지 않음 · 다르면 바로 알려 드립니다). 빈칸은 0입니다.</p>
+<div id="sgf"></div>
+<label style="display:block;margin-top:8px;font-size:13.5px;font-weight:700">📷 판매 신청서 사진 (있으면 함께)<input accept="image/*" id="sgph" style="min-height:0;border:0;padding:6px 0" type="file"/></label>
+<label id="sgpinw" style="display:block;margin-top:6px;font-size:13.5px;font-weight:700">가이드님 휴대폰 번호 뒤 4자리<input id="sgpin" inputmode="numeric" maxlength="4" placeholder="0000"/></label>
+<div class="btnrow"><button class="btn p" id="sggo" type="button">수량 보내기</button></div>
+<div id="sgm" style="font-size:14px;margin-top:8px"></div>
+</div>
 <h2>💵 손님께 받는 요금 (현장 신청)</h2>
 <div class="card">
-  <table>
-    <tr><th>상품</th><th>1인 (성인·아동 같음)</th></tr>
-    <tr><td><b>옵션 A · 스키 올인원</b><div class="x">초급 무빙워크 + 스키 장비 + 스키복 상하의 + 헬멧 (풀세트로만 판매)</div></td><td><b>120,000원</b></td></tr>
-    <tr><td><b>옵션 B · 스노위랜드</b><div class="x">종일권</div></td><td><b>50,000원</b></td></tr>
-  </table>
-  <ul>
-    <li>현장 신청은 <b class="imp">가이드님께 현금</b>으로만 받습니다. 결제는 가이드님이 법인카드로 합니다.</li>
-    <li><b>사전 예약가는 한국 출발 전에 결제한 손님만</b> 가능합니다. 한국에 온 뒤 말레이시아로 송금하겠다는 요청은 받지 않습니다 → 현장 요금으로 안내.</li>
-    <li>손님이 "미리 냈는데 명단에 없다"고 하면 본사 누락일 수 있으니 <b>회사에 바로 확인</b>하세요 (이 경우만 예외).</li>
-    <li>옵션 A는 <b>풀세트로만</b> 가이드님이 한꺼번에 현금으로 걷어 투어 뒤 회사로 입금합니다 (한복과 같은 방식).</li>
-    <li><b class="imp">가이드님께 신청하지 않는 손님</b>은 스키복·헬멧은 강산스키 카운터에서, 무빙워크·스키 장비는 매표소 <b>일반 창구</b>에서 본인이 직접 결제합니다. 이 경우 <b>가이드님의 장비 착용·기본 교육 도움은 포함되지 않고</b>, 일반 창구는 여행사 창구와 위치가 다르며 줄이 더 길 수 있다고 미리 알려주세요.</li>
-    <li><b>스키복만 빌리거나 장갑만 사는 손님</b>은 강산스키 카운터에서 본인이 직접 결제합니다. 스키복 상하의 렌탈은 <b>현금 30,000원 · 카드 33,000원</b>, 스키 바지만 렌탈은 <b>15,000원</b>입니다.</li>
-    <li>장갑은 포함이 아닙니다. 강산스키에서 손님이 직접 삽니다.</li>
-    <li><b class="imp">초급은 무빙워크만</b> 탑니다 (리프트 아님). 타다가 잘 탄다고 중급으로 옮길 수 없습니다 — 신청 받을 때 미리 설명해 주세요.</li>
-    <li><b class="imp">스노보드·중급(리프트)은 판매하지 않습니다.</b> 원하는 손님은 현금을 받지 말고, 본인이 매표소에서 직접 결제하고 따로 타도록 안내합니다 (가이드님이 초급·중급을 오갈 수 없고, 전문 강습은 2시간에 20~30만원).</li>
-  </ul>
-  <div class="say" id="say">Vivaldi Park options (pay to the guide in cash – KRW, same price for adults and children)
+<table>
+<tr><th>상품</th><th>1인 (성인·아동 같음)</th></tr>
+<tr><td><b>옵션 A · 스키 올인원</b><div class="x">초급 무빙워크 + 스키 장비 + 스키복 상하의 + 헬멧 (풀세트로만 판매)</div></td><td><b>120,000원</b></td></tr>
+<tr><td><b>옵션 B · 스노위랜드</b><div class="x">종일권</div></td><td><b>50,000원</b></td></tr>
+</table>
+<details class="fold"><summary>이럴 때는 이렇게 (9가지)</summary><ul>
+<li>현장 신청은 <b class="imp">가이드님께 현금</b>으로만 받습니다. 결제는 가이드님이 법인카드로 합니다.</li>
+<li><b>사전 예약가는 한국 출발 전에 결제한 손님만</b> 가능합니다. 한국에 온 뒤 말레이시아로 송금하겠다는 요청은 받지 않습니다 → 현장 요금으로 안내.</li>
+<li>손님이 "미리 냈는데 명단에 없다"고 하면 본사 누락일 수 있으니 <b>회사에 바로 확인</b>하세요 (이 경우만 예외).</li>
+<li>옵션 A는 <b>풀세트로만</b> 가이드님이 한꺼번에 현금으로 걷어 투어 뒤 회사로 입금합니다 (한복과 같은 방식).</li>
+<li><b class="imp">가이드님께 신청하지 않는 손님</b>은 스키복·헬멧은 강산스키 카운터에서, 무빙워크·스키 장비는 매표소 <b>일반 창구</b>에서 본인이 직접 결제합니다. 이 경우 <b>가이드님의 장비 착용·기본 교육 도움은 포함되지 않고</b>, 일반 창구는 여행사 창구와 위치가 다르며 줄이 더 길 수 있다고 미리 알려주세요.</li>
+<li><b>스키복만 빌리거나 장갑만 사는 손님</b>은 강산스키 카운터에서 본인이 직접 결제합니다. 스키복 상하의 렌탈은 <b>현금 30,000원 · 카드 33,000원</b>, 스키 바지만 렌탈은 <b>15,000원</b>입니다.</li>
+<li>장갑은 포함이 아닙니다. 강산스키에서 손님이 직접 삽니다.</li>
+<li><b class="imp">초급은 무빙워크만</b> 탑니다 (리프트 아님). 타다가 잘 탄다고 중급으로 옮길 수 없습니다 — 신청 받을 때 미리 설명해 주세요.</li>
+<li><b class="imp">스노보드·중급(리프트)은 판매하지 않습니다.</b> 원하는 손님은 현금을 받지 말고, 본인이 매표소에서 직접 결제하고 따로 타도록 안내합니다 (가이드님이 초급·중급을 오갈 수 없고, 전문 강습은 2시간에 20~30만원).</li>
+</ul></details>
+<details class="fold"><summary>손님께 보낼 영어 안내문 보기</summary><div class="say" id="say">Vivaldi Park options (pay to the guide in cash – KRW, same price for adults and children)
 
 ⛷ Option A. Ski All-in-One: KRW 120,000 per person
 Beginner moving-walk ticket + ski equipment + ski clothes rental + helmet rental (full set only)
@@ -156,112 +177,107 @@ Beginner moving-walk ticket + ski equipment + ski clothes rental + helmet rental
 ☃️ Option B. Snowyland (full day): KRW 50,000 per person
 
 Gloves are not included – you can buy them at the rental shop.
-Please tell me by tonight which option you would like 🙏</div>
-  <button class="copy" id="copy">📋 왓츠앱 안내문 복사</button>
+Please tell me by tonight which option you would like 🙏</div></details>
+<button class="copy" id="copy">📋 왓츠앱 안내문 복사</button>
 </div>
-
 <h2>🎿 강산스키 (스키복·헬멧)</h2>
 <div class="card">
-  <div style="font-size:14.5px;line-height:1.55"><b>한진 이사</b> · 010-4780-6129 · 매장 033-435-5999<br>강원 홍천군 서면 팔봉리 888 <span class="x">— 올해 새로 연 렌탈샵, 단체·프라이빗 모두 여기로</span></div>
-  <div class="btnrow">
-    <a class="btn" href="tel:01047806129">📞 전화</a>
-    <a class="btn" id="shopsms" href="sms:01047806129">💬 예약 문자</a>
-    <a class="btn" target="_blank" rel="noopener" href="https://map.naver.com/p/search/%EA%B0%95%EC%9B%90%20%ED%99%8D%EC%B2%9C%EA%B5%B0%20%EC%84%9C%EB%A9%B4%20%ED%8C%94%EB%B4%89%EB%A6%AC%20888">📍 지도</a>
-  </div>
-  <table style="margin-top:12px">
-    <tr><th>ARBA 전용 요금</th><th>금액</th><th>가이드 수수료</th></tr>
-    <tr><td><b>스키복 + 헬멧</b><div class="x">옵션 A 손님 (사전·현장)</div></td><td><b>44,000원</b><div class="x">부가세 포함 · 법인카드</div></td><td>—</td></tr>
-    <tr><td><b>스키복 — 옵션 A 현장 구매 손님</b><div class="x">현장 풀세트 120,000원에 포함 · 법인카드</div></td><td>120,000원에 포함</td><td><b style="color:var(--green)">12,000원</b><div class="x">1인</div></td></tr>
-    <tr><td><b>스키복만 렌탈 — 손님 직접</b><div class="x">손님이 카운터에서 직접 결제</div></td><td><b>현금 30,000원</b><div class="x">카드 33,000원</div></td><td><b style="color:var(--green)">12,000원</b><div class="x">1인</div></td></tr>
-    <tr><td><b>스키 바지만 렌탈 — 손님 직접</b><div class="x">손님이 카운터에서 직접 결제</div></td><td><b>15,000원</b></td><td><b style="color:var(--green)">6,000원</b><div class="x">1인</div></td></tr>
-    <tr><td>일반 장갑 (판매)</td><td>20,000원</td><td><b style="color:var(--green)">7,000원</b></td></tr>
-    <tr><td>고급 장갑 (판매)</td><td>30,000원</td><td><b style="color:var(--green)">10,000원</b></td></tr>
-    <tr><td>바라클라바 (판매)</td><td>20,000원</td><td><b style="color:var(--green)">5,000원</b></td></tr>
-    <tr><td>기타 용품 (판매)<div class="x">보호대 · 모자 · 양말 등</div></td><td>—</td><td><b style="color:var(--green)">5,000원</b></td></tr>
-  </table>
-  <ul>
-    <li>옵션 A 손님(사전·현장)의 스키복·헬멧은 <b>가이드님이 법인카드로 한 번에</b> 결제합니다 (1인 44,000원). 매표소의 무빙워크·스키 장비 렌탈도 법인카드입니다.</li>
-    <li><b>사전 신청</b> 손님의 스키복에는 가이드 수수료가 없습니다. <b>현장 신청</b> 손님의 스키복 렌탈은 1인 <b>12,000원</b>(바지만 렌탈은 <b>6,000원</b>)을 드립니다.</li>
-    <li>스키복만 빌리는 손님(상하의 현금 30,000원 · 카드 33,000원 / 바지만 15,000원)과 장갑·바라클라바 등 손님이 사는 물품은 <b>손님이 카운터에서 직접</b> 결제합니다 (카드는 10% 추가). 가이드님이 돈을 받아 대신 내지 않습니다.</li>
-    <li>수수료는 매장에서 직접 받지 않습니다 (작년과 다름). <b>매장 → 회사 → 회사 확인 → 가이드님</b> 순서로, 회사가 가이드님과 수량을 확인한 뒤 일비와 함께 입금합니다.</li>
-    <li><b class="imp">수수료를 받으려고 설명을 다르게 하거나, 손님께 입으라고 강요·강매했다는 컴플레인이 나오면 그 건의 수수료는 지급하지 않습니다.</b> 필요한 손님께만 있는 그대로 안내해 주세요.</li>
-    <li>고글·부츠 같은 추가 렌탈은 안내하지 않습니다 (스키복·헬멧은 이미 포함, 초급 코스라 고글은 필요 없음).</li>
-  </ul>
+<div style="font-size:14.5px;line-height:1.55"><b>한진 이사</b> · 010-4780-6129 · 매장 033-435-5999<br/>강원 홍천군 서면 팔봉리 888 <span class="x">— 올해 새로 연 렌탈샵, 단체·프라이빗 모두 여기로</span></div>
+<div class="btnrow">
+<a class="btn" href="tel:01047806129">📞 전화</a>
+<a class="btn" href="sms:01047806129" id="shopsms">💬 예약 문자</a>
+<a class="btn" href="https://map.naver.com/p/search/%EA%B0%95%EC%9B%90%20%ED%99%8D%EC%B2%9C%EA%B5%B0%20%EC%84%9C%EB%A9%B4%20%ED%8C%94%EB%B4%89%EB%A6%AC%20888" rel="noopener" target="_blank">📍 지도</a>
+</div>
+<details class="fold"><summary>ARBA 전용 요금표 (8줄)</summary><table style="margin-top:12px">
+<tr><th>ARBA 전용 요금</th><th>금액</th><th>가이드 수수료</th></tr>
+<tr><td><b>스키복 + 헬멧</b><div class="x">옵션 A 손님 (사전·현장)</div></td><td><b>44,000원</b><div class="x">부가세 포함 · 법인카드</div></td><td>—</td></tr>
+<tr><td><b>스키복 — 옵션 A 현장 구매 손님</b><div class="x">현장 풀세트 120,000원에 포함 · 법인카드</div></td><td>120,000원에 포함</td><td><b style="color:var(--green)">12,000원</b><div class="x">1인</div></td></tr>
+<tr><td><b>스키복만 렌탈 — 손님 직접</b><div class="x">손님이 카운터에서 직접 결제</div></td><td><b>현금 30,000원</b><div class="x">카드 33,000원</div></td><td><b style="color:var(--green)">12,000원</b><div class="x">1인</div></td></tr>
+<tr><td><b>스키 바지만 렌탈 — 손님 직접</b><div class="x">손님이 카운터에서 직접 결제</div></td><td><b>15,000원</b></td><td><b style="color:var(--green)">6,000원</b><div class="x">1인</div></td></tr>
+<tr><td>일반 장갑 (판매)</td><td>20,000원</td><td><b style="color:var(--green)">7,000원</b></td></tr>
+<tr><td>고급 장갑 (판매)</td><td>30,000원</td><td><b style="color:var(--green)">10,000원</b></td></tr>
+<tr><td>바라클라바 (판매)</td><td>20,000원</td><td><b style="color:var(--green)">5,000원</b></td></tr>
+<tr><td>기타 용품 (판매)<div class="x">보호대 · 모자 · 양말 등</div></td><td>—</td><td><b style="color:var(--green)">5,000원</b></td></tr>
+</table></details>
+<ul>
+
+
+
+
+<li><b class="imp">수수료를 받으려고 설명을 다르게 하거나, 손님께 입으라고 강요·강매했다는 컴플레인이 나오면 그 건의 수수료는 지급하지 않습니다.</b> 필요한 손님께만 있는 그대로 안내해 주세요.</li>
+
+</ul><details class="fold"><summary>결제 · 렌탈 · 수수료 자세히 (5가지)</summary><ul><li>옵션 A 손님(사전·현장)의 스키복·헬멧은 <b>가이드님이 법인카드로 한 번에</b> 결제합니다 (1인 44,000원). 매표소의 무빙워크·스키 장비 렌탈도 법인카드입니다.</li><li><b>사전 신청</b> 손님의 스키복에는 가이드 수수료가 없습니다. <b>현장 신청</b> 손님의 스키복 렌탈은 1인 <b>12,000원</b>(바지만 렌탈은 <b>6,000원</b>)을 드립니다.</li><li>스키복만 빌리는 손님(상하의 현금 30,000원 · 카드 33,000원 / 바지만 15,000원)과 장갑·바라클라바 등 손님이 사는 물품은 <b>손님이 카운터에서 직접</b> 결제합니다 (카드는 10% 추가). 가이드님이 돈을 받아 대신 내지 않습니다.</li><li>수수료는 매장에서 직접 받지 않습니다 (작년과 다름). <b>매장 → 회사 → 회사 확인 → 가이드님</b> 순서로, 회사가 가이드님과 수량을 확인한 뒤 일비와 함께 입금합니다.</li><li>고글·부츠 같은 추가 렌탈은 안내하지 않습니다 (스키복·헬멧은 이미 포함, 초급 코스라 고글은 필요 없음).</li></ul></details>
 </div>
 
-<h2 id="skig">🧾 강산스키 판매 수량 보내기 <span class="x">(매장 나오기 전에)</span></h2>
-<div class="card" id="skigc">
-  <p style="margin:0 0 8px;font-size:14px">매장 <b>판매 신청서</b>를 보고 가이드님이 직접 센 수량을 보내 주세요. 매장이 입력한 숫자와 <b>자동으로 대조</b>해서, 다르면 바로 알려 드립니다. 수수료는 두 숫자가 맞아야 지급됩니다. <b>없는 품목은 0</b>으로 두세요.</p>
-  <div id="sgf"></div>
-  <label style="display:block;margin-top:8px;font-size:13.5px;font-weight:700">📷 판매 신청서 사진 (있으면 함께)<input type="file" id="sgph" accept="image/*" style="min-height:0;border:0;padding:6px 0"></label>
-  <label id="sgpinw" style="display:block;margin-top:6px;font-size:13.5px;font-weight:700">가이드님 휴대폰 번호 뒤 4자리<input id="sgpin" inputmode="numeric" maxlength="4" placeholder="0000"></label>
-  <div class="btnrow"><button class="btn p" id="sggo" type="button">수량 보내기</button></div>
-  <div id="sgm" style="font-size:14px;margin-top:8px"></div>
-</div>
 
-<details><summary>⛷ 스키 손님 도와주기 (가이드님 역할)</summary><div class="in">
-  <ul>
-    <li><b>장비 렌탈</b>을 같이 가서 도와주세요.</li>
-    <li><b>부츠</b> — 평소 신발보다 10~15mm 크게 빌리는 게 좋습니다. 신는 법을 알려 주고, 혼자 신기 힘든 손님은 도와주세요.</li>
-    <li><b>기본만 알려주면 됩니다</b> — 스키를 부츠에 끼우고 빼는 법 · 멈추는 법 · 넘어지는 법(일어나는 법) · A자 만들기.</li>
-    <li><b>가이드님도 같이 타도 됩니다</b> — 스키를 탈 줄 알고 원하시면 본인 스키복·장비·무빙워크를 법인카드로 결제하세요 (회사 100% 지원).</li>
-    <li>타지 않을 때는 장비 없이 슬로프에 들어갈 수 없으니, 초급 무빙워크 앞 펜스에서 손짓으로 도와주세요. 가이드 완장을 차고 신발로 들어갈 수 있으면 들어가서 넘어진 손님을 일으켜 주세요.</li>
-    <li>인솔자는 보통 스노위랜드로 올라가 그쪽 손님을 챙깁니다.</li>
-  </ul>
+<h2>🙋 자주 묻는 것</h2><details><summary>⛷ 스키 손님 도와주기 (가이드님 역할)</summary><div class="in">
+<ul>
+<li><b>장비 렌탈</b>을 같이 가서 도와주세요.</li>
+<li><b>부츠</b> — 평소 신발보다 10~15mm 크게 빌리는 게 좋습니다. 신는 법을 알려 주고, 혼자 신기 힘든 손님은 도와주세요.</li>
+<li><b>기본만 알려주면 됩니다</b> — 스키를 부츠에 끼우고 빼는 법 · 멈추는 법 · 넘어지는 법(일어나는 법) · A자 만들기.</li>
+<li><b>가이드님도 같이 타도 됩니다</b> — 스키를 탈 줄 알고 원하시면 본인 스키복·장비·무빙워크를 법인카드로 결제하세요 (회사 100% 지원).</li>
+<li>타지 않을 때는 장비 없이 슬로프에 들어갈 수 없으니, 초급 무빙워크 앞 펜스에서 손짓으로 도와주세요. 가이드 완장을 차고 신발로 들어갈 수 있으면 들어가서 넘어진 손님을 일으켜 주세요.</li>
+<li>인솔자는 보통 스노위랜드로 올라가 그쪽 손님을 챙깁니다.</li>
+</ul>
 </div></details>
-
 <details><summary>🙋 손님이 "왜 매표소보다 비싸요?"라고 물으면</summary><div class="in">
-  <ul>
-    <li>정말 가끔 있는 일입니다. 다투지 말고 아래처럼 <b>포함된 것</b>을 설명해 주세요.</li>
-    <li>여행사 전용 창구라 <b>줄을 서지 않고</b> 바로 발권합니다.</li>
-    <li>스키는 가이드가 <b>장비 렌탈·신는 법·기본 타는 법</b>까지 도와드리고, 스노위랜드는 <b>인솔자가 같이 올라가</b> 챙겨드립니다.</li>
-    <li>그래도 원하지 않으시면 <b>현금을 받지 말고</b>, 매표소에서 직접 발권하시도록 정중히 안내합니다 (이 경우 가이드·인솔자 도움은 포함되지 않습니다).</li>
-  </ul>
-  <div class="say" id="say2">Our price includes the tour-agency counter (no queue), and our guide and tour leader stay with you – help with rental, how to wear the boots and skis, basic lessons, and care at Snowyland. If you prefer, you are welcome to buy your own ticket at the counter and enjoy it on your own – in that case, the guide's assistance is not included. 🙏</div>
-  <button class="copy" data-t="say2">📋 영어 안내문 복사</button>
+<ul>
+<li>정말 가끔 있는 일입니다. 다투지 말고 아래처럼 <b>포함된 것</b>을 설명해 주세요.</li>
+<li>여행사 전용 창구라 <b>줄을 서지 않고</b> 바로 발권합니다.</li>
+<li>스키는 가이드가 <b>장비 렌탈·신는 법·기본 타는 법</b>까지 도와드리고, 스노위랜드는 <b>인솔자가 같이 올라가</b> 챙겨드립니다.</li>
+<li>그래도 원하지 않으시면 <b>현금을 받지 말고</b>, 매표소에서 직접 발권하시도록 정중히 안내합니다 (이 경우 가이드·인솔자 도움은 포함되지 않습니다).</li>
+</ul>
+<div class="say" id="say2">Our price includes the tour-agency counter (no queue), and our guide and tour leader stay with you – help with rental, how to wear the boots and skis, basic lessons, and care at Snowyland. If you prefer, you are welcome to buy your own ticket at the counter and enjoy it on your own – in that case, the guide's assistance is not included. 🙏</div>
+<button class="copy" data-t="say2">📋 영어 안내문 복사</button>
 </div></details>
-
 <details><summary>🎫 매표소 · 여행사 확인증</summary><div class="in">
-  <ul>
-    <li>확인증은 "이 가이드가 아르바트래블 가이드가 맞다"는 증명입니다. 있어야 여행사 요금으로 발권됩니다.</li>
-    <li>위 계산기에 인원을 넣고 <b>여행사 확인증 열기</b> → <b class="imp">종이로 출력해서 매표소에 내세요 (휴대폰 화면은 받지 않습니다).</b> 가이드 이름·연락처·방문 날짜는 지침서에서 자동으로 들어갑니다. 이용 인원은 인쇄되지 않습니다 (현장에서 펜으로 작성).</li>
-    <li>출력을 못 했으면 발권이 안 됩니다. 확인증 화면의 <b>🖨 인쇄하기</b>로 미리 뽑아 두고, <b>이용 인원 칸은 비워서 인쇄</b>되니, 발권 직전에 최종 인원(사전 + 현장)을 <b>펜으로 직접</b> 적어 내세요 (예비로 2장 출력). 문제가 생기면 <b class="imp">바로 대표님께 전화</b> — 문병준 010-9744-4574.</li>
-    <li data-k="p">결제는 전부 법인카드입니다.</li>
-    <li data-k="g">결제는 전부 법인카드. <b>15명당 1명 무료(COMP)</b>는 스키와 스노위랜드를 <b>따로</b> 셉니다 (스키 30명이면 2명, 스노위랜드 30명이면 2명). 발권할 때 꼭 물어보고, 받은 인원은 계산기 COMP 칸에 넣으세요.</li>
-    <li>가이드 스키학교 완장 대여소는 작년과 같은 위치입니다.</li>
-  </ul>
-  <table style="margin-top:8px">
-    <tr><th>매표소 요금 (법인카드)</th><th>주중</th><th>토·일·공휴일</th></tr>
-    <tr><td>렌탈 + 무빙워크</td><td>37,000원</td><td>42,000원</td></tr>
-    <tr><td>스노위랜드 종일권</td><td>35,000원</td><td>38,000원</td></tr>
-  </table>
-  <p class="x">대인·소인 같은 요금</p>
+<ul>
+<li>확인증은 "이 가이드가 아르바트래블 가이드가 맞다"는 증명입니다. 있어야 여행사 요금으로 발권됩니다.</li>
+<li>위 계산기에 인원을 넣고 <b>여행사 확인증 열기</b> → <b class="imp">종이로 출력해서 매표소에 내세요 (휴대폰 화면은 받지 않습니다).</b> 가이드 이름·연락처·방문 날짜는 지침서에서 자동으로 들어갑니다. 이용 인원은 인쇄되지 않습니다 (현장에서 펜으로 작성).</li>
+<li>출력을 못 했으면 발권이 안 됩니다. 확인증 화면의 <b>🖨 인쇄하기</b>로 미리 뽑아 두고, <b>이용 인원 칸은 비워서 인쇄</b>되니, 발권 직전에 최종 인원(사전 + 현장)을 <b>펜으로 직접</b> 적어 내세요 (예비로 2장 출력). 문제가 생기면 <b class="imp">바로 대표님께 전화</b> — 문병준 010-9744-4574.</li>
+<li data-k="p">결제는 전부 법인카드입니다.</li>
+<li data-k="g">결제는 전부 법인카드. <b>15명당 1명 무료(COMP)</b>는 스키와 스노위랜드를 <b>따로</b> 셉니다 (스키 30명이면 2명, 스노위랜드 30명이면 2명). 발권할 때 꼭 물어보고, 받은 인원은 계산기 COMP 칸에 넣으세요.</li>
+<li>가이드 스키학교 완장 대여소는 작년과 같은 위치입니다.</li>
+</ul>
+<table style="margin-top:8px">
+<tr><th>매표소 요금 (법인카드)</th><th>주중</th><th>토·일·공휴일</th></tr>
+<tr><td>렌탈 + 무빙워크</td><td>37,000원</td><td>42,000원</td></tr>
+<tr><td>스노위랜드 종일권</td><td>35,000원</td><td>38,000원</td></tr>
+</table>
+<p class="x">대인·소인 같은 요금</p>
 </div></details>
-
 <details data-k="g"><summary>🍔 점심 — 신촌버거 포장</summary><div class="in">
-  <ul>
-    <li>올해는 비발디 안 식당 쿠폰(동문익스프레스) 대신 <b>신촌버거를 포장</b>해 갑니다.</li>
-    <li>스노위랜드는 곤돌라를 타고 올라가면 할랄 식당이 없습니다 → 위에서도 바로 먹을 수 있게 미리 나눠 드리세요.</li>
-    <li>스키 손님은 락커에 넣어 두었다가 스키가 끝나면 드시면 됩니다.</li>
-    <li>주문·배달은 에버랜드 갈 때와 똑같습니다 — 가이드님이 연락해 같은 장소·시간에 배달받습니다.</li>
-  </ul>
+<ul>
+<li>올해는 비발디 안 식당 쿠폰(동문익스프레스) 대신 <b>신촌버거를 포장</b>해 갑니다.</li>
+<li>스노위랜드는 곤돌라를 타고 올라가면 할랄 식당이 없습니다 → 위에서도 바로 먹을 수 있게 미리 나눠 드리세요.</li>
+<li>스키 손님은 락커에 넣어 두었다가 스키가 끝나면 드시면 됩니다.</li>
+<li>주문·배달은 에버랜드 갈 때와 똑같습니다 — 가이드님이 연락해 같은 장소·시간에 배달받습니다.</li>
+</ul>
 </div></details>
-
 <details><summary>🕌 기도실 — 올해는 세이지 Ⅰ만</summary><div class="in">
-  <ul>
-    <li>올해 기도실은 <b>소노벨타워 A 세이지 Ⅰ (SAGE Ⅰ)</b> 한 곳이고, <b>세이지 Ⅱ의 왼쪽 문</b>입니다. <b class="imp">세이지 Ⅱ·라벤더홀은 사용하지 않습니다.</b></li>
-    <li>INFORMATION 게시판과 문에 초록색 <b>Muslim Prayer Room</b> 안내문이 붙어 있습니다.</li>
-    <li>아래 버튼을 누르고 손님 왓츠앱방을 고르면 길 안내(영상 + 단계별 사진, 영어·말레이어)가 전송됩니다.</li>
-    <li>기도실에서는 조용히, 휴대폰은 무음, 매트는 제자리에, 음식물은 가져가지 않도록 안내해 주세요.</li>
-  </ul>
-  <div class="btnrow"><a class="btn p" target="_blank" rel="noopener" href="https://wa.me/?text=%F0%9F%95%8C%20Prayer%20room%20at%20Vivaldi%20Park%3A%20SAGE%20I%20%28Sonobelle%20Tower%20A%29%0AVideo%20and%20step-by-step%20photos%20to%20find%20it%3A%0Ahttps%3A//arbatravelkorea.github.io/vivaldi/pray/">💬 왓츠앱방에 보내기</a><a class="btn" href="pray/">👀 길 안내 미리 보기</a></div>
-  <div class="say" id="prayt">🕌 Prayer room at Vivaldi Park: SAGE I (Sonobelle Tower A)
+<ul>
+<li>올해 기도실은 <b>소노벨타워 A 세이지 Ⅰ (SAGE Ⅰ)</b> 한 곳이고, <b>세이지 Ⅱ의 왼쪽 문</b>입니다. <b class="imp">세이지 Ⅱ·라벤더홀은 사용하지 않습니다.</b></li>
+<li>INFORMATION 게시판과 문에 초록색 <b>Muslim Prayer Room</b> 안내문이 붙어 있습니다.</li>
+<li>아래 버튼을 누르고 손님 왓츠앱방을 고르면 길 안내(영상 + 단계별 사진, 영어·말레이어)가 전송됩니다.</li>
+<li>기도실에서는 조용히, 휴대폰은 무음, 매트는 제자리에, 음식물은 가져가지 않도록 안내해 주세요.</li>
+</ul>
+<div class="btnrow"><a class="btn p" href="https://wa.me/?text=%F0%9F%95%8C%20Prayer%20room%20at%20Vivaldi%20Park%3A%20SAGE%20I%20%28Sonobelle%20Tower%20A%29%0AVideo%20and%20step-by-step%20photos%20to%20find%20it%3A%0Ahttps%3A//arbatravelkorea.github.io/vivaldi/pray/" rel="noopener" target="_blank">💬 왓츠앱방에 보내기</a><a class="btn" href="pray/">👀 길 안내 미리 보기</a></div>
+<div class="say" id="prayt">🕌 Prayer room at Vivaldi Park: SAGE I (Sonobelle Tower A)
 Video and step-by-step photos to find it:
-https://arbatravelkorea.github.io/vivaldi/pray/</div><button type="button" class="copy" data-t="prayt">📋 문구 복사</button>
+https://arbatravelkorea.github.io/vivaldi/pray/</div><button class="copy" data-t="prayt" type="button">📋 문구 복사</button>
 </div></details>
-
 <p class="foot">ARBA Travel Korea · 2026-11-29 기준 · 내용이 바뀌면 이 페이지가 바뀝니다</p>
 </div>
+<script>
+/* 예시 지침서(?v=demo-…)에서 열면 회사 서버에 묻지도 보내지도 않음 — 사전 신청 숫자는 가짜. 실제 지침서(다른 슬러그)에는 아무 영향 없음 */
+(function(){ var v=new URLSearchParams(location.search).get('v')||''; if(!/^demo-/.test(v)) return;
+  var of=window.fetch; window.fetch=function(u,o){ if(String(u).indexOf('script.google.com')<0) return of.apply(this,arguments);
+    var body=(o&&o.method==='POST')?{ok:false,error:'demo'}:{ok:true,data:{tripId:'SEL/JT/FXP/DEMO',pax:{tl:1,total:24},viv:{ski:10,snow:12}}};
+    return Promise.resolve({ok:true,json:function(){return Promise.resolve(body)}}); };
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#sggo'); if(!b) return; e.preventDefault(); e.stopPropagation();
+    var m=document.getElementById('sgm'); if(m){ m.style.color=''; m.textContent='예시 화면이라 보내지 않았습니다. 실제 지침서에서는 여기서 수량이 회사로 전송됩니다.'; } },true);
+})();
+</script>
 <script src="viv.js?v=8"></script>
 <script>
 (function(){
@@ -291,14 +307,13 @@ https://arbatravelkorea.github.io/vivaldi/pray/</div><button type="button" class
   draw(); VIV.prefill(S,function(s){S=s;kind(S.kind||'group');['skiPre','snowPre'].forEach(function(k){if(document.activeElement!==$(k))$(k).value=S[k]||''});draw();pre()});
 })();
 </script>
-
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, box=$('skigc'); if(!box) return;
   if(!VIV.slug){ box.innerHTML='<p class="x" style="margin:0">지침서의 비발디 버튼으로 들어오면 여기서 판매 수량을 보낼 수 있습니다.</p>'; return; }
-  var IT=[['ds','손님 직접 렌탈 — 스키복 상하의','명'],['dp','손님 직접 렌탈 — 스키 바지만(하의)','명'],['g1','일반 장갑','개'],['g2','고급 장갑','개'],['bc','바라클라바','개'],['et','기타 용품','개'],['on','현장 풀세트 신청 (가이드님께 120,000원)','명']];
+  var IT=[["ds", "손님 직접 렌탈 — 스키복 상하의", "명", "현금 30,000원 · 카드 33,000원", "12,000원"], ["dp", "손님 직접 렌탈 — 스키 바지만(하의)", "명", "15,000원", "6,000원"], ["g1", "일반 장갑", "개", "20,000원", "7,000원"], ["g2", "고급 장갑", "개", "30,000원", "10,000원"], ["bc", "바라클라바", "개", "20,000원", "5,000원"], ["et", "기타 용품 (보호대 · 모자 · 양말 등)", "개", "", "5,000원"], ["on", "현장 풀세트 신청 (가이드님께 120,000원)", "명", "", "12,000원"]];
   var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return''}};
-  $('sgf').innerHTML=IT.map(function(x){return '<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="flex:1;font-size:14.5px">'+x[1]+'</span><input data-k="'+x[0]+'" inputmode="numeric" placeholder="0" style="width:72px;text-align:center"> <span class="x">'+x[2]+'</span></div>'}).join('');
+  $('sgf').innerHTML=IT.map(function(x){return '<div class="sgr"><span class="sgl">'+x[1]+'<small>'+(x[3]?x[3]+' · ':'')+'<b>수수료 '+x[4]+'</b></small></span><input data-k="'+x[0]+'" inputmode="numeric" placeholder="0" style="width:72px;text-align:center"> <span class="x">'+x[2]+'</span></div>'}).join('');
   var pin=LS('atk:viv:pin:'+VIV.slug); $('sgpin').value=pin; $('sgpinw').hidden=!!pin;
   function mm(t,ok){$('sgm').innerHTML=t;$('sgm').style.color=ok?'':'var(--red)'}
   function shrink(f,cb){var img=new Image(),u=URL.createObjectURL(f);img.onload=function(){var r=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*r);c.height=Math.round(img.naturalHeight*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.82))};img.onerror=function(){cb(null)};img.src=u}
