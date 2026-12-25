@@ -206,10 +206,10 @@ const FX = 316.85;         // KRW per MYR, 22 Dec 2026
 const USD = 1325.5;        // KRW per USD
 const WA = '821097444574';
 const VEH = [
-  {id:'staria', name:'Hyundai Staria', seats:'9 or 11-seat van', max:9, from:1},
-  {id:'solati', name:'Hyundai Solati', seats:'15-seat minibus', max:13, from:7},
-  {id:'county', name:'Hyundai County', seats:'25-seat mini coach', max:18, from:14},
-  {id:'bus',    name:'45-seat coach',  seats:'full-size coach', max:42, from:19}
+  {id:'staria', name:'Hyundai Staria', seats:'9 or 11-seat van', min:1, max:9, from:1},
+  {id:'solati', name:'Hyundai Solati', seats:'15-seat minibus', min:7, max:13, from:7},
+  {id:'county', name:'Hyundai County', seats:'25-seat mini coach', min:7, max:18, from:14},
+  {id:'bus',    name:'45-seat coach',  seats:'full-size coach', min:16, max:42, from:19}
 ];
 // Luggage counted in 24-inch pieces
 const UNITS = {l:1.5, m:1, c:.5, s:.25, x:1};
@@ -269,6 +269,7 @@ const num = n => (Math.round(n*10)/10).toString();
 function fit(v){
   const p=pax(), c=cap(v,p), n=need(), V=VEH.find(x=>x.id===v);
   if(p>V.max) return {k:'bad',t:'Not enough seats',c,n};
+  if(p<V.min) return {k:'bad',t:'For '+V.min+' people or more',c,n};
   if(n===0) return {k:'good',t:'No luggage',c,n};
   if(c===0) return {k:'bad',t:'Seats only · luggage van on airport days',c,n};
   if(n<=c&&v==='staria'&&p===6) return {k:'warn',t:'Fits · we confirm with a photo',c,n};
@@ -341,10 +342,10 @@ function render(){
   $('vehHint').textContent = rec ? 'We suggest the '+VEH.find(v=>v.id===rec).name+' for '+p+' people.'+(cur==='staria'&&p===9?' Nine people need the 11-seat Staria.':'')+(cur==='staria'&&p>=7?' With 7 or more the Staria has no room for bags.':'')
     : 'Your group needs more than one vehicle. Send us the plan and we will quote it.';
   $('vehicles').innerHTML = VEH.map(v=>{
-    const f=fit(v.id), t=tripTotal(v.id), seatsBad=p>v.max;
+    const f=fit(v.id), t=tripTotal(v.id), seatsBad=p>v.max||p<v.min;
     const priceTxt = t.open===S.days.length ? 'On request' : won(t.sum)+(t.open?' + '+t.open+' on request':'');
     return `<button type="button" class="vcard" data-veh="${v.id}" aria-pressed="${cur===v.id}" ${seatsBad?'disabled':''}>
-      <span class="vtop"><strong>${v.name}</strong><span>${v.seats} · up to ${v.max} people</span></span>
+      <span class="vtop"><strong>${v.name}</strong><span>${v.seats} · ${v.min>1?v.min+' to '+v.max:'up to '+v.max} people</span></span>
       <span class="pills">${rec===v.id?'<span class="pill rec">Best fit</span>':''}<span class="pill ${f.k}">${f.t}</span></span>
       ${seatsBad?'':bay(f)}
       <span class="vtop"><span>Whole trip</span><strong>${priceTxt}</strong></span></button>`;
@@ -358,7 +359,7 @@ function render(){
     let notes='';
     if(d.svc==='transfer'){ notes+=`<div class="note">${vans()} van${vans()>1?'s':''} for ${p} people and their luggage.${p===5?' Five adults is a tight fit.':''}${item.tip?' '+item.tip:''}</div>`; }
     const needVan=d.svc==='charter'&&d.air&&f&&f.k==='bad'&&f.n>0;
-    if(needVan&&!d.van) notes+=`<div class="note bad">Your luggage will not fit with ${p} people on board. Add ${vc>1?vc+' luggage vans':'a luggage van'} for this day${cur!=='county'&&cur!=='bus'?', or pick a bigger vehicle below':''}.</div>`;
+    if(needVan&&!d.van) notes+=`<div class="note bad">Your luggage will not fit with ${p} people on board. Add ${vc>1?vc+' luggage vans':'a luggage van'} for this day${cur!=='county'&&cur!=='bus'&&p>=7?', or pick a bigger vehicle below':''}.</div>`;
     if(d.svc==='charter'&&d.air&&d.van) notes+=`<div class="note">${vc>1?vc+' vans carry':'A separate van carries'} your luggage between the airport or station and your hotel.</div>`;
     if(d.svc==='charter'&&d.air&&f&&f.k==='warn') notes+=`<div class="note warn">Six people and this luggage is a close fit. Send us a photo of your bags on WhatsApp and we confirm before you pay.</div>`;
     const vanBox=(needVan||d.van)?`<label class="chk"><input type="checkbox" id="d${i}-van" data-i="${i}" data-f="van" ${d.van?'checked':''}>Add ${vc>1?vc+' luggage vans':'a luggage van'} (+${won(VAN[d.region]*vc)})</label>`:'';
@@ -389,7 +390,7 @@ function render(){
     ...((cur==='staria'||cur==='solati')&&S.driver==='kr'?['Pick-ups between midnight and 5am cost 20% more.']:[]),
     'If you bring more luggage than listed here and it does not fit, an extra vehicle is at your cost.'].map(x=>`<li>${x}</li>`).join('');
   $('barInfo').textContent = p+' people · '+S.days.length+' day'+(S.days.length>1?'s':'')+(cur?' · '+VEH.find(v=>v.id===cur).name:'');
-  $('barTotal').textContent = won(t.sum)+(t.open?' +':'');
+  $('barTotal').textContent = t.open===S.days.length ? 'On request' : won(t.sum)+(t.open?' +':'');
   $('fine').textContent = 'Head office preview. Prices are supplier cost with 10% VAT and driver lunch, no margin. Shown at 1 MYR = ₩'+FX+' (22 Dec 2026).';
   links();
 }
@@ -418,7 +419,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='copy'){ const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy the summary',1500)};
     try{navigator.clipboard.writeText(summary()).then(done,()=>b.textContent='Copy not allowed here')}catch(_){b.textContent='Copy not allowed here'} return; }
   else return;
-  if(S.vehicle!=='auto'&&pax()>VEH.find(v=>v.id===S.vehicle).max) S.vehicle='auto';
+  if(S.vehicle!=='auto'){ const V=VEH.find(v=>v.id===S.vehicle); if(pax()>V.max||pax()<V.min) S.vehicle='auto'; }
   render();
 });
 document.addEventListener('input',e=>{
