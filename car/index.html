@@ -214,7 +214,7 @@ const VEH = [
 // Luggage counted in 24-inch pieces
 const UNITS = {l:1.5, m:1, c:.5, s:.25, x:1};
 function cap(v,p){
-  if(v==='staria') return p<=4?5.5:p<=6?5:0;
+  if(v==='staria') return p<=4?5.5:p<=5?5:0;   // 9-seat: 5 people = 4 x 24" + 2 cabin (or 3 x 28" + 3 cabin, see fit); 6+ people: rear row stays up, no luggage space
   if(v==='solati') return p>=13?8:12+(12-p);
   if(v==='county') return 0;
   return p<=38?60:0;
@@ -272,7 +272,7 @@ function fit(v){
   if(p<V.min) return {k:'bad',t:'For '+V.min+' people or more',c,n};
   if(n===0) return {k:'good',t:'No luggage',c,n};
   if(c===0) return {k:'bad',t:'Seats only · luggage van on airport days',c,n};
-  if(n<=c&&v==='staria'&&p===6) return {k:'warn',t:'Fits · we confirm with a photo',c,n};
+  if(v==='staria'&&p<=5&&S.lug.l<=3&&S.lug.m===0&&S.lug.x===0&&S.lug.c+S.lug.s*.5<=3) return {k:'good',t:'Luggage fits',c:Math.max(c,n),n};
   if(n<=c) return {k:'good',t:'Luggage fits',c,n};
   return {k:'bad',t:'Luggage van needed on airport days',c,n};
 }
