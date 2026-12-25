@@ -289,8 +289,7 @@
       h = '<b class="nw-t">' + (EN ? 'Today · day ' : '오늘 · ' ) + (di + 1) + (EN ? '' : '일차') + ' (' + esc(d.label) + ')</b><p class="nw-s">' + esc(d.summary || '') + '</p>' +
         (nx ? '<p class="nw-next"><span>' + (EN ? 'Next' : '다음') + ' ' + esc(nx.tm) + '</span> ' + esc(nx.text) + '</p>' : '') +
         (tmr.length ? '<p class="nw-s">' + (EN ? 'Book for tomorrow:' : '내일 예약 확인:') + '</p><ul class="bkl">' + tmr.map(function (b) { return bkRow(b, today); }).join('') + '</ul>' : '') +
-        rcToday(today, nh) +
-        '<a class="btn red" href="#d-' + esc(d.d) + '" data-open="' + esc(d.d) + '">📅 ' + (EN ? "Today's plan" : '오늘 일정 보기') + '</a>';
+        rcToday(today, nh); // 12/25 대표: 「오늘 일정 보기」 버튼 없음 — 오늘 일정 카드가 바로 아래에 붙어 있음 (todayFirst)
       if (di !== 0) sgB = '';
     } else {
       var set = (K.settle || ((D.trips || [])[0] || {}).settle || '');
@@ -736,8 +735,17 @@
       return; }
   });
   // 5) 지침서 안에서 열기 — 피켓은 화면에서 바로, 할랄·시즌은 위에 덮어서
-  function openSign() { var K = (CUR.links || {}), p = String(K.picket || ''), g = CUR.guide || {}, tid = String(CUR.tripId || ''), prod = (tid.split('/')[2] || ''), jt = /\/JT\//.test(tid);
-    var s = document.createElement('div'); s.className = 'signov'; s.innerHTML = '<button type="button" class="btn sg-x">✕ ' + (EN ? 'Close' : '닫기') + '</button><div class="sg"><img class="sg-l" src="' + (window.ATK_LOGO || '/img/arba_logo.png') + '" alt="ARBA TRAVEL">' + (jt ? '<div class="sg-p">' + esc(prod) + '</div>' : '') + '<div class="sg-g">GUIDE ' + esc(String(g.eng || g.name || '').toUpperCase()) + '</div></div><p class="sg-h">' + (EN ? 'Turn the phone sideways and raise the brightness.' : '휴대폰을 가로로 돌리고 화면 밝기를 올려주세요.') + '</p>';
+  // 피켓 이름 — tools/guest_title.py 의 sign_name 과 같은 규칙 (칭호는 앞에 그대로 · Bin/Binti 뒤 생략 · 대문자). 한쪽을 고치면 다른 쪽도 같이 고칠 것
+  var SG_T = [["dato'?\\s*seri", "Dato' Seri"], ["datuk\\s*seri", "Datuk Seri"], ["datin\\s*seri", "Datin Seri"], ["datin\\s*paduka", "Datin Paduka"], ["tan\\s*sri", "Tan Sri"], ["puan\\s*sri", "Puan Sri"], ["toh\\s*puan", "Toh Puan"], ["tun", "Tun"], ["datuk", "Datuk"], ["dato'?", "Dato'"], ["datin", "Datin"], ["prof(?:essor)?\\.?", "Prof."], ["dr\\.?", "Dr."], ["haji", "Haji"], ["hajah", "Hajah"], ["puan|pn\\.?", "Puan"], ["encik|en\\.?", "Encik"], ["cik", "Cik"], ["mrs\\.?", "Mrs."], ["mr\\.?", "Mr."], ["ms\\.?|miss", "Ms."]];
+  function signName(raw) {
+    var s = String(raw || '').trim().replace(/^\s*(?:PT\s*)?\d+[_\s]*/, '').split(' · ')[0].replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim(), t = [], hit = true;
+    while (hit) { hit = false; for (var i = 0; i < SG_T.length; i++) { var m = s.match(new RegExp('^(?:' + SG_T[i][0] + ')(?=\\s|$)\\s*', 'i')); if (m && s.slice(m[0].length).trim()) { t.push(SG_T[i][1]); s = s.slice(m[0].length).trim(); hit = true; break; } } }
+    return t.concat([s.split(/\s+(?:bin|binti|bte|bt)\s+/i)[0].trim()]).join(' ').toUpperCase();
+  }
+  // 12/25 대표: 단체는 로고 + GUIDE 이름만 (상품명 STD·FXP·BSC 는 넣지 않음 — 인쇄용 피켓과 같게) · 프라이빗은 손님 이름 (인쇄용 피켓과 같게)
+  function openSign() { var K = (CUR.links || {}), p = String(K.picket || ''), g = CUR.guide || {}, tid = String(CUR.tripId || ''), own = p && p.indexOf('JT|') !== 0 ? p : '';
+    var pt = !/\/JT\//.test(tid) && (own || /^\s*(?:PT\s*)?\d{6,}[_\s]+\S/.test(tid)), who = pt ? signName(own || tid) : '';
+    var s = document.createElement('div'); s.className = 'signov'; s.innerHTML = '<button type="button" class="btn sg-x">✕ ' + (EN ? 'Close' : '닫기') + '</button><div class="sg"><img class="sg-l" src="' + (window.ATK_LOGO || '/img/arba_logo.png') + '" alt="ARBA TRAVEL">' + '<div class="sg-g">' + esc(who || 'GUIDE ' + String(g.eng || g.name || '').toUpperCase()) + '</div></div><p class="sg-h">' + (EN ? 'Turn the phone sideways and raise the brightness.' : '휴대폰을 가로로 돌리고 화면 밝기를 올려주세요.') + '</p>';
     document.body.appendChild(s); document.body.style.overflow = 'hidden'; try { s.requestFullscreen && s.requestFullscreen().catch(function () { }); } catch (e) { }
     s.querySelector('.sg-x').addEventListener('click', function () { try { document.fullscreenElement && document.exitFullscreen(); } catch (e) { } s.remove(); document.body.style.overflow = ''; }); }
   function openIn(u, title) { var s = document.createElement('div'); s.className = 'nlov'; s.innerHTML = '<div class="nlbar"><b>' + esc(title) + '</b><button type="button" class="nlx inx">✕</button></div>' + (window.ATK_PREVIEW ? '<p class="inpv">' + (EN ? 'Preview cannot show other pages inside. On the real voucher this page opens right here.' : '미리보기에서는 다른 페이지를 안에 띄울 수 없어요. 실제 지침서에서는 이 자리에 바로 열려요.') + '</p>' : '<iframe class="nlf inf" src="' + esc(u) + '"></iframe>') + '<a class="nlo" target="_blank" rel="noopener" href="' + esc(u) + '">' + (EN ? 'Open in new tab' : '새 창으로 열기') + ' ↗</a>'; document.body.appendChild(s); document.body.style.overflow = 'hidden'; s.querySelector('.inx').addEventListener('click', function () { s.remove(); document.body.style.overflow = ''; }); }

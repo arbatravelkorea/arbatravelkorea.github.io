@@ -125,7 +125,8 @@
     };
   }
   function isEN() { return /[?&]lang=en(&|$)/.test(location.search); }
-  function data() { return isEN() ? dataEN() : dataKO(); }
+  // ?pt=1 → 프라이빗 팀처럼 보이게 (공항 피켓에 손님 이름이 나오는지 확인용, 이름은 가짜)
+  function data() { var d = isEN() ? dataEN() : dataKO(); if (/[?&]pt=1(&|$)/.test(location.search)) { d.tripId = '20260101000000000_Puan Contoh binti Ali'; d.title = (isEN() ? 'Private tour sample' : '프라이빗 예시') + ' — 3D2N'; } return d; }
 
   function dataEN() {
     var d = DD;

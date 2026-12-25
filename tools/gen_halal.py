@@ -19,7 +19,7 @@ NOTE_EN = {'1일전 예약한경우만 할랄로 준비 가능': 'Halal only if 
 KO2 = {k: (s, en) for k, s, en in REG}
 e = lambda s: html.escape(str(s or ''), quote=True)
 g = lambda r, k: (r.get(k) or '').strip()
-OGV = '20261030c'  # 카드 이미지 바꾸면 올려서 카톡·왓츠앱 캐시 회피
+OGV = '20261225a'  # 카드 이미지 바꾸면 올려서 카톡·왓츠앱 캐시 회피
 today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).strftime('%Y-%m-%d')
 
 alive = lambda rs: [r for r in rs if g(r, '식당명') and not any(re.search(r'폐업|중단|삭제', v or '') for v in r.values())]
