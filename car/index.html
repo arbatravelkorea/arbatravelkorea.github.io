@@ -234,20 +234,20 @@ const DEST = {
     {id:'seoul',label:'Seoul city',p:{staria:274000,solati:395000,county:395000,bus:560000},en:360000},
     {id:'gg',label:'Everland · Suwon · Paju DMZ · Incheon',p:{staria:307000,solati:450000,county:450000,bus:670000},en:410000},
     {id:'nami',label:'Nami Island · Petite France · Pocheon',p:{staria:318000,solati:450000,county:450000,bus:670000},en:410000},
-    {id:'viv',label:'Vivaldi Park',p:{staria:340000,solati:450000,county:450000,bus:890000},en:460000},
-    {id:'alp',label:'Alpaca World · Chuncheon',p:{staria:340000,solati:505000,county:505000,bus:890000},en:460000},
+    {id:'viv',label:'Vivaldi Park',p:{staria:340000,solati:450000,county:450000},en:460000},
+    {id:'alp',label:'Alpaca World · Chuncheon',p:{staria:340000,solati:505000,county:505000},en:460000},
     {id:'yp',label:'Yongpyong · Daegwallyeong',p:{staria:373000,solati:505000,county:505000},en:560000},
     {id:'gn',label:'Gangneung · Sokcho · Mt. Seorak',p:{staria:395000,solati:560000,county:560000},en:560000},
     {id:'jj',label:'Jeonju',p:{staria:395000,solati:615000,county:615000},en:null},
     {id:'sb',label:'Seoul → Busan by road',p:{staria:560000,solati:770000,county:770000},en:890000}],
-  busan:[{id:'busan',label:'Busan city',p:{staria:310000,solati:450000,county:450000,bus:560000},en:null}],
-  jeju:[{id:'jeju',label:'Jeju city',p:{staria:310000,solati:340000,county:340000},en:360000,tip:'One area per day: Jeju city, the east or the south. East and south together do not fit in one day. Price is for a hotel in Jeju city.'},
-        {id:'jejue',label:'East Jeju',p:{staria:310000,solati:340000,county:340000},en:360000,tip:'One area per day: Jeju city, the east or the south. East and south together do not fit in one day. Price is for a hotel in Jeju city.'},
-        {id:'jejus',label:'South Jeju',p:{staria:310000,solati:340000,county:340000},en:360000,tip:'One area per day: Jeju city, the east or the south. East and south together do not fit in one day. Price is for a hotel in Jeju city.'}]
+  busan:[{id:'busan',label:'Busan city',p:{staria:310000,solati:450000,county:450000,bus:560000},en:410000}],
+  jeju:[{id:'jeju',label:'Jeju city',p:{staria:300000,solati:340000,county:340000},en:410000,tip:'One area per day: Jeju city, the east or the south. East and south together do not fit in one day. Price is for a hotel in Jeju city.'},
+        {id:'jejue',label:'East Jeju',p:{staria:300000,solati:340000,county:340000},en:410000,tip:'One area per day: Jeju city, the east or the south. East and south together do not fit in one day. Price is for a hotel in Jeju city.'},
+        {id:'jejus',label:'South Jeju',p:{staria:300000,solati:340000,county:340000},en:410000,tip:'One area per day: Jeju city, the east or the south. East and south together do not fit in one day. Price is for a hotel in Jeju city.'}]
 };
 // Airport pick-up or drop-off added to a day, VAT included (26 Dec 2026). Seoul (Incheon): Staria and Solati 50,000 + VAT.
-// County 50,000 + VAT (supplier rate card, 26 Dec 2026). 45-seat coach: cost being confirmed, nothing added yet. Busan and Jeju: no add-on.
-const AIR = {seoul:{staria:55000, solati:55000, county:55000}};
+// County 50,000 + VAT (supplier rate card, 26 Dec 2026). 45-seat coach: cost being confirmed, nothing added yet. Jeju: 30,000 before or after a tour day (26 Dec 2026). Busan: no add-on.
+const AIR = {seoul:{staria:55000, solati:55000, county:55000}, jeju:{staria:30000, solati:30000, county:30000}};
 const AIR_EN = {seoul:50000};
 const AIR_PENDING = {seoul:['bus']};
 const air = (d,v) => (AIR[d.region]&&AIR[d.region][v]) || 0;
