@@ -246,9 +246,9 @@ const DEST = {
         {id:'jejus',label:'South Jeju',p:{staria:300000,solati:340000,county:340000},en:400000,tip:'One area per day: Jeju city, the east or the south. East and south together do not fit in one day. Price is for a hotel in Jeju city.'}]
 };
 // Airport pick-up or drop-off added to a day, VAT included (26 Dec 2026). Seoul (Incheon): Staria and Solati 50,000 + VAT.
-// County 50,000 + VAT (supplier rate card, 26 Dec 2026). 45-seat coach 110,000. Jeju: 30,000 before or after a tour day (26 Dec 2026). Busan: no add-on.
-const AIR = {seoul:{staria:55000, solati:55000, county:55000, bus:110000}, jeju:{staria:30000, solati:30000, county:30000}};
-const AIR_EN = {seoul:50000, jeju:30000};
+// County 50,000 + VAT (supplier rate card, 26 Dec 2026). 45-seat coach 110,000. Jeju: 30,000 before or after a tour day (26 Dec 2026). Busan (Gimhae Airport or KTX): 30,000 (26 Dec 2026).
+const AIR = {seoul:{staria:55000, solati:55000, county:55000, bus:110000}, jeju:{staria:30000, solati:30000, county:30000}, busan:{staria:30000, solati:30000, county:30000, bus:30000}};
+const AIR_EN = {seoul:50000, jeju:30000, busan:30000};
 const AIR_PENDING = {};
 const air = (d,v) => (AIR[d.region]&&AIR[d.region][v]) || 0;
 const airEn = d => AIR_EN[d.region] || 0;
