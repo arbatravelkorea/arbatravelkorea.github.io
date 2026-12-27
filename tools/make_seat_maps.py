@@ -14,7 +14,7 @@ CARS={
 'county-25':dict(t='Hyundai County',s='25-seat mini coach',big='7–18',ncol=4,W=470,seat=82,rows=[['D','','','f19'],[1,2,'x',3],[4,5,'x',''],[6,7,'x',8],[9,10,'x',11],[12,13,'x',14],[15,16,17,18]],boot=36,door=2,
   li=['18 rear seats + 1 front seat, we seat up to 18','Folding aisle seats stay closed','No suitcase space: we add a luggage van'],leg=['Rear seats','Front seat','Folding seat, not used']),
 'coach-45':dict(t='45-seat coach',s='Full-size coach',big='16–42',ncol=5,W=490,seat=74,rows=[['D','','','','']]+[[4*r+1,4*r+2,'',4*r+3,4*r+4] for r in range(10)]+[[41,42,43,44,45]],boot=24,door=0,
-  li=['45 seats: 10 rows of 4, 5 at the back','Suitcases go in the hold under the floor','40 people or more: we add a luggage van'],leg=['Passenger seats']),
+  li=['45 seats: 10 rows of 4, 5 at the back','Suitcases go in the hold under the floor','39 people or more: we add a luggage van'],leg=['Passenger seats']),
 }
 def seat(x,y,s,k):
     h=s*.94; kind='D' if k=='D' else 'x' if k=='x' else 'f' if str(k)[0]=='f' else 'n'
