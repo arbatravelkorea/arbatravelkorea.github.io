@@ -393,7 +393,7 @@ function render(){
   }).join('') + `<tr class="total"><td>Total</td><td>${won(t.sum)}<br><span style="font-size:13px">≈ ${usd(t.sum)} · ${rm(t.sum)}${t.open?' + '+t.open+' on request':''}</span></td></tr>`;
   $('terms').innerHTML = ['Included: vehicle, driver, fuel, tolls, parking, driver lunch, 10% VAT, name-board welcome at the airport.',
     'Also included: halal and Muslim-friendly restaurant list (sent on WhatsApp after payment, once your driver is assigned), prayer time and prayer place stops, WhatsApp support in Bahasa Melayu and English.',
-    'Not included: your meals, entrance tickets, driver hotel on overnight trips outside Seoul (₩50,000 a night).',
+    'Not included: your meals, entrance tickets, driver hotel on overnight trips outside Seoul (₩100,000 a night).',
     'Over 10 hours: '+((S.driver==='kr'&&cur==='staria')?'₩20,000':'₩30,000')+' an hour, paid to the driver in cash.',
     'Days without an airport or station pick-up are priced with no luggage on board.',
     ...((cur==='staria'||cur==='solati')&&S.driver==='kr'?['Pick-ups between midnight and 5am cost 20% more.']:[]),
