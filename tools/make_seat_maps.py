@@ -5,16 +5,16 @@ T=pathlib.Path(__file__).resolve().parent; b=lambda p:base64.b64encode(p.read_by
 RED,YEL,INK,LINE,SOFT='#BE1E2D','#F7C518','#1B1B1B','#E4E2DE','#F6F5F3'
 # 칸: 'D' 기사, 숫자=손님석, 'f숫자'=앞자리, 'x'=쓰지 않는 자리, ''=통로/빈곳
 CARS={
-'staria-9':dict(t='Hyundai Staria',s='9-seat van',big='1–8',H=960,ncol=3,W=430,seat=98,rows=[['D','','f8'],[1,'',2],[3,'',4],[5,6,7]],boot=30,door=1,
+'staria-9':dict(t='Hyundai Staria',s='9-seat van',big='1–8',H=960,ncol=3,W=430,seat=98,rows=[['D','','f8'],[1,'',2],[3,'',4],[5,6,7]],boot=30,door=1,both=1,
   li=['4 rows: 2 + 2 + 2 + 3','Up to 5 people: the back row folds for 4 × 24" + 2 cabin bags','6 to 8 people: no room for suitcases'],leg=['Rear seats','Front seat']),
-'staria-11':dict(t='Hyundai Staria',s='11-seat van',big='1–9',H=960,ncol=3,W=430,seat=98,rows=[['D','x','f9'],[1,2,3],[4,'',5],[6,7,8]],boot=30,door=1,
+'staria-11':dict(t='Hyundai Staria',s='11-seat van',big='1–9',H=960,ncol=3,W=430,seat=98,rows=[['D','x','f9'],[1,2,3],[4,'',5],[6,7,8]],boot=30,door=1,both=1,
   li=['4 rows: 3 + 3 + 2 + 3','Up to 9 people without suitcases','Bringing suitcases? Tell us the number and size first'],leg=['Rear seats','Front seat','Not used']),
 'solati-15':dict(t='Hyundai Solati',s='15-seat minibus',big='7–13',ncol=4,W=470,seat=86,rows=[['D','','','f13'],[1,2,'x',''],[3,4,'',5],[6,7,'',8],[9,10,11,12]],boot=90,door=1,
   li=['5 rows with a centre aisle','12 people: up to 12 × 24" suitcases','13 people: up to 8 × 24" suitcases'],leg=['Rear seats','Front seat','Folding seat, not used']),
 'county-25':dict(t='Hyundai County',s='25-seat mini coach',big='7–18',ncol=4,W=470,seat=82,rows=[['D','','','f19'],[1,2,'x',3],[4,5,'x',''],[6,7,'x',8],[9,10,'x',11],[12,13,'x',14],[15,16,17,18]],boot=36,door=2,
   li=['18 rear seats + 1 front seat, we seat up to 18','Folding aisle seats stay closed','No suitcase space: we add a luggage van'],leg=['Rear seats','Front seat','Folding seat, not used']),
 'coach-45':dict(t='45-seat coach',s='Full-size coach',big='16–42',ncol=5,W=490,seat=74,rows=[['D','','','','']]+[[4*r+1,4*r+2,'',4*r+3,4*r+4] for r in range(10)]+[[41,42,43,44,45]],boot=24,door=0,
-  li=['45 seats: 10 rows of 4, 5 at the back','Suitcases go in the hold under the floor','39 people or more: we add a luggage van'],leg=['Passenger seats'],note='Some coaches have 44 seats, with 4 at the back.'),
+  li=['45 seats: 10 rows of 4, 5 at the back','Suitcases go in the hold under the floor','40 people or more: we add a luggage van'],leg=['Passenger seats']),
 }
 def seat(x,y,s,k):
     h=s*.94; kind='D' if k=='D' else 'x' if k=='x' else 'f' if str(k)[0]=='f' else 'n'
@@ -49,6 +49,7 @@ def car(c):
             if k!='': o+=seat(x0+pad+i*(s+gap), top+r*pitch, s, k)
     # 문 (오른쪽)
     d=top+pitch*c['door']; o+=f'<rect x="{x0+W-7}" y="{d}" width="14" height="{s*1.0}" rx="7" fill="{YEL}"/><text transform="translate({x0+W+34},{d+s*.5}) rotate(90)" text-anchor="middle" font-size="22" font-weight="700" fill="#62646A">Door</text>'
+    if c.get('both'): o+=f'<rect x="{x0-7}" y="{d}" width="14" height="{s*1.0}" rx="7" fill="{YEL}"/><text transform="translate({x0-34},{d+s*.5}) rotate(-90)" text-anchor="middle" font-size="22" font-weight="700" fill="#62646A">Door</text>'
     end=top+R*pitch
     if H-end>110 and 'County' not in c['t']: o+=f'<text x="{x0+W/2}" y="{(end+H-20)/2+8}" text-anchor="middle" font-size="26" font-weight="700" fill="#62646A">Luggage</text>'
     return o+'</g></svg>'

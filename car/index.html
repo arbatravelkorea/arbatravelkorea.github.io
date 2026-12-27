@@ -140,6 +140,20 @@ button,select,input{font:inherit;color:inherit}
 .seatmap figure{margin:0;flex:0 1 230px;min-width:0;text-align:center}
 .seatmap img{display:block;width:100%;height:auto}
 .seatmap figcaption{font-size:13px;font-weight:600;margin-bottom:6px}
+.sim{border:1.5px solid var(--line);border-radius:16px;margin-top:10px;padding:14px;background:#fff}
+.sim h3{margin:0;font-size:17px;font-weight:700}
+.sim .view{height:300px;margin:8px -8px 0;position:relative}
+.sim .verdict{border-radius:12px;padding:12px;margin:8px 0;font-weight:600;font-size:15px;background:var(--soft)}
+.sim .verdict small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+.sim .verdict.good{color:var(--good)}.sim .verdict.bad{color:var(--bad);background:var(--red-soft)}
+.sim .row .lab{display:flex;align-items:center;gap:10px}.sim .row .lab i{width:14px;height:14px;border-radius:4px;flex:none}
+.sim .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:99px;padding:4px;margin-top:10px}
+.sim .tabs button{border:0;background:none;border-radius:99px;padding:8px;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink)}
+.sim .tabs button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.sim p{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.photo{margin:0 14px 12px}.photo img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;background:var(--soft)}
+.photo figcaption{font-size:11px;color:var(--muted);margin-top:4px}.photo a{color:inherit}
+.seatmap .photo{flex:none;text-align:left}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:12px 14px 0;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 .seatmap p{margin:0;padding:10px 14px 14px;font-size:13px;color:var(--muted);text-align:center}
@@ -149,6 +163,14 @@ button,select,input{font:inherit;color:inherit}
   <p class="hint" id="vehHint"></p>
   <div class="veh" id="vehicles"></div>
   <details class="seatmap" id="seatmap" hidden><summary id="seatTitle"></summary><div id="seatBody"></div></details>
+  <div class="sim" id="sim" hidden>
+    <h3 id="simTitle"></h3>
+    <div class="tabs"><button type="button" data-out="0" aria-pressed="true">Seats and bags</button><button type="button" data-out="1" aria-pressed="false">Outside</button></div>
+    <div class="view" id="simView" role="img"></div>
+    <div class="verdict" id="simVerdict" aria-live="polite"></div>
+    <div class="rows" id="simBags"></div>
+    <p>Swipe to turn the vehicle. Drawing for guidance, based on usual suitcase sizes. Bags travel with you on airport and station days only.</p>
+  </div>
 </section>
 
 <style>
@@ -226,7 +248,7 @@ function cap(v,p){
   if(v==='staria') return p<=4?5.5:p<=5?5:0;   // 9-seat: 5 people = 4 x 24" + 2 cabin (or 3 x 28" + 3 cabin, see fit); 6+ people: rear row stays up, no luggage space
   if(v==='solati') return p>=13?8:12+(12-p);
   if(v==='county') return 0;
-  return p<=38?60:0;
+  return p<=39?60:0;                 // 45-seat: hold carries bags for up to 39 people (28 Dec 2026)
 }
 const vanCount = (v,p) => v==='county'&&p>=15 ? 2 : 1;
 // One-way transfers by call van
@@ -268,7 +290,12 @@ const SEATS = {
   staria:{maps:[['staria-9','9-seat',550,980],['staria-11','11-seat',550,980]], note:'You get the 9-seat or the 11-seat van. Groups of 9 always get the 11-seat.'},
   solati:{maps:[['solati-15','15-seat',590,1230]], note:'We seat up to 13. The folding seat stays closed.'},
   county:{maps:[['county-25','25-seat',590,1230]], note:'We seat up to 18. Folding aisle seats stay closed.'},
-  bus:{maps:[['coach-45','45-seat',610,1230]], note:'Some coaches have 44 seats, with 4 at the back. We seat up to 42.'}
+  bus:{maps:[['coach-45','45-seat',610,1230]], note:'45 seats, 5 of them at the back. We seat up to 42.'}
+};
+// Real vehicle photos: Wikimedia Commons, credit line is required. County and coach: waiting for our own vendors' photos
+const PHOTO = {
+  staria:['b/be','Hyundai_Staria_Lounge_US4_Creamy_White_(1).jpg','Damian B Oh','CC BY-SA 4.0'],
+  solati:['2/27','Hyundai_SOLATI_Front-Side.jpg','Ki hoon','CC BY-SA 4.0']
 };
 const REGION = {seoul:'Seoul',busan:'Busan',jeju:'Jeju'};
 
@@ -334,6 +361,37 @@ function dayLabel(i){
 }
 const listOf = d => d.svc==='transfer'?ROUTES[d.region]:DEST[d.region];
 
+// ---------- Real photo and 3D luggage view ----------
+function photo(v){ if(!PHOTO[v]) return ''; const [d,f,by,lic]=PHOTO[v], q=encodeURIComponent(f).replace(/\(/g,'%28').replace(/\)/g,'%29');
+  return `<figure class="photo"><img loading="lazy" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/${d}/${q}/960px-${q}" onerror="this.parentNode.remove()" alt="${VEH.find(x=>x.id===v).name}"><figcaption>Example of the model. Colour and year may differ. Photo: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${q}">${by}, ${lic}</a>, cropped</figcaption></figure>`; }
+const BAGS=[['l','Large, 28 inch','#F7C518'],['m','Medium, 24 inch','#BE1E2D'],['c','Cabin, 20 inch','#2F6F9F']];
+let sim3d=null, simAsk=false;
+function simData(v){
+  const p=pax(), lug=S.lug, n=Object.keys(UNITS).reduce((t,k)=>t+lug[k]*UNITS[k],0), c=cap(v,p);
+  const all=v==='staria'&&p<=5&&lug.l<=3&&lug.m===0&&lug.x===0&&lug.c+lug.s*.5<=3;
+  let used=0,out=0,total=0; ['l','m','x','c','s'].forEach(k=>{ for(let i=0;i<lug[k];i++){ total++; if(all||used+UNITS[k]<=c+1e-9) used+=UNITS[k]; else out++; } });
+  return {v:v==='staria'?(p===9?'staria11':'staria9'):v,pax:p,lug:{...lug},cap:c,all,units:UNITS,used,out,total};
+}
+function renderSim(cur){
+  $('sim').hidden=!cur; if(!cur) return;
+  const d=simData(cur), name=VEH.find(v=>v.id===cur).name, p=d.pax, left=d.all?0:Math.max(0,d.cap-d.used), E=$('simVerdict');
+  $('simTitle').textContent='Will your bags fit? '+name; $('simView').setAttribute('aria-label',name+', '+p+' people, '+(d.total-d.out)+' of '+d.total+' bags inside');
+  const seats=cur==='staria'?(p<=5?'The back row is folded to make room.':'All rows are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row.':cur==='county'?'The mini coach has no luggage space.':p<=39?'Bags go in the hold under the floor.':'With 40 people or more, bags travel in a luggage van.';
+  let k,t; const ppl=p+' '+(p===1?'person':'people');
+  if(!d.total){ k=''; t='Add your bags below to see them inside.'; }
+  else if(!d.out){ k='good'; t=(d.total===1?'Your bag fits':'All '+d.total+' bags fit')+' with '+ppl; }
+  else { k='bad'; t=d.out===d.total?'No room for bags with '+ppl+'. You need a luggage van':d.out+' of '+d.total+' bags do not fit. You need a luggage van'; }
+  const room=left>=1?' Room for about '+Math.floor(left)+' more medium suitcase'+(left>=2?'s':'')+'.':left>=.5?' Room for one more cabin bag.':d.cap&&!d.out&&d.total?' The space is full.':'';
+  E.className='verdict '+k; E.innerHTML=t+'.<small>'+seats+room+'</small>';
+  $('simBags').innerHTML=BAGS.map(([b,l,c])=>`<div class="row"><span class="lab"><i style="background:${c}"></i>${l}</span><span class="stepper"><button type="button" data-g="lug" data-k="${b}" data-d="-1" aria-label="Fewer ${l}">−</button><output>${S.lug[b]}</output><button type="button" data-g="lug" data-k="${b}" data-d="1" aria-label="More ${l}">+</button></span></div>`).join('');
+  const {used,out,total,...o}=d;
+  if(sim3d) return sim3d.update(o);
+  if(simAsk) return; simAsk=true;
+  new IntersectionObserver((e,ob)=>{ if(!e.some(x=>x.isIntersecting)) return; ob.disconnect();
+    import('./luggage3d.js').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; document.querySelector('.sim .tabs').style.display='none'; });
+  },{rootMargin:'300px'}).observe($('simView'));
+}
+
 // ---------- Render ----------
 function stepper(group,key,label,sub){
   return `<div class="row"><span class="lab">${label}${sub?`<small>${sub}</small>`:''}</span>
@@ -379,9 +437,10 @@ function render(){
   if(sm&&$('seatBody').dataset.k!==cur+(p===9)){ $('seatBody').dataset.k=cur+(p===9);
     $('seatTitle').textContent='See the seats: '+VEH.find(v=>v.id===cur).name;
     const maps=cur==='staria'&&p===9?sm.maps.slice(1):sm.maps;
-    $('seatBody').innerHTML='<div class="maps">'+maps.map(([f,t,w,h])=>`<figure><figcaption>${t}</figcaption><img loading="lazy" src="seats/${f}.webp" width="${w}" height="${h}" alt="Seat map of the ${t} ${VEH.find(v=>v.id===cur).name}, front at the top, driver on the left"></figure>`).join('')+'</div>'
+    $('seatBody').innerHTML=photo(cur)+'<div class="maps">'+maps.map(([f,t,w,h])=>`<figure><figcaption>${t}</figcaption><img loading="lazy" src="seats/${f}.webp" width="${w}" height="${h}" alt="Seat map of the ${t} ${VEH.find(v=>v.id===cur).name}, front at the top, driver on the left"></figure>`).join('')+'</div>'
       +`<div class="legend"><span><i style="background:#1B1B1B"></i>Driver</span><span><i style="background:#BE1E2D"></i>Passenger seats</span>${cur==='bus'?'':'<span><i style="background:#F7C518"></i>Front seat</span><span><i style="border:1.5px dashed #A9A6A0"></i>Not used</span>'}</div><p>${sm.note} Layout can differ slightly by vehicle.</p>`; }
 
+  renderSim(cur);
   $('startDate').value=S.start;
   $('days').innerHTML = S.days.map((d,i)=>{
     const list=listOf(d), item=list.find(x=>x.id===d.ref);
@@ -445,6 +504,7 @@ function summary(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.g){ const g=S[b.dataset.g],k=b.dataset.k; g[k]=Math.max(0,Math.min(60,g[k]+ +b.dataset.d)); if(b.dataset.g==='party'&&pax()<1) g.a=1; }
+  else if(b.dataset.out){ document.querySelectorAll('.sim .tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b)); if(sim3d) sim3d.setOutside(b.dataset.out==='1'); return; }
   else if(b.dataset.driver){ S.driver=b.dataset.driver; }
   else if(b.dataset.veh){ S.vehicle=b.dataset.veh===recommended()?'auto':b.dataset.veh; }
   else if(b.dataset.del){ S.days.splice(+b.dataset.del,1); }
