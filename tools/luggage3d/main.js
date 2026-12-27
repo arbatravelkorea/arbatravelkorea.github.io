@@ -76,8 +76,13 @@ function build(o){
   const c=v.cargo, y=v.deck?base:f; let out=sp.out.slice();
   if(c&&o.cap>0){
     box(c.x,y,-c.w/2,c.d,1.5,c.w,mat('#F7C518',.35)); edges(c.x,y,-c.w/2,c.d,v.deck?fl-10:c.h,c.w,'#BE1E2D',.55);
-    const r=pack(sp.inn,c); r.put.forEach(b=>bag(b,c.x+b.x,y+b.y+1.5,-c.w/2+b.z+(c.w%47)/4));
-    r.left.forEach(k=>{ const s=empty.shift(); if(s){ const [w,d,h]=BAG[k]; bag({k,w,d,h},s[0]-14,f+32,s[1]-w/2); } });
+    // 쏠라티: 뒷공간은 24인치 8개까지, 나머지는 비워 둔 조수석(4개)과 빈 좌석(1개씩)
+    let inn=sp.inn, more=[]; if(v.rearUnits){ let u=0; inn=[]; sp.inn.forEach(k=>{ if(u+o.units[k]<=v.rearUnits+1e-9){ inn.push(k); u+=o.units[k]; } else more.push(k); }); }
+    const r=pack(inn,c); r.put.forEach(b=>bag(b,c.x+b.x,y+b.y+1.5,-c.w/2+b.z+(c.w%47)/4));
+    more=more.concat(r.left); const slot=[], fs=empty.length&&empty[empty.length-1];
+    if(v.rearUnits&&fs&&fs[0]<200){ empty.pop(); [[-26,32],[4,32],[-26,100],[4,100]].forEach(([dx,y])=>slot.push([fs[0]+dx,f+y,fs[1]])); }
+    empty.forEach(e=>slot.push([e[0]-14,f+32,e[1]]));
+    let half=null; more.forEach(k=>{ const [w,d,h]=BAG[k], sm=o.units[k]<=.5; if(sm&&half){ bag({k,w,d,h},half[0],half[1]+56,half[2]-w/2); half=null; return; } const s=slot.shift(); if(s){ bag({k,w,d,h},s[0],s[1],s[2]-w/2); if(sm) half=s; } });
   }
   // 못 싣는 가방: 차 뒤 바닥
   let z=-150,x=v.L+70; out.slice(0,40).forEach(k=>{ const [w,d,h]=BAG[k]; if(z+w>150){z=-150;x+=48;} bag({k,w,d,h},x,0,z); z+=w+10; });
