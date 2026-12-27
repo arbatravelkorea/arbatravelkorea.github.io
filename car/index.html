@@ -134,11 +134,21 @@ button,select,input{font:inherit;color:inherit}
 .bay i.c{opacity:.6}.bay i.s{opacity:.35}
 .bay i.over{background:var(--red);opacity:1}
 .baycap{font-size:12px;color:var(--muted)}
+.seatmap{border:1.5px solid var(--line);border-radius:16px;margin-top:10px;background:#fff}
+.seatmap summary{cursor:pointer;padding:14px;font-weight:600;list-style-position:inside}
+.seatmap .maps{display:flex;justify-content:center;align-items:flex-start;gap:12px;padding:0 14px}
+.seatmap figure{margin:0;flex:0 1 230px;min-width:0;text-align:center}
+.seatmap img{display:block;width:100%;height:auto}
+.seatmap figcaption{font-size:13px;font-weight:600;margin-bottom:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:12px 14px 0;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.seatmap p{margin:0;padding:10px 14px 14px;font-size:13px;color:var(--muted);text-align:center}
 </style>
 <section class="step">
   <div class="eyebrow">Step 4</div><h2>Your vehicle</h2>
   <p class="hint" id="vehHint"></p>
   <div class="veh" id="vehicles"></div>
+  <details class="seatmap" id="seatmap" hidden><summary id="seatTitle"></summary><div id="seatBody"></div></details>
 </section>
 
 <style>
@@ -253,6 +263,13 @@ const AIR_PENDING = {};
 const air = (d,v) => (AIR[d.region]&&AIR[d.region][v]) || 0;
 const airEn = d => AIR_EN[d.region] || 0;
 const VAN = {seoul:110000, busan:110000, jeju:55000};                  // one luggage van, one way
+// ---------- Seat maps: drawings in car/seats, made by tools/make_seat_maps.py ----------
+const SEATS = {
+  staria:{maps:[['staria-9','9-seat',550,980],['staria-11','11-seat',550,980]], note:'You get the 9-seat or the 11-seat van. Groups of 9 always get the 11-seat.'},
+  solati:{maps:[['solati-15','15-seat',590,1230]], note:'We seat up to 13. The folding seat stays closed.'},
+  county:{maps:[['county-25','25-seat',590,1230]], note:'We seat up to 18. Folding aisle seats stay closed.'},
+  bus:{maps:[['coach-45','45-seat',610,1230]], note:'Some coaches have 44 seats, with 4 at the back. We seat up to 42.'}
+};
 const REGION = {seoul:'Seoul',busan:'Busan',jeju:'Jeju'};
 
 // ---------- State ----------
@@ -357,6 +374,13 @@ function render(){
       ${seatsBad?'':bay(f)}
       <span class="vtop"><span>Whole trip</span><strong>${priceTxt}</strong></span></button>`;
   }).join('');
+
+  const sm=SEATS[cur]; $('seatmap').hidden=!sm;
+  if(sm&&$('seatBody').dataset.k!==cur+(p===9)){ $('seatBody').dataset.k=cur+(p===9);
+    $('seatTitle').textContent='See the seats: '+VEH.find(v=>v.id===cur).name;
+    const maps=cur==='staria'&&p===9?sm.maps.slice(1):sm.maps;
+    $('seatBody').innerHTML='<div class="maps">'+maps.map(([f,t,w,h])=>`<figure><figcaption>${t}</figcaption><img loading="lazy" src="seats/${f}.webp" width="${w}" height="${h}" alt="Seat map of the ${t} ${VEH.find(v=>v.id===cur).name}, front at the top, driver on the left"></figure>`).join('')+'</div>'
+      +`<div class="legend"><span><i style="background:#1B1B1B"></i>Driver</span><span><i style="background:#BE1E2D"></i>Passenger seats</span>${cur==='bus'?'':'<span><i style="background:#F7C518"></i>Front seat</span><span><i style="border:1.5px dashed #A9A6A0"></i>Not used</span>'}</div><p>${sm.note} Layout can differ slightly by vehicle.</p>`; }
 
   $('startDate').value=S.start;
   $('days').innerHTML = S.days.map((d,i)=>{
