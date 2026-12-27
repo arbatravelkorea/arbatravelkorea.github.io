@@ -1,98 +1,132 @@
-import {WebGLRenderer,Scene,PerspectiveCamera,HemisphereLight,DirectionalLight,Mesh,BoxGeometry,MeshLambertMaterial,Group,Vector2,Vector3,LineSegments,EdgesGeometry,LineBasicMaterial,CylinderGeometry,Color,Shape,ShapeGeometry,Path,BufferGeometry,Float32BufferAttribute,DoubleSide,LineLoop} from 'three';
+import {WebGLRenderer,Scene,PerspectiveCamera,HemisphereLight,DirectionalLight,Mesh,BoxGeometry,MeshStandardMaterial,MeshPhysicalMaterial,MeshBasicMaterial,Group,Vector2,Vector3,LineSegments,LineLoop,EdgesGeometry,LineBasicMaterial,CylinderGeometry,SphereGeometry,Color,Shape,Path,ExtrudeGeometry,ShapeGeometry,BufferGeometry,Float32BufferAttribute,DoubleSide,PMREMGenerator,CanvasTexture,PlaneGeometry,ShapeUtils} from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {toCreasedNormals} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {CAR,SHELL,split,pack,BAG} from './pack.js';
-const C={l:'#F7C518',m:'#BE1E2D',c:'#2F6F9F',s:'#7C8794',x:'#6A4C93'};
-const mat=(c,o=1)=>new MeshLambertMaterial({color:new Color(c),transparent:o<1,opacity:o,depthWrite:o>=1});
-let skin=[],outside=false;
-let R,S,cam,G,el,th=.72,ph=.62,view={r:900,t:new Vector3()},last='';
-const box=(x,y,z,w,h,d,m,r=0)=>{ // x 길이, y 높이, z 폭 (작은 모서리 기준)
-  const g=r?new RoundedBoxGeometry(w,h,d,2,r):new BoxGeometry(w,h,d); const o=new Mesh(g,m); o.position.set(x+w/2,y+h/2,z+d/2); G.add(o); return o; };
-const edges=(x,y,z,w,h,d,c,o)=>{ const l=new LineSegments(new EdgesGeometry(new BoxGeometry(w,h,d)),new LineBasicMaterial({color:c,transparent:true,opacity:o})); l.position.set(x+w/2,y+h/2,z+d/2); G.add(l); };
-function seat(x,z,y,kind,w=42){
-  const m=mat({d:'#1B1B1B',on:'#8E8A83',off:'#E9E6E1'}[kind]);
-  box(x-24,y+18,z-w/2,46,14,w,m,4); box(x+16,y+22,z-w/2,13,62,w,m,5); box(x-16,y,z-12,30,18,24,mat('#C9C5BE'));
+const C={l:'#F2B90F',m:'#BE1E2D',c:'#2F6F9F',s:'#7C8794',sl:'#5B3F8C',sm:'#7A5BB0',sc:'#9C84C9',w:'#1F8A70'};
+const MC=new Map(), GC=new Map();
+const mat=(c,o=1,r=.75,m=0)=>{ const k=c+o+r+m; if(!MC.has(k)) MC.set(k,new MeshStandardMaterial({color:new Color(c),transparent:o<1,opacity:o,depthWrite:o>=1,roughness:r,metalness:m})); return MC.get(k); };
+const geo=(k,f)=>{ if(!GC.has(k)) GC.set(k,f()); return GC.get(k); };
+let R,S,cam,G,el,th=.95,ph=.55,view={t:new Vector3()},last='',outside=false,bodyMat,glassMat,edgeMat,doorMat,shadowTex;
+const box=(P,x,y,z,w,h,d,m,r=0)=>{ // x 길이, y 높이, z 폭 (작은 모서리 기준)
+  const g=geo('b'+[w,h,d,r].map(n=>Math.round(n*4)),()=>r?new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2,h/2,d/2)):new BoxGeometry(w,h,d)); const o=new Mesh(g,m); o.position.set(x+w/2,y+h/2,z+d/2); P.add(o); return o; };
+const cyl=(P,x,y,z,r,len,m,axis='z',seg=32)=>{ const o=new Mesh(geo('c'+[r,len,seg],()=>new CylinderGeometry(r,r,len,seg)),m); if(axis==='z') o.rotation.x=Math.PI/2; if(axis==='x') o.rotation.z=Math.PI/2; o.position.set(x,y,z); P.add(o); return o; };
+const ball=(P,x,y,z,r,m)=>{ const o=new Mesh(geo('s'+r,()=>new SphereGeometry(r,20,14)),m); o.position.set(x,y,z); P.add(o); return o; };
+
+// ---------- 좌석 · 사람 ----------
+function seat(P,x,z,y,w){
+  const m=mat('#757A82',1,.9);
+  box(P,x-24,y+18,z-w/2,46,14,w,m,5); const b=box(P,x+15,y+24,z-w/2,13,60,w,m,5); b.rotation.z=-.1;
+  box(P,x+20,y+84,z-w*.3,9,15,w*.6,m,4); box(P,x-14,y,z-11,28,18,22,mat('#3B3E43',1,.6));
 }
-function bag(b,x,y,z){
-  const m=mat(C[b.k]); box(x,y+3,z,b.d,b.h-3,b.w,m,Math.min(5,b.d/4));
-  if(b.k!=='s'&&b.h>40){ const dk=mat('#3A3A3A'); [.25,.75].forEach(f=>{const q=b.w*f; box(x+b.d*.3,y,z+q-3,b.d*.4,4,6,dk);}); box(x+b.d*.35,y+b.h-1,z+b.w/2-9,b.d*.3,4,18,dk); }
+const TOP=['#40627A','#7A8F6B','#96705C','#5A5F96','#B08D62','#3C6E6B','#8E5A6C','#59636E'], LEG=['#2F3A4A','#4A4F57','#3B4A3F','#51443B'];
+function figure(q,i,dark){
+  const top=mat(dark?'#1B1B1B':TOP[i%TOP.length],1,.9), leg=mat(dark?'#26272A':LEG[i%LEG.length],1,.9), skin=mat('#D8A785',1,.8);
+  box(q,-21,0,-15,31,13,30,leg,5); box(q,-26,-30,-14,11,35,28,leg,4);
+  const t=box(q,0,8,-17,17,46,34,top,7); t.rotation.z=-.1;
+  [-1,1].forEach(s=>box(q,-4,14,s*19-4,13,32,8,top,4));
+  ball(q,8,68,0,11.5,skin); ball(q,11,70.5,0,12,mat('#2E2622',1,.95));
 }
-// 차 겉모양: 옆면 두 장(창·바퀴 자리를 뚫음)과 앞·지붕·뒤를 잇는 띠
-function skinMat(c,part,side,glass){ const m=new MeshLambertMaterial({color:new Color(c),side:DoubleSide,transparent:true}); skin.push({m,part,side,glass}); return m; }
-function shell(v,W){
-  skin=[]; const s=SHELL[v.sh], T=s.top, body='#F4F5F7', gl='#28313A';
+function person(P,x,z,y,kind,i){
+  const g=new Group(); g.position.set(x,y+32,z); P.add(g);
+  if(kind==='i'){ box(g,-16,0,-17,34,26,34,mat('#2B2E33',1,.6),7); box(g,10,10,-17,10,34,34,mat('#2B2E33',1,.6),5); const q=new Group(); q.position.set(-4,10,0); q.scale.setScalar(.48); g.add(q); figure(q,i); }
+  else { g.scale.setScalar(kind==='c'?.74:1); figure(g,i,kind==='d'); }
+}
+
+// ---------- 가방 ----------
+function bag(P,b,x,y,z){
+  const k=b.k, m=mat(C[k],1,.55), dk=mat('#30343A',1,.6);
+  if(k==='w'){ // 접은 휠체어
+    if(b.h>=60){ box(P,x+b.d*.25,y+26,z+10,b.d*.5,b.h-30,b.w-34,dk,3); box(P,x+b.d*.2,y+34,z+14,b.d*.6,34,b.w-42,m,4);
+      [x+2,x+b.d-2].forEach(X=>{ cyl(P,X,y+28,z+b.w-30,28,3,dk,'x'); cyl(P,X,y+28,z+b.w-30,21,3.4,mat('#C9CCD1',1,.4,.6),'x'); cyl(P,X,y+8,z+10,8,3,dk,'x',16); });
+      box(P,x+b.d*.3,y+b.h-8,z+6,b.d*.4,6,16,dk,2); }
+    else { box(P,x+6,y+4,z+6,b.d-12,b.h-10,b.w-12,m,4); [z+2,z+b.w-2].forEach(Z=>cyl(P,x+b.d-30,y+b.h/2,Z,Math.min(28,b.h/2),3,dk,'z')); }
+    return; }
+  if(k[0]==='s'&&k.length>1){ // 접은 유모차
+    box(P,x,y+9,z,b.d,b.h-12,b.w,m,Math.min(6,b.d/4)); box(P,x+b.d*.2,y+b.h-5,z+b.w*.15,b.d*.6,5,b.w*.7,dk,2);
+    [z+5,z+b.w-5].forEach(Z=>[x+4,x+b.d-4].forEach(X=>cyl(P,X,y+7,Z,7,5,dk,'z',16))); return; }
+  box(P,x,y+3,z,b.d,b.h-3,b.w,m,Math.min(5,b.d/4));
+  if(k!=='s'&&b.h>40){ [.25,.75].forEach(f=>box(P,x+b.d*.3,y,z+b.w*f-3,b.d*.4,4,6,dk)); box(P,x+b.d*.35,y+b.h-1,z+b.w/2-9,b.d*.3,4,18,dk);
+    [.33,.66].forEach(f=>box(P,x-.6,y+8,z+b.w*f-.8,b.d+1.2,b.h-16,1.6,mat(C[k],1,.75))); }
+}
+
+// ---------- 차체 ----------
+function fillet(P,r){ const out=[P[0]];
+  for(let i=1;i<P.length-1;i++){ const a=P[i-1],b=P[i],c=P[i+1], v1=[a[0]-b[0],a[1]-b[1]], v2=[c[0]-b[0],c[1]-b[1]], l1=Math.hypot(...v1), l2=Math.hypot(...v2), d=Math.min(r,l1*.45,l2*.45);
+    const p1=[b[0]+v1[0]/l1*d,b[1]+v1[1]/l1*d], p2=[b[0]+v2[0]/l2*d,b[1]+v2[1]/l2*d];
+    for(let t=0;t<=1.001;t+=.25){ const u=1-t; out.push([u*u*p1[0]+2*u*t*b[0]+t*t*p2[0],u*u*p1[1]+2*u*t*b[1]+t*t*p2[1]]); } }
+  out.push(P[P.length-1]); return out; }
+const quad=(a,b,k,off)=>{ const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=-dy/l*off,ny=dx/l*off, g=new BufferGeometry();
+  g.setAttribute('position',new Float32BufferAttribute([a[0]+nx,a[1]+ny,-k,b[0]+nx,b[1]+ny,-k,b[0]+nx,b[1]+ny,k,a[0]+nx,a[1]+ny,-k,b[0]+nx,b[1]+ny,k,a[0]+nx,a[1]+ny,k],3)); g.computeVertexNormals(); return g; };
+function shell(P,v,W){
+  const s=SHELL[v.sh], T=s.top, bs=9, K=v.sh;
+  const g=geo('body'+K,()=>{
+    const sh=new Shape(), F=fillet(T,v.L>700?18:13); sh.moveTo(...F[0]); F.slice(1).forEach(p=>sh.lineTo(...p));
+    const yb=T[0][1]; v.wheels.slice().reverse().forEach(x=>{ const r=43,dx=Math.sqrt(r*r-(yb-35)**2),a=Math.asin((yb-35)/r); sh.lineTo(x+dx,yb); sh.absarc(x,35,r,a,Math.PI-a,false); }); sh.closePath();
+    // 창은 뚫지 않고 겉에 짙은 유리를 붙인다 (모서리를 둥글리면 구멍이 깨짐)
+    const e=new ExtrudeGeometry(sh,{depth:W-2*bs,bevelEnabled:true,bevelThickness:bs,bevelSize:bs,bevelOffset:-bs,bevelSegments:3,curveSegments:10}); e.translate(0,0,-(W-2*bs)/2);
+    return toCreasedNormals(e,.7); });
+  const body=new Mesh(g,bodyMat); body.renderOrder=5; P.add(body);
+  const ed=new LineSegments(geo('edge'+K,()=>new EdgesGeometry(g,50)),edgeMat); ed.renderOrder=7; P.add(ed);
+  const glass=(gm)=>{ const m=new Mesh(gm,glassMat); m.renderOrder=6; P.add(m); return m; };
   [1,-1].forEach(q=>{
-    const sh=new Shape(); sh.moveTo(...T[0]); T.slice(1).forEach(p=>sh.lineTo(...p));
-    const yb=T[0][1]; v.wheels.slice().reverse().forEach(x=>{ const r=42,dx=Math.sqrt(r*r-(yb-35)**2), a=Math.asin((yb-35)/r); sh.lineTo(x+dx,yb); sh.absarc(x,35,r,a,Math.PI-a,false); }); sh.closePath();
-    const wins=s.win.slice(); if(s.glassDoor) wins.push(s.glassDoor);
-    wins.forEach(w=>{ const h=new Path(); w.forEach((p,i)=>i?h.lineTo(...p):h.moveTo(...p)); h.closePath(); sh.holes.push(h);
-      const gm=new Mesh(new ShapeGeometry(new Shape(w.map(p=>new Vector2(p[0],p[1])))),skinMat(gl,'side',q,true)); gm.position.z=q*(W/2-1); G.add(gm); });
-    const m=new Mesh(new ShapeGeometry(sh,16),skinMat(body,'side',q)); m.position.z=q*W/2; G.add(m);
-    const line=(pts,c,o)=>{ const l=new LineLoop(new BufferGeometry().setFromPoints(pts.map(p=>new Vector3(p[0],p[1],q*(W/2+.8)))),new LineBasicMaterial({color:c,transparent:true,opacity:o})); G.add(l); };
-    line(sh.extractPoints(16).shape.map(p=>[p.x,p.y]),'#1B1B1B',.75);
-    if(s.doors.includes(q)) s.door.forEach(([a,b,c,d])=>{ line([[a,c],[a,d],[b,d],[b,c]],'#BE1E2D',1); line([[a+1,c+1],[a+1,d-1],[b-1,d-1],[b-1,c+1]],'#BE1E2D',1); box(a+8,(c+d)/2-14,q*(W/2+1)-1,12,4,3,mat('#1B1B1B')); });
-    if(s.hatch&&q===1){ const [a,b,c,d]=s.hatch; for(let i=0;i<3;i++){ const w=(b-a)/3; line([[a+i*w+3,c],[a+i*w+3,d],[a+(i+1)*w-3,d],[a+(i+1)*w-3,c]],'#1B1B1B',.6); } }
-    // 사이드미러, 등
-    const mx=s.win[0][0]; box(mx[0]-8,mx[1]+4,q>0?W/2+4:-W/2-20,10,v.L>700?34:22,16,mat('#1B1B1B'),3);
-    s.light.forEach(([x,y,h])=>box(x-1,y,q>0?W/2-52:-W/2+8,9,h,44,mat('#FFF3C4'),3));
-    if(q>0){ const [gx,gy,gh]=s.grille; box(gx-3,gy,-W/2+14,8,gh,W-28,mat('#22262A'),3); }
-    box(v.L-7,s.tail[0],q>0?W/2-16:-W/2+4,9,s.tail[1]-s.tail[0],12,mat('#C8202F'),3);
+    s.win.concat(s.glassDoor?[s.glassDoor]:[]).forEach((w,i)=>{ glass(geo('win'+K+i,()=>new ShapeGeometry(new Shape(w.map(p=>new Vector2(p[0],p[1])))))).position.z=q*(W/2+.6); });
+    if(s.doors.includes(q)) s.door.forEach(([a,b,c,d],i)=>{ const l=new LineLoop(geo('door'+K+i,()=>new BufferGeometry().setFromPoints([[a,c],[a,d],[b,d],[b,c]].map(p=>new Vector3(p[0],p[1],0)))),doorMat); l.position.z=q*(W/2+.7); l.renderOrder=8; P.add(l);
+      box(P,a+8,(c+d)/2-12,q*(W/2+1.5)-1.5,13,3.5,3,mat('#2A2D31',1,.4,.5),1); });
+    if(s.hatch&&q===1){ const [a,b,c,d]=s.hatch; for(let i=0;i<3;i++){ const w=(b-a)/3, l=new LineLoop(new BufferGeometry().setFromPoints([[a+i*w+3,c],[a+i*w+3,d],[a+(i+1)*w-3,d],[a+(i+1)*w-3,c]].map(p=>new Vector3(p[0],p[1],W/2+.7))),doorMat); l.renderOrder=8; P.add(l); } }
+    const mx=s.win[0][0]; box(P,mx[0]-10,mx[1]+2,q>0?W/2+2:-W/2-20,12,v.L>700?36:20,18,mat('#1B1D20',1,.4),5);
+    s.light.forEach(([x,y,h])=>box(P,x-2,y,q>0?W/2-56:-W/2+10,8,h,46,mat('#FFF6D8',1,.2),3));
+    box(P,v.L-6,s.tail[0],q>0?W/2-20:-W/2+6,8,s.tail[1]-s.tail[0],14,mat('#C8202F',1,.3),3);
   });
-  for(let i=0;i<T.length-1;i++){
-    const [x1,y1]=T[i],[x2,y2]=T[i+1], g=new BufferGeometry(); g.setAttribute('position',new Float32BufferAttribute([x1,y1,-W/2,x2,y2,-W/2,x2,y2,W/2,x1,y1,-W/2,x2,y2,W/2,x1,y1,W/2],3)); g.computeVertexNormals();
-    const mid=(x1+x2)/2, part=mid<v.L*.33&&i<=s.glassTo?'front':mid>v.L*.93?'rear':'roof', glass=i>=s.glassFrom&&i<s.glassTo;
-    G.add(new Mesh(g,skinMat(glass?gl:body,part,0,glass)));
-    if(glass&&i===s.glassFrom){ const l=new LineSegments(new BufferGeometry().setFromPoints([new Vector3(x1,y1,-W/2),new Vector3(x1,y1,W/2)]),new LineBasicMaterial({color:'#1B1B1B'})); G.add(l); }
-  }
-  const [r1,r2]=[T.at(-4),T.at(-3)]; const rg=new BufferGeometry(), o=1.5, k=W/2-16; rg.setAttribute('position',new Float32BufferAttribute([r1[0]+o,r1[1]-6,-k,r2[0]+o,r2[1],-k,r2[0]+o,r2[1],k,r1[0]+o,r1[1]-6,-k,r2[0]+o,r2[1],k,r1[0]+o,r1[1]-6,k],3)); rg.computeVertexNormals(); G.add(new Mesh(rg,skinMat(gl,'rear',0,true)));
+  const [gx,gy,gh]=s.grille; box(P,gx-3,gy,-W/2+16,8,gh,W-32,mat('#1E2125',1,.5),3);
+  for(let i=s.glassFrom;i<s.glassTo;i++) glass(quad(T[i],T[i+1],W/2-15,1.2));
+  glass(quad(s.rear[0],s.rear[1],W/2-17,1.4));
+  // 바퀴
+  v.wheels.forEach(x=>{ cyl(P,x,36,0,40,W-34,mat('#15161A',1,.9),'z');
+    [-1,1].forEach(q=>{ cyl(P,x,35,q*(W/2-12),36,24,mat('#1D1E21',1,.95),'z',40); cyl(P,x,35,q*(W/2-1.5),23,4,mat('#C9CCD1',1,.3,.8),'z'); cyl(P,x,35,q*(W/2),7,5,mat('#55595F',1,.4,.6),'z',16); }); });
 }
 function paint(){
-  const near=Math.cos(th)>=0?1:-1, front=Math.sin(th)<-.25, rear=Math.sin(th)>.25;
-  skin.forEach(({m,part,side,glass})=>{
-    let o; if(outside) o=glass?.9:1;
-    else if(part==='side') o=side===near?(glass?.06:.13):(glass?.3:.95);
-    else if(part==='front') o=front?(glass?.1:.35):(glass?.4:.95);
-    else if(part==='rear') o=rear?0:.8; else o=.07;
-    m.opacity=o; m.depthWrite=o>.9; m.visible=o>0;
-  });
+  bodyMat.opacity=outside?1:.13; bodyMat.depthWrite=outside; glassMat.opacity=outside?.94:.05; edgeMat.opacity=outside?0:.42; edgeMat.visible=!outside; doorMat.opacity=outside?.55:.7;
 }
 export function setOutside(v){ outside=v; draw(); }
+
 function build(o){
-  if(G){ S.remove(G); G.traverse(q=>{q.geometry&&q.geometry.dispose();q.material&&q.material.dispose();}); }
-  G=new Group(); S.add(G);
-  const v=CAR[o.v], W=v.W, z0=-W/2, fl=v.deck||0, base=v.base, sp=split(o.lug,o.cap,o.units,o.all);
-  // 바닥, 바퀴, 차체
-  v.wheels.forEach(x=>[-1,1].forEach(q=>{ const m=new Mesh(new CylinderGeometry(35,35,24,32),mat('#26272A')); m.rotation.x=Math.PI/2; m.position.set(x,35,q*(W/2-13)); G.add(m);
-    const r=new Mesh(new CylinderGeometry(20,20,3,24),mat('#C6CAD0')); r.rotation.x=Math.PI/2; r.position.set(x,35,q*(W/2)); G.add(r); }));
-  box(8,base-8,z0+4,v.L-16,8,W-8,mat('#D8D4CD'));
-  const f=base+fl; shell(v,W);
-  if(v.deck){ box(40,f-6,z0+4,v.L-50,6,W-8,mat('#E4E2DE',.6)); [v.cargo.x-12,v.cargo.x+v.cargo.d+8].forEach(x=>box(x,base,z0+4,4,fl-8,W-8,mat('#CFCBC4',.75))); }
-  // 좌석
-  const sw=v.deck||W>=204?40:46; seat(...v.driver,f,'d',sw);
-  let p=o.pax; const empty=[];
-  v.seats.forEach(([x,z])=>{ const on=p-->0; seat(x,z,f,on?'on':'off',sw); if(!on) empty.push([x,z]); });
-  (v.off||[]).forEach(([x,z])=>box(x+14,f,z-18,12,62,36,mat('#E9E6E1'),4));
-  if(v.rear){ const fold=o.pax<=5; v.rear.x.forEach(z=>{ if(fold){ box(v.rear.fold,f+10,z-23,14,46,46,mat('#CFCBC4'),4); box(v.rear.fold+15,f+22,z-23,12,62,46,mat('#CFCBC4'),5); } else seat(v.rear.up,z,f,p-->0?'on':'off',sw); }); }
+  if(G) S.remove(G); G=new Group(); S.add(G);
+  const v=CAR[o.v], W=v.W, z0=-W/2, fl=v.deck||0, base=v.base, f=base+fl, sp=split(o.lug,o.cap,o.units,o.all);
+  // 그림자, 바닥, 차체
+  const sh=new Mesh(geo('shadow'+o.v,()=>new PlaneGeometry(v.L+200,W+200)),new MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,opacity:.55})); sh.rotation.x=-Math.PI/2; sh.position.set(v.L/2,.4,0); G.add(sh);
+  box(G,10,base-8,z0+10,v.L-20,8,W-20,mat('#CFCBC4',1,.9));
+  if(v.deck){ box(G,40,f-6,z0+10,v.L-50,6,W-20,mat('#DAD6CF',.7,.9)); [v.cargo.x-12,v.cargo.x+v.cargo.d+8].forEach(x=>box(G,x,base,z0+10,4,fl-8,W-20,mat('#BDB8B0',.8,.9))); }
+  shell(G,v,W);
+  // 좌석과 사람
+  const sw=v.deck||W>=204?40:46, seats=v.seats.slice(), fold=v.rear&&o.pax<=5;
+  if(v.rear&&!fold) v.rear.x.forEach(z=>seats.push([v.rear.up,z]));
+  if(fold) v.rear.x.forEach(z=>{ box(G,v.rear.fold,f+10,z-23,14,46,46,mat('#757A82',1,.9),4); box(G,v.rear.fold+15,f+22,z-23,12,62,46,mat('#757A82',1,.9),5); });
+  seat(G,...v.driver,f,sw); person(G,...v.driver,f,'d',0);
+  const P=o.party||{a:o.pax,c:0,i:0}, occ=[...'a'.repeat(P.a),...'c'.repeat(P.c),...'i'.repeat(P.i)].slice(0,seats.length);
+  seats.forEach((s,i)=>{ if(s[0]<200&&occ[i]&&occ[i]!=='a'&&occ[0]==='a'){ const j=occ.indexOf('a'); occ[j]=occ[i]; occ[i]='a'; } });
+  const empty=[]; seats.forEach(([x,z],i)=>{ seat(G,x,z,f,sw); occ[i]?person(G,x,z,f,occ[i],i+1):empty.push([x,z]); });
+  (v.off||[]).forEach(([x,z])=>box(G,x+14,f,z-18,12,62,36,mat('#A9ADB3',1,.9),4));
   // 가방
-  const c=v.cargo, y=v.deck?base:f; let out=sp.out.slice();
-  if(c&&o.cap>0){
-    box(c.x,y,-c.w/2,c.d,1.5,c.w,mat('#F7C518',.35)); edges(c.x,y,-c.w/2,c.d,v.deck?fl-10:c.h,c.w,'#BE1E2D',.55);
-    // 쏠라티: 뒷공간은 24인치 8개까지, 나머지는 비워 둔 조수석(4개)과 빈 좌석(1개씩)
+  const c=v.cargo, y=v.deck?base:f, out=sp.out.slice();
+  if(c&&o.cap>0&&sp.inn.length){
+    box(G,c.x,y,-c.w/2,c.d,1.5,c.w,mat('#F7C518',.4));
     let inn=sp.inn, more=[]; if(v.rearUnits){ let u=0; inn=[]; sp.inn.forEach(k=>{ if(u+o.units[k]<=v.rearUnits+1e-9){ inn.push(k); u+=o.units[k]; } else more.push(k); }); }
-    const r=pack(inn,c); r.put.forEach(b=>bag(b,c.x+b.x,y+b.y+1.5,-c.w/2+b.z+(c.w%47)/4));
+    const r=pack(inn,c); r.put.forEach(b=>bag(G,b,c.x+b.x,y+b.y+1.5,-c.w/2+b.z+(c.w%47)/4));
     more=more.concat(r.left); const slot=[], fs=empty.length&&empty[empty.length-1];
-    if(v.rearUnits&&fs&&fs[0]<200){ empty.pop(); [[-26,32],[4,32],[-26,100],[4,100]].forEach(([dx,y])=>slot.push([fs[0]+dx,f+y,fs[1]])); }
+    if(v.rearUnits&&fs&&fs[0]<200){ empty.pop(); [[-26,32],[4,32],[-26,100],[4,100]].forEach(([dx,yy])=>slot.push([fs[0]+dx,f+yy,fs[1]])); }
     empty.forEach(e=>slot.push([e[0]-14,f+32,e[1]]));
-    let half=null; more.forEach(k=>{ const [w,d,h]=BAG[k], sm=o.units[k]<=.5; if(sm&&half){ bag({k,w,d,h},half[0],half[1]+56,half[2]-w/2); half=null; return; } const s=slot.shift(); if(s){ bag({k,w,d,h},s[0],s[1],s[2]-w/2); if(sm) half=s; } });
+    let half=null; more.forEach(k=>{ const [w,d,h]=BAG[k], sm=o.units[k]<=.5; if(sm&&half){ bag(G,{k,w,d,h},half[0],half[1]+56,half[2]-w/2); half=null; return; } const s=slot.shift(); if(s){ bag(G,{k,w,d,h},s[0],s[1],s[2]-w/2); if(sm) half=s; } else out.push(k); });
   }
   // 못 싣는 가방: 차 뒤 바닥
-  let z=-150,x=v.L+70; out.slice(0,40).forEach(k=>{ const [w,d,h]=BAG[k]; if(z+w>150){z=-150;x+=48;} bag({k,w,d,h},x,0,z); z+=w+10; });
-  if(out.length) box(v.L+50,-2,-165,Math.max(x-v.L+20,60),2,330,mat('#FBECEE'));
-  const endX=out.length?x+60:v.L, from=0;
-  view.t.set((from+endX)/2,v.deck?120:90,0);
-  const zz=out.length?165:W/2+14, top=Math.max(...SHELL[v.sh].top.map(p=>p[1])); view.pts=[from,endX].flatMap(X=>[0,X===endX&&out.length?80:top].flatMap(Y=>[-zz,zz].map(Z=>new Vector3(X,Y,Z))));
+  let z=-150,x=v.L+70,row=0; out.slice(0,40).forEach(k=>{ const [w,d,h]=BAG[k]; if(z+w>150){z=-150;x+=row+16;row=0;} bag(G,{k,w,d,h},x,0,z); z+=w+10; row=Math.max(row,d); });
+  if(out.length) box(G,v.L+50,-1.5,-165,Math.max(x+row-v.L,60),2,330,mat('#F6D5D9',1,.9));
+  const endX=out.length?x+row+30:v.L;
+  view.t.set(endX/2,v.deck?120:90,0);
+  const zz=out.length?165:W/2+14, top=Math.max(...SHELL[v.sh].top.map(p=>p[1])); view.pts=[0,endX].flatMap(X=>[0,X===endX&&out.length?80:top].flatMap(Y=>[-zz,zz].map(Z=>new Vector3(X,Y,Z))));
 }
 function draw(){
-  paint(); const w=el.clientWidth,h=el.clientHeight; if(!w||!h||!view.pts) return; R.setSize(w,h,false); cam.aspect=w/h;
+  if(!R||!view.pts) return; paint(); const w=el.clientWidth,h=el.clientHeight; if(!w||!h) return; R.setSize(w,h,false); cam.aspect=w/h;
   const q=new Vector3(); let r=300,x0,x1,y0,y1;
   for(let i=0;i<60;i++){
     cam.updateProjectionMatrix();
@@ -107,7 +141,13 @@ function draw(){
 export function mount(e){
   el=e; const cv=document.createElement('canvas'); R=new WebGLRenderer({canvas:cv,antialias:true,alpha:true}); R.setPixelRatio(Math.min(devicePixelRatio||1,2));
   cv.style.cssText='width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab'; el.append(cv);
-  S=new Scene(); cam=new PerspectiveCamera(32,1,10,8000); S.add(new HemisphereLight('#FFFFFF','#B9B4AC',2.4)); const d=new DirectionalLight('#FFFFFF',1.5); d.position.set(300,900,500); S.add(d);
+  S=new Scene(); cam=new PerspectiveCamera(30,1,10,9000);
+  const pm=new PMREMGenerator(R); S.environment=pm.fromScene(new RoomEnvironment(),.04).texture; S.environmentIntensity=.45; pm.dispose();
+  S.add(new HemisphereLight('#FFFFFF','#9C978F',.75)); const d=new DirectionalLight('#FFFFFF',1.5); d.position.set(-200,900,600); S.add(d);
+  bodyMat=new MeshPhysicalMaterial({color:new Color('#E6E8EB'),roughness:.4,metalness:.12,clearcoat:.8,clearcoatRoughness:.18,side:DoubleSide,transparent:true});
+  glassMat=new MeshPhysicalMaterial({color:new Color('#0E151B'),roughness:.06,metalness:.85,side:DoubleSide,transparent:true,depthWrite:false});
+  edgeMat=new LineBasicMaterial({color:'#1B1B1B',transparent:true}); doorMat=new LineBasicMaterial({color:'#3A3D42',transparent:true});
+  const c2=document.createElement('canvas'); c2.width=256; c2.height=128; const x=c2.getContext('2d'); x.shadowColor='rgba(0,0,0,.6)'; x.shadowBlur=22; x.shadowOffsetX=600; x.fillStyle='#000'; x.beginPath(); x.roundRect?x.roundRect(-562,38,180,52,20):x.rect(-562,38,180,52); x.fill(); shadowTex=new CanvasTexture(c2);
   let px=null,py; cv.onpointerdown=q=>{px=q.clientX;py=q.clientY;cv.setPointerCapture(q.pointerId);}; cv.onpointerup=cv.onpointercancel=()=>px=null;
   cv.onpointermove=q=>{ if(px===null) return; th-=(q.clientX-px)*.009; if(q.pointerType==='mouse') ph=Math.min(1.35,Math.max(.12,ph+(q.clientY-py)*.007)); px=q.clientX;py=q.clientY; draw(); };
   new ResizeObserver(draw).observe(el);

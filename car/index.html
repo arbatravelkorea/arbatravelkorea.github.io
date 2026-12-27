@@ -107,8 +107,8 @@ button,select,input{font:inherit;color:inherit}
 
 <section class="step">
   <div class="eyebrow">Step 2</div><h2>How many bags?</h2>
-  <p class="hint">Your plan has an airport or station day, so tell us what you carry. Count every piece.</p>
-  <div class="rows" id="luggage"></div>
+  <p class="hint">Your plan has an airport or station day, so tell us what you carry. Your bags appear in the vehicle as you add them.</p>
+  <div id="luggage"></div>
 </section>
 
 <section class="step">
@@ -142,11 +142,12 @@ button,select,input{font:inherit;color:inherit}
 .seatmap figcaption{font-size:13px;font-weight:600;margin-bottom:6px}
 .sim{border:1.5px solid var(--line);border-radius:16px;margin-top:10px;padding:14px;background:#fff}
 .sim h3{margin:0;font-size:17px;font-weight:700}
-.sim .view{height:300px;margin:8px -8px 0;position:relative}
+.sim .view{height:300px;margin:8px -8px 0;position:sticky;top:0;z-index:2;background:#fff}
+.sim .who{font-size:13px;color:var(--muted);margin:4px 0 0}
 .sim .verdict{border-radius:12px;padding:12px;margin:8px 0;font-weight:600;font-size:15px;background:var(--soft)}
 .sim .verdict small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
 .sim .verdict.good{color:var(--good)}.sim .verdict.bad{color:var(--bad);background:var(--red-soft)}
-.sim .row .lab{display:flex;align-items:center;gap:10px}.sim .row .lab i{width:14px;height:14px;border-radius:4px;flex:none}
+.sim .row .lab{display:flex;align-items:center;gap:10px}.sim .row .lab i{width:14px;height:14px;border-radius:4px;flex:none}.sim .row{padding:5px 0}
 .sim .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:99px;padding:4px;margin-top:10px}
 .sim .tabs button{border:0;background:none;border-radius:99px;padding:8px;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink)}
 .sim .tabs button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.14)}
@@ -164,12 +165,12 @@ button,select,input{font:inherit;color:inherit}
   <div class="veh" id="vehicles"></div>
   <details class="seatmap" id="seatmap" hidden><summary id="seatTitle"></summary><div id="seatBody"></div></details>
   <div class="sim" id="sim" hidden>
-    <h3 id="simTitle"></h3>
+    <h3 id="simTitle"></h3><div class="who" id="simWho"></div>
     <div class="tabs"><button type="button" data-out="0" aria-pressed="true">Seats and bags</button><button type="button" data-out="1" aria-pressed="false">Outside</button></div>
     <div class="view" id="simView" role="img"></div>
     <div class="verdict" id="simVerdict" aria-live="polite"></div>
     <div class="rows" id="simBags"></div>
-    <p>Swipe to turn the vehicle. Drawing for guidance, based on usual suitcase sizes. Bags travel with you on airport and station days only.</p>
+    <p id="simFoot"></p>
   </div>
 </section>
 
@@ -243,7 +244,11 @@ const VEH = [
   {id:'bus',    name:'45-seat coach',  seats:'full-size coach', min:16, max:42, from:19}
 ];
 // Luggage counted in 24-inch pieces
-const UNITS = {l:1.5, m:1, c:.5, s:.25, x:1};
+// Strollers and wheelchairs count as suitcases (28 Dec 2026): full-size stroller = 28 inch, folding stroller = 24 inch, cabin-size stroller = cabin bag, folded wheelchair = two 28 inch
+const UNITS = {l:1.5, m:1, c:.5, s:.25, sl:1.5, sm:1, sc:.5, w:3};
+const LUG0 = {l:0,m:0,c:0,s:0,sl:0,sm:0,sc:0,w:0};
+const eq = () => { const L=S.lug; return {l:L.l+L.sl+2*L.w, m:L.m+L.sm, c:L.c+L.sc, s:L.s}; };
+const altFit = (v,p) => { const e=eq(); return v==='staria'&&p<=5&&e.l<=3&&e.m===0&&e.c+e.s*.5<=3; };   // 5 people: 3 x 28" + 3 cabin also fits
 function cap(v,p){
   if(v==='staria') return p<=4?5.5:p<=5?5:0;   // 9-seat: 5 people = 4 x 24" + 2 cabin (or 3 x 28" + 3 cabin, see fit); 6+ people: rear row stays up, no luggage space
   if(v==='solati') return p>=13?8:12+(12-p);
@@ -301,7 +306,7 @@ const REGION = {seoul:'Seoul',busan:'Busan',jeju:'Jeju'};
 
 // ---------- State ----------
 const DEF = {
-  party:{a:4,c:0,i:0}, lug:{l:1,m:3,c:2,s:0,x:0}, driver:'kr', vehicle:'auto', start:'',
+  party:{a:4,c:0,i:0}, lug:{...LUG0,l:1,m:3,c:2}, driver:'kr', vehicle:'auto', start:'',
   days:[
     {region:'seoul',svc:'charter',ref:'seoul',air:false,van:false,place:'',flight:''}]
 };
@@ -323,7 +328,7 @@ function fit(v){
   if(p<V.min) return {k:'bad',t:'For '+V.min+' people or more',c,n};
   if(n===0) return {k:'good',t:'No luggage',c,n};
   if(c===0) return {k:'bad',t:'Seats only · luggage van on airport days',c,n};
-  if(v==='staria'&&p<=5&&S.lug.l<=3&&S.lug.m===0&&S.lug.x===0&&S.lug.c+S.lug.s*.5<=3) return {k:'good',t:'Luggage fits',c:Math.max(c,n),n};
+  if(altFit(v,p)) return {k:'good',t:'Luggage fits',c:Math.max(c,n),n};
   if(n<=c) return {k:'good',t:'Luggage fits',c,n};
   return {k:'bad',t:'Luggage van needed on airport days',c,n};
 }
@@ -364,27 +369,33 @@ const listOf = d => d.svc==='transfer'?ROUTES[d.region]:DEST[d.region];
 // ---------- Real photo and 3D luggage view ----------
 function photo(v){ if(!PHOTO[v]) return ''; const [d,f,by,lic]=PHOTO[v], q=encodeURIComponent(f).replace(/\(/g,'%28').replace(/\)/g,'%29');
   return `<figure class="photo"><img loading="lazy" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/${d}/${q}/960px-${q}" onerror="this.parentNode.remove()" alt="${VEH.find(x=>x.id===v).name}"><figcaption>Example of the model. Colour and year may differ. Photo: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${q}">${by}, ${lic}</a>, cropped</figcaption></figure>`; }
-const BAGS=[['l','Large, 28 inch','#F7C518'],['m','Medium, 24 inch','#BE1E2D'],['c','Cabin, 20 inch','#2F6F9F']];
+const BAGS=[['l','Large suitcase','28 inch or bigger','#F2B90F'],['m','Medium suitcase','24 inch','#BE1E2D'],['c','Cabin bag','20 inch carry-on','#2F6F9F'],['s','Small bag','Backpack, tote','#7C8794'],
+  ['sl','Full-size stroller','Counts as a 28 inch suitcase','#5B3F8C'],['sm','Folding stroller','Counts as a 24 inch suitcase','#7A5BB0'],['sc','Cabin-size stroller','Counts as a cabin bag','#9C84C9'],['w','Wheelchair, folded','Counts as two 28 inch suitcases','#1F8A70']];
 let sim3d=null, simAsk=false;
 function simData(v){
-  const p=pax(), lug=S.lug, n=Object.keys(UNITS).reduce((t,k)=>t+lug[k]*UNITS[k],0), c=cap(v,p);
-  const all=v==='staria'&&p<=5&&lug.l<=3&&lug.m===0&&lug.x===0&&lug.c+lug.s*.5<=3;
-  let used=0,out=0,total=0; ['l','m','x','c','s'].forEach(k=>{ for(let i=0;i<lug[k];i++){ total++; if(all||used+UNITS[k]<=c+1e-9) used+=UNITS[k]; else out++; } });
-  return {v:v==='staria'?(p===9?'staria11':'staria9'):v,pax:p,lug:{...lug},cap:c,all,units:UNITS,used,out,total};
+  const p=pax(), on=hasLug(), lug=on?S.lug:LUG0, c=cap(v,p), all=on&&altFit(v,p);
+  let used=0,out=0,total=0; ['w','l','sl','m','sm','c','sc','s'].forEach(k=>{ for(let i=0;i<lug[k];i++){ total++; if(all||used+UNITS[k]<=c+1e-9) used+=UNITS[k]; else out++; } });
+  return {v:v==='staria'?(p===9?'staria11':'staria9'):v,pax:p,party:{...S.party},lug:{...lug},cap:c,all,units:UNITS,used,out,total,on};
 }
 function renderSim(cur){
   $('sim').hidden=!cur; if(!cur) return;
-  const d=simData(cur), name=VEH.find(v=>v.id===cur).name, p=d.pax, left=d.all?0:Math.max(0,d.cap-d.used), E=$('simVerdict');
-  $('simTitle').textContent='Will your bags fit? '+name; $('simView').setAttribute('aria-label',name+', '+p+' people, '+(d.total-d.out)+' of '+d.total+' bags inside');
+  const slot=hasLug()?$('luggage'):$('seatmap').parentNode; if($('sim').parentNode!==slot) slot.appendChild($('sim'));
+  const d=simData(cur), name=VEH.find(v=>v.id===cur).name, p=d.pax, left=d.all?0:Math.max(0,d.cap-d.used), E=$('simVerdict'), P=S.party;
+  const who=[[P.a,'adult','adults'],[P.c,'child','children'],[P.i,'infant','infants']].filter(x=>x[0]).map(x=>x[0]+' '+(x[0]===1?x[1]:x[2])).join(', ');
+  $('simTitle').textContent=(d.on?'Will your bags fit? ':'Your seats: ')+name; $('simWho').textContent=who+(P.i?' · infants ride in a baby seat':'');
+  $('simView').setAttribute('aria-label',name+' with '+who+(d.on?', '+(d.total-d.out)+' of '+d.total+' bags inside':''));
   const seats=cur==='staria'?(p<=5?'The back row is folded to make room.':'All rows are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>8?', and on the seats nobody uses.':'.'):cur==='county'?'The mini coach has no luggage space.':p<=38?'Bags go in the hold under the floor.':'With 39 people or more, bags travel in a luggage van.';
   let k,t; const ppl=p+' '+(p===1?'person':'people');
-  if(!d.total){ k=''; t='Add your bags below to see them inside.'; }
-  else if(!d.out){ k='good'; t=(d.total===1?'Your bag fits':'All '+d.total+' bags fit')+' with '+ppl; }
-  else { k='bad'; t=d.out===d.total?'No room for bags with '+ppl+'. You need a luggage van':d.out+' of '+d.total+' bags do not fit. You need a luggage van'; }
-  const room=left>=1?' Room for about '+Math.floor(left)+' more medium suitcase'+(left>=2?'s':'')+'.':left>=.5?' Room for one more cabin bag.':d.cap&&!d.out&&d.total?' The space is full.':'';
-  E.className='verdict '+k; E.innerHTML=t+'.<small>'+seats+room+'</small>';
-  $('simBags').innerHTML=BAGS.map(([b,l,c])=>`<div class="row"><span class="lab"><i style="background:${c}"></i>${l}</span><span class="stepper"><button type="button" data-g="lug" data-k="${b}" data-d="-1" aria-label="Fewer ${l}">−</button><output>${S.lug[b]}</output><button type="button" data-g="lug" data-k="${b}" data-d="1" aria-label="More ${l}">+</button></span></div>`).join('');
-  const {used,out,total,...o}=d;
+  if(!d.on){ k=''; t='No bags on board on touring days.<small>Bringing bags? Tick the airport or station box in Plan your days, then choose your bags.</small>'; }
+  else { if(!d.total){ k=''; t='Add your bags below to see them inside'; }
+    else if(!d.out){ k='good'; t=(d.total===1?'Your bag fits':'All '+d.total+' bags fit')+' with '+ppl; }
+    else { k='bad'; t=d.out===d.total?'No room for bags with '+ppl+'. You need a luggage van':d.out+' of '+d.total+' bags do not fit. You need a luggage van'; }
+    const room=left>=1?' Room for about '+Math.floor(left)+' more medium suitcase'+(left>=2?'s':'')+'.':left>=.5?' Room for one more cabin bag.':d.cap&&!d.out&&d.total?' The space is full.':'';
+    t+='.<small>'+seats+room+'</small>'; }
+  E.className='verdict '+k; E.innerHTML=t;
+  $('simBags').innerHTML=d.on?BAGS.map(([b,l,s,c])=>`<div class="row"><span class="lab"><i style="background:${c}"></i><span>${l}<small>${s}</small></span></span><span class="stepper"><button type="button" data-g="lug" data-k="${b}" data-d="-1" aria-label="Fewer ${l}">−</button><output>${S.lug[b]}</output><button type="button" data-g="lug" data-k="${b}" data-d="1" aria-label="More ${l}">+</button></span></div>`).join(''):'';
+  $('simFoot').textContent='Swipe to turn the vehicle. Drawing for guidance, based on usual sizes.'+(d.on?' Electric wheelchair or mobility scooter? Tell us on WhatsApp first.':'');
+  const {used,out,total,on,...o}=d;
   if(sim3d) return sim3d.update(o);
   if(simAsk) return; simAsk=true;
   new IntersectionObserver((e,ob)=>{ if(!e.some(x=>x.isIntersecting)) return; ob.disconnect();
@@ -402,7 +413,7 @@ function stepper(group,key,label,sub){
 function bay(f){
   if(f.c===0) return '';
   const span=Math.max(f.c,f.n,1); let used=0, h='';
-  [['l',''],['m',''],['x',''],['c','c'],['s','s']].forEach(([k,cls])=>{
+  [['w',''],['l',''],['sl',''],['m',''],['sm',''],['c','c'],['sc','c'],['s','s']].forEach(([k,cls])=>{
     for(let j=0;j<S.lug[k];j++){ const u=UNITS[k]; const over=used+u>f.c+1e-9;
       h+=`<i class="${over?'over':cls}" style="width:${u/span*100}%"></i>`; used+=u; }
   });
@@ -411,8 +422,6 @@ function bay(f){
 }
 function render(){
   $('party').innerHTML = stepper('party','a','Adults')+stepper('party','c','Children','2 to 11 years')+stepper('party','i','Infants','Under 2');
-  $('luggage').innerHTML = stepper('lug','l','Large suitcase','28 inch or bigger')+stepper('lug','m','Medium suitcase','24 inch')
-    +stepper('lug','c','Cabin bag','20 inch carry-on')+stepper('lug','s','Small bag','Backpack, tote')+stepper('lug','x','Stroller or wheelchair');
   $('driver').innerHTML = [['kr','Korean-speaking driver','Drives only. We translate for you on WhatsApp in BM or English.'],
     ['en','English driving guide','Licensed guide who drives. Staria only.']]
     .map(([k,t,s])=>`<button type="button" data-driver="${k}" aria-pressed="${S.driver===k}">${t}<small>${s}</small></button>`).join('');
@@ -488,10 +497,10 @@ function render(){
 }
 function links(){ const u='https://wa.me/'+WA+'?text='+encodeURIComponent(summary()); $('wa').href=u; $('wa2').href=u; }
 function summary(){
-  const cur=chosen(), t=tripTotal(cur), L=S.lug;
+  const cur=chosen(), t=tripTotal(cur), L=S.lug, E=eq(), X=[[L.w,'wheelchair'],[L.sl,'full-size stroller'],[L.sm,'folding stroller'],[L.sc,'cabin-size stroller']].filter(x=>x[0]).map(x=>x[0]+' '+x[1]);
   return ['Hi ARBA, I would like a private car in Korea.',
     'People: '+S.party.a+' adults, '+S.party.c+' children, '+S.party.i+' infants',
-    hasLug() ? 'Luggage: '+L.l+' large (28"), '+L.m+' medium (24"), '+L.c+' cabin, '+L.s+' small, '+L.x+' stroller/wheelchair' : 'Luggage: none on board (no airport or station day)',
+    hasLug() ? 'Luggage: '+E.l+' large (28"), '+E.m+' medium (24"), '+E.c+' cabin, '+E.s+' small, 0 stroller/wheelchair'+(X.length?' (counted in these: '+X.join(', ')+')':'') : 'Luggage: none on board (no airport or station day)',
     'Driver: '+(S.driver==='kr'?'Korean-speaking driver':'English driving guide'),
     'Vehicle: '+(cur?VEH.find(v=>v.id===cur).name:'to be advised'),
     ...S.days.map((d,i)=>{const r=price(d,cur);
@@ -529,6 +538,7 @@ document.addEventListener('change',e=>{
 });
 function start(data){
   S = data&&data.party&&data.days ? data : JSON.parse(JSON.stringify(DEF));
+  S.lug=Object.assign({},LUG0,S.lug); if(S.lug.x){ S.lug.sm+=S.lug.x; } delete S.lug.x;
   S.days.forEach(d=>{ d.place=d.place||''; d.flight=d.flight||''; d.van=!!d.van; });
   const lugSec=$('luggage').closest('.step'), daySec=$('days').closest('.step');
   lugSec.parentNode.insertBefore(daySec,lugSec);
