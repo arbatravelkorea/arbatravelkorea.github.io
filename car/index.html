@@ -150,7 +150,7 @@ button,select,input{font:inherit;color:inherit}
 .sim .row .lab{display:flex;align-items:center;gap:10px}.sim .row .lab i{width:14px;height:14px;border-radius:4px;flex:none}.sim .row{padding:5px 0}
 .sim p{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .photo{margin:0 14px 12px}.photo img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;background:var(--soft)}
-.photo{position:relative}.photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 7px;font-size:10px;line-height:1.35;color:#fff;border-radius:0 0 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.62))}.photo a{color:#fff}
+.credits{font-size:10px;line-height:1.5;color:var(--muted);opacity:.75;margin:10px 0 0;text-align:center}.credits a{color:inherit}
 .seatmap .photo{flex:none;text-align:left}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:12px 14px 0;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
@@ -224,6 +224,7 @@ button,select,input{font:inherit;color:inherit}
     <a class="btn pri" id="wa" target="_blank" rel="noopener" href="#">Send this plan on WhatsApp</a>
   </div>
   <p class="fine" id="fine"></p>
+  <p class="credits">Vehicle photos are examples of the model. Colour and year may differ. Photos, cropped: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hyundai_Staria_Lounge_US4_Creamy_White_%281%29.jpg">Staria by Damian B Oh</a>, <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hyundai_SOLATI_Front-Side.jpg">Solati by Ki hoon</a>, <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
 </section>
 </div>
 <div class="bar"><div><p><strong id="barTotal"></strong><span id="barInfo"></span></p><a id="wa2" target="_blank" rel="noopener" href="#">WhatsApp</a></div></div>
@@ -364,7 +365,7 @@ const listOf = d => d.svc==='transfer'?ROUTES[d.region]:DEST[d.region];
 
 // ---------- Real photo and 3D luggage view ----------
 function photo(v){ if(!PHOTO[v]) return ''; const [d,f,by,lic]=PHOTO[v], q=encodeURIComponent(f).replace(/\(/g,'%28').replace(/\)/g,'%29');
-  return `<figure class="photo"><img loading="lazy" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/${d}/${q}/960px-${q}" onerror="this.parentNode.remove()" alt="${VEH.find(x=>x.id===v).name}"><figcaption>Example of the model. Colour and year may differ. Photo: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${q}">${by}, ${lic}</a>, cropped</figcaption></figure>`; }
+  return `<figure class="photo"><img loading="lazy" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/${d}/${q}/960px-${q}" onerror="this.parentNode.remove()" alt="${VEH.find(x=>x.id===v).name}"></figure>`; }
 const BAGS=[['l','Large suitcase','28 inch or bigger','#F2B90F'],['m','Medium suitcase','24 inch','#BE1E2D'],['c','Cabin bag','20 inch carry-on','#2F6F9F'],['s','Small bag','Backpack, tote','#7C8794'],
   ['sl','Full-size stroller','Counts as a 28 inch suitcase','#5B3F8C'],['sm','Folding stroller','Counts as a 24 inch suitcase','#7A5BB0'],['sc','Cabin-size stroller','Counts as a cabin bag','#9C84C9'],['w','Wheelchair, folded','Counts as two 28 inch suitcases','#1F8A70']];
 let sim3d=null, simAsk=false;
@@ -378,7 +379,7 @@ function renderSim(cur){
   const slot=hasLug()?$('luggage'):$('seatmap').parentNode; if($('sim').parentNode!==slot) slot.appendChild($('sim'));
   const d=simData(cur), name=VEH.find(v=>v.id===cur).name, p=d.pax, left=d.all?0:Math.max(0,d.cap-d.used), E=$('simVerdict'), P=S.party;
   const who=[[P.a,'adult','adults'],[P.c,'child','children'],[P.i,'infant','infants']].filter(x=>x[0]).map(x=>x[0]+' '+(x[0]===1?x[1]:x[2])).join(', ');
-  $('simTitle').textContent=(d.on?'Will your bags fit? ':'Your seats: ')+name; $('simWho').textContent=who+(P.i?' · infants ride in a baby seat':'');
+  $('simTitle').textContent=(d.on?'Will your bags fit? ':'Your seats: ')+name; $('simWho').textContent=who+' · driver in the yellow cap'+(P.i?' · infants ride in a baby seat':'');
   $('simView').setAttribute('aria-label',name+' with '+who+(d.on?', '+(d.total-d.out)+' of '+d.total+' bags inside':''));
   const seats=cur==='staria'?(p<=5?'The back row is folded to make room.':'All rows are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>8?', and on the seats nobody uses.':'.'):cur==='county'?'The mini coach has no luggage space.':p<=38?'Bags go in the hold under the floor.':'With 39 people or more, bags travel in a luggage van.';
   let k,t; const ppl=p+' '+(p===1?'person':'people');

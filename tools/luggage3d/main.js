@@ -1,4 +1,4 @@
-import {WebGLRenderer,Scene,PerspectiveCamera,HemisphereLight,DirectionalLight,Mesh,BoxGeometry,MeshStandardMaterial,MeshPhysicalMaterial,MeshBasicMaterial,Group,Vector2,Vector3,LineSegments,LineLoop,EdgesGeometry,LineBasicMaterial,CylinderGeometry,SphereGeometry,Color,Shape,Path,ExtrudeGeometry,ShapeGeometry,BufferGeometry,Float32BufferAttribute,DoubleSide,PMREMGenerator,CanvasTexture,PlaneGeometry,ShapeUtils} from 'three';
+import {WebGLRenderer,Scene,PerspectiveCamera,HemisphereLight,DirectionalLight,Mesh,BoxGeometry,MeshStandardMaterial,MeshPhysicalMaterial,MeshBasicMaterial,Group,Vector2,Vector3,LineSegments,LineLoop,EdgesGeometry,LineBasicMaterial,CylinderGeometry,SphereGeometry,Color,Shape,Path,ExtrudeGeometry,ShapeGeometry,BufferGeometry,Float32BufferAttribute,DoubleSide,PMREMGenerator,CanvasTexture,PlaneGeometry,ShapeUtils,Sprite,SpriteMaterial} from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {toCreasedNormals} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -27,10 +27,21 @@ function figure(q,i,dark){
   [-1,1].forEach(s=>box(q,-4,14,s*19-4,13,32,8,top,4));
   ball(q,8,68,0,11.5,skin); ball(q,11,70.5,0,12,mat('#2E2622',1,.95));
 }
+// 기사 표시: 노란 모자 + 머리 위 'Driver' 이름표 (손님과 헷갈리지 않게)
+let tagTex;
+function driverMark(g){
+  const y=mat('#F5C518',1,.6);
+  box(g,-3,78,-12,26,7,24,y,3); box(g,-13,78,-10,12,3,20,y,1);
+  if(!tagTex){ const c=document.createElement('canvas'); c.width=256; c.height=96; const x=c.getContext('2d');
+    x.fillStyle='#F5C518'; x.beginPath(); x.roundRect?x.roundRect(4,4,248,88,44):x.rect(4,4,248,88); x.fill();
+    x.fillStyle='#111'; x.font='700 52px system-ui,-apple-system,Segoe UI,Roboto,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('Driver',128,50);
+    tagTex=new CanvasTexture(c); if('colorSpace' in tagTex) tagTex.colorSpace='srgb'; }
+  const sp=new Sprite(new SpriteMaterial({map:tagTex,depthTest:false,transparent:true})); sp.scale.set(64,24,1); sp.position.set(6,112,0); sp.renderOrder=20; g.add(sp);
+}
 function person(P,x,z,y,kind,i){
   const g=new Group(); g.position.set(x,y+32,z); P.add(g);
   if(kind==='i'){ box(g,-16,0,-17,34,26,34,mat('#2B2E33',1,.6),7); box(g,10,10,-17,10,34,34,mat('#2B2E33',1,.6),5); const q=new Group(); q.position.set(-4,10,0); q.scale.setScalar(.48); g.add(q); figure(q,i); }
-  else { g.scale.setScalar(kind==='c'?.74:1); figure(g,i,kind==='d'); }
+  else { g.scale.setScalar(kind==='c'?.74:1); figure(g,i,kind==='d'); if(kind==='d') driverMark(g); }
 }
 
 // ---------- 가방 ----------
