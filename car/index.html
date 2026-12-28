@@ -69,7 +69,7 @@ button,select,input{font:inherit;color:inherit}
     <li>Halal restaurant list for your route</li>
     <li>Prayer times and prayer places planned into your day</li>
     <li>WhatsApp support in Bahasa Melayu and English</li>
-    <li>One price per vehicle, luggage checked before you pay</li>
+    <li>Fuel, tolls and parking are in the price</li>
   </ul>
 </header>
 
@@ -78,11 +78,13 @@ button,select,input{font:inherit;color:inherit}
 .why div{background:var(--red-soft);border-radius:16px;padding:16px}
 .why strong{display:block;font-size:16px;font-weight:700;margin-bottom:4px}
 .why p{margin:0;font-size:14px;color:var(--muted)}
-@media (min-width:520px){.why{grid-template-columns:1fr 1fr}}
+@media (min-width:520px){.why{grid-template-columns:1fr 1fr}.why .allin{grid-column:1/-1}}
+.why .allin{background:#FFF6D6}
 </style>
 <section class="why" aria-label="Why Muslim travellers choose ARBA">
   <div><strong>Makan halal, tak perlu cari</strong><p>Once your booking is paid and your driver is assigned, we send you our halal and Muslim-friendly restaurant list on WhatsApp. Your driver knows the places and takes you there.</p></div>
   <div><strong>Solat terjaga</strong><p>Your driver keeps track of prayer times and stops at a mosque or prayer room near your route.</p></div>
+  <div class="allin"><strong>One price, nothing extra for tolls or parking</strong><p>Fuel, tolls, parking, tax and your driver's meal are already paid. At the airport your driver waits with your name on a sign, and that is included too.</p></div>
 </section>
 
 <style>
@@ -218,6 +220,7 @@ button.opt:hover{border-color:var(--ink)}.opt.on{border-color:var(--good);cursor
 .sum td span{color:var(--muted);font-weight:400}
 .sum tr.total td{border:0;font-size:22px;font-weight:700;padding-top:14px}
 .sum ul{margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+.paid{background:#FFF6D6;border-radius:16px;padding:16px;margin-top:16px}.paid b{font-size:17px}.paid ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;color:var(--ink);font-size:14px}.paid li:before{content:'✓';color:var(--ok,#1E7B45);font-weight:700;margin-right:7px}.paid p{margin:10px 0 0;font-size:13px;color:var(--muted)}
 .cta{display:grid;gap:10px;margin-top:18px}
 .btn{display:block;text-align:center;text-decoration:none;border-radius:99px;padding:15px;font-weight:700;border:1.5px solid transparent;cursor:pointer}
 .btn.pri{background:var(--yellow);color:var(--yellow-ink)}
@@ -234,6 +237,7 @@ button.opt:hover{border-color:var(--ink)}.opt.on{border-color:var(--good);cursor
   <div class="eyebrow">Step 6</div><h2>Your quote</h2>
   <p class="hint">Send us this plan. We confirm the vehicle within 24 hours of payment.</p>
   <table id="lines"></table>
+  <div class="paid" id="paid"></div>
   <ul id="terms"></ul>
   <div class="cta">
     <a class="btn pri" id="wa" target="_blank" rel="noopener" href="#">Send this plan on WhatsApp</a>
@@ -282,12 +286,12 @@ function vanCount(v){
 }
 // One-way transfers by call van
 const ROUTES = {
-  // Arriving: the van fare + 11,000 for the driver to park and wait at the gate with a name sign (12/28 18:04 MOON). Leaving: the fare alone.
-  seoul:[{id:'icn',label:'Arriving: Incheon Airport → Seoul hotel',rate:121000,sign:'Your driver waits where you come out of arrivals, holding a sign with your name. Walk up to the sign and the driver takes you to the van.'},
+  // Arriving: the van fare + 11,000 for the driver to park and wait at the gate with a name sign. One sign per booking, so further vans cost the fare alone, `more` (12/28 18:12 MOON). Leaving: the fare alone.
+  seoul:[{id:'icn',label:'Arriving: Incheon Airport → Seoul hotel',rate:121000,more:110000,sign:'Your driver waits where you come out of arrivals, holding a sign with your name. Walk up to the sign and the driver takes you to the van.'},
          {id:'icnd',label:'Leaving: Seoul hotel → Incheon Airport',rate:110000,tip:'Your driver picks you up at the hotel entrance.'},
-         {id:'gmp',label:'Arriving: Gimpo Airport → Seoul hotel',rate:110000,sign:'Your driver waits where you come out of arrivals, holding a sign with your name. Walk up to the sign and the driver takes you to the van.'},
+         {id:'gmp',label:'Arriving: Gimpo Airport → Seoul hotel',rate:110000,more:99000,sign:'Your driver waits where you come out of arrivals, holding a sign with your name. Walk up to the sign and the driver takes you to the van.'},
          {id:'gmpd',label:'Leaving: Seoul hotel → Gimpo Airport',rate:99000,tip:'Your driver picks you up at the hotel entrance.'},
-         {id:'ktxs',label:'Hotel ⇄ Seoul Station (KTX)',rate:90000}],
+         {id:'ktxs',label:'Hotel ⇄ Seoul Station (KTX)',rate:90000,sign:'When you arrive, your driver comes to the platform with a sign with your name and helps with your bags.'}],
   busan:[{id:'pus',label:'Gimhae Airport ⇄ Busan city',rate:110000,sign:'When you arrive, your driver waits where you come out, holding a sign with your name.'},
          {id:'ktxb',label:'Hotel ⇄ Busan Station (KTX)',rate:99000,sign:'When you arrive, your driver waits on the platform where you get off the train, holding a sign with your name.'}],
   jeju:[{id:'cju',label:'Jeju Airport ⇄ Jeju city',rate:55000}]
@@ -381,7 +385,7 @@ function vans(){ const p=pax(); return p<=5?1:p<=10?2:Math.ceil(p/5); }
 function price(d,v){
   if(d.svc==='transfer'){
     const r=ROUTES[d.region].find(x=>x.id===d.ref); const n=vans();
-    return r.rate==null?{amt:null,why:'Rate on request'}:{amt:r.rate*n,vans:n};
+    return r.rate==null?{amt:null,why:'Rate on request'}:{amt:r.rate+(r.more||r.rate)*(n-1),vans:n};
   }
   const t=DEST[d.region].find(x=>x.id===d.ref);
   if(!v) return {amt:null,why:'Group too large for one vehicle'};
@@ -549,12 +553,14 @@ function render(){
     const r=price(d,cur), name=listOf(d).find(x=>x.id===d.ref).label;
     return `<tr><td>${dayLabel(i)}<br><span>${name}${d.svc==='charter'&&d.air?' · airport':''}${d.van?' · luggage van':''}</span></td><td>${r.amt==null?'On request':won(r.amt)}</td></tr>`;
   }).join('') + `<tr class="total"><td>Total</td><td>${won(t.sum)}<br><span style="font-size:13px">≈ ${usd(t.sum)} · ${rm(t.sum)}${t.open?' + '+t.open+' on request':''}</span></td></tr>`;
-  $('terms').innerHTML = ['Included: vehicle, driver, fuel, tolls, parking, driver lunch, 10% VAT, a driver who meets you at airport arrivals with your name on a sign.',
+  const tour=S.days.some(d=>d.svc==='charter'), meet=S.days.some(d=>d.svc==='transfer'?listOf(d).find(x=>x.id===d.ref).sign:d.air), night=(cur==='staria'||cur==='solati')&&S.driver==='kr';
+  $('paid').innerHTML='<b>'+(tour?'Already in your price':'Already in your price. Nothing to pay the driver')+'</b><ul>'+['Fuel','Tolls','Parking','10% tax',...(tour?["Driver's lunch"]:[]),...(meet?['Name sign']:[])].map(x=>'<li>'+x+'</li>').join('')+'</ul>'
+    +(tour?'<p>You pay the driver only if you go over 10 hours: '+((S.driver==='kr'&&cur==='staria')?'₩20,000':'₩30,000')+' an hour in cash.</p>':'');
+  $('terms').innerHTML = [
     'Also included: halal and Muslim-friendly restaurant list (sent on WhatsApp after payment, once your driver is assigned), prayer time and prayer place stops, WhatsApp support in Bahasa Melayu and English.',
-    'Not included: your meals, entrance tickets, driver hotel on overnight trips outside Seoul (₩100,000 a night).',
-    'Over 10 hours: '+((S.driver==='kr'&&cur==='staria')?'₩20,000':'₩30,000')+' an hour, paid to the driver in cash.',
-    'Days without an airport or station pick-up are priced with no luggage on board.',
-    ...((cur==='staria'||cur==='solati')&&S.driver==='kr'?['Pick-ups between midnight and 5am cost 20% more.']:[]),
+    !tour?'Not included: your meals and entrance tickets.':'Not included: your meals, entrance tickets, driver hotel on overnight trips outside Seoul (₩100,000 a night).',
+    ...(tour?['Days without an airport or station pick-up are priced with no luggage on board.']:[]),
+    ...(tour&&night?['Pick-ups between midnight and 5am cost 20% more.']:[]),
     'If you bring more luggage than listed here and it does not fit, an extra vehicle is at your cost.'].map(x=>`<li>${x}</li>`).join('');
   const fc=cur?fit(cur):null, open=!!fc&&fc.k==='bad'&&fc.n>0&&S.days.some(d=>d.svc==='charter'&&d.air&&!(d.van&&vanOK(d)));
   $('barInfo').textContent = open ? 'Your bags do not fit yet' : p+' people · '+S.days.length+' day'+(S.days.length>1?'s':'')+(cur?' · '+VEH.find(v=>v.id===cur).name:'');
