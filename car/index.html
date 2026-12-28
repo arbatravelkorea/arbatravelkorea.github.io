@@ -554,7 +554,7 @@ function render(){
     return `<tr><td>${dayLabel(i)}<br><span>${name}${d.svc==='charter'&&d.air?' · airport':''}${d.van?' · luggage van':''}</span></td><td>${r.amt==null?'On request':won(r.amt)}</td></tr>`;
   }).join('') + `<tr class="total"><td>Total</td><td>${won(t.sum)}<br><span style="font-size:13px">≈ ${usd(t.sum)} · ${rm(t.sum)}${t.open?' + '+t.open+' on request':''}</span></td></tr>`;
   const tour=S.days.some(d=>d.svc==='charter'), meet=S.days.some(d=>d.svc==='transfer'?listOf(d).find(x=>x.id===d.ref).sign:d.air), night=(cur==='staria'||cur==='solati')&&S.driver==='kr';
-  $('paid').innerHTML='<b>'+(tour?'Already in your price':'Already in your price. Nothing to pay the driver')+'</b><ul>'+['Fuel','Tolls','Parking','10% tax',...(tour?["Driver's lunch"]:[]),...(meet?['Name sign']:[])].map(x=>'<li>'+x+'</li>').join('')+'</ul>'
+  $('paid').innerHTML='<b>'+(tour?'Already in your price':'Already in your price. Nothing to pay the driver')+'</b><ul>'+['Fuel','Tolls','Parking','10% tax',...(tour?["Driver's lunch"]:[]),...(meet?['Name sign']:[]),...(tour?[]:['Same price at night'])].map(x=>'<li>'+x+'</li>').join('')+'</ul>'
     +(tour?'<p>You pay the driver only if you go over 10 hours: '+((S.driver==='kr'&&cur==='staria')?'₩20,000':'₩30,000')+' an hour in cash.</p>':'');
   $('terms').innerHTML = [
     'Also included: halal and Muslim-friendly restaurant list (sent on WhatsApp after payment, once your driver is assigned), prayer time and prayer place stops, WhatsApp support in Bahasa Melayu and English.',
