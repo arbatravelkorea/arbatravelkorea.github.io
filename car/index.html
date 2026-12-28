@@ -380,8 +380,8 @@ const DEST = {
 // Airport pick-up or drop-off added to a day, VAT included (26 Dec 2026). Seoul (Incheon): Staria and Solati 50,000 + VAT.
 // County 50,000 + VAT (supplier rate card, 26 Dec 2026). 45-seat coach 110,000. Jeju: 30,000 before or after a tour day (26 Dec 2026). Busan (Gimhae Airport or KTX): 30,000 (26 Dec 2026).
 const AIR = {seoul:{staria:55000, solati:55000, county:55000, bus:110000}, jeju:{staria:30000, solati:30000, county:30000}, busan:{staria:30000, solati:30000, county:30000, bus:30000}};
-// Solati, County and 45-seat coach: an English-speaking licensed guide rides along. Cost 300,000 a day, and the guide takes one seat (12/29 00:14 MOON). In a Staria the guide drives.
-const GUIDE = 300000;
+// Solati, County and 45-seat coach: an English-speaking licensed guide rides along. Cost 300,000 a day + the guide's meal 12,000, the same on airport days, and the guide takes one seat (12/29 00:14, 00:51 MOON). In a Staria the guide drives.
+const GUIDE = 300000 + 12000;
 const onboard = v => S.driver==='en' && !!v && v!=='staria';
 const maxOf = V => V.max-(onboard(V.id)?1:0);
 const AIR_EN = {seoul:50000, jeju:30000, busan:30000};
@@ -492,7 +492,7 @@ const rm = n => 'RM ' + Math.round(n/FX).toLocaleString('en-US');
 const usd = n => 'USD ' + Math.round(n/USD).toLocaleString('en-US');
 const pax = () => S.party.a + S.party.c + S.party.i;
 const hasLug = () => S.days.some(d=>d.svc==='transfer'||d.air);
-const need = v => { const U=unitsOf(v); return hasLug() ? Object.keys(U).reduce((t,k)=>t+S.lug[k]*U[k],0) : 0; };
+const need = v => { const U=unitsOf(v); return carries() ? Object.keys(U).reduce((t,k)=>t+S.lug[k]*U[k],0) : 0; };   // bags ride in this vehicle only on a day tour with an airport or station pick-up; on a one-way ride they travel in the van
 const carries = () => S.days.some(d=>d.svc==='charter'&&d.air);
 const num = n => (Math.round(n*10)/10).toString();
 
@@ -565,7 +565,7 @@ function lugOptions(cur,d){
   const off=vd.some(x=>!x.van), on=vd.some(x=>x.van), base=totalNoVan(cur), per=days.length>1?' on each of your '+days.length+' airport or station days':'';
   const vanTxt=vc>1?'One van takes 15 bags, so your extra bags need '+vc+' vans between the airport or station and your hotel':'A separate van carries your bags between the airport or station and your hotel';
   if(!need) return on?`<div class="opts"><div class="opt"><span><b>Your bags fit now</b><small>You no longer need the luggage van.</small></span><button type="button" class="lnk" data-act="van-off">Remove van${vc>1?'s':''} (−${won(vanAmt)})</button></div></div>`:'';
-  const i=VEH.findIndex(v=>v.id===cur), alt=VEH.find((v,j)=>j>i&&p>=v.min&&p<=v.max&&fit(v.id).k==='good'&&totalNoVan(v.id).open===0);
+  const i=VEH.findIndex(v=>v.id===cur), alt=VEH.find((v,j)=>j>i&&p>=v.min&&p<=maxOf(v)&&fit(v.id).k==='good'&&totalNoVan(v.id).open===0);
   const altSum=alt?totalNoVan(alt.id).sum:0, tot=n=>base.open?'':`<small>Total ${won(n)}</small>`, cheap=alt&&!base.open?(altSum<base.sum+vanAmt?'alt':altSum>base.sum+vanAmt?'van':''):'';
   const tag=k=>cheap===k?'<span class="tag">Lower price</span>':'';
   const altCard=alt?`<button type="button" class="opt" data-act="switch" data-v="${alt.id}"><span><b>Switch to ${alt.name}${tag('alt')}</b><small>All your bags ride with you.</small></span><span class="amt">${base.open?won(altSum):(altSum>=base.sum?'+':'−')+won(Math.abs(altSum-base.sum))}${tot(altSum)}</span></button>`:'';
@@ -574,7 +574,7 @@ function lugOptions(cur,d){
   return `<div class="opts"><p>${alt?'Choose one':'What to do'}</p><button type="button" class="opt" data-act="van-on"><span><b>Add ${vc>1?vc+' luggage vans':'a luggage van'}${tag('van')}</b><small>${vanTxt}${per}.</small></span><span class="amt">+${won(vanAmt)}${tot(base.sum+vanAmt)}</span></button>${altCard}</div>`;
 }
 function simData(v){
-  const p=pax(), on=hasLug(), lug=on?S.lug:LUG0, c=cap(v,p), all=on&&altFit(v,p), UNITS=unitsOf(v);
+  const p=pax(), on=hasLug(), lug=carries()?S.lug:LUG0, c=cap(v,p), all=on&&altFit(v,p), UNITS=unitsOf(v);
   let used=0,out=0,total=0; ['w','l','sl','m','sm','c','sc','s'].forEach(k=>{ for(let i=0;i<lug[k];i++){ total++; if(all||used+UNITS[k]<=c+1e-9) used+=UNITS[k]; else out++; } });
   return {v:v==='staria'?(is11(p)?'staria11':'staria9'):v,pax:p,party:{...S.party},lug:{...lug},cap:c,all,units:UNITS,used,out,total,on};
 }
@@ -583,11 +583,12 @@ function renderSim(cur){
   $('bagSum').textContent=hasLug()?'Will my bags fit? Check if you like':'See your seats';
   const d=simData(cur), name=VEH.find(v=>v.id===cur).name, p=d.pax, left=d.all?0:Math.max(0,d.cap-d.used), E=$('simVerdict'), P=S.party;
   const who=[[P.a,'adult','adults'],[P.c,'child','children'],[P.i,'infant','infants']].filter(x=>x[0]).map(x=>x[0]+' '+(x[0]===1?x[1]:x[2])).join(', ');
-  $('simTitle').textContent=(d.on?'Will your bags fit? ':'Your seats: ')+name; $('simWho').textContent=who+' · driver in the yellow cap'+(P.i?' · infants ride in a baby seat':'');
+  $('simTitle').textContent=(d.on?'Will your bags fit? ':'Your seats: ')+name; $('simWho').textContent=who+' · driver in the yellow cap';
   $('simView').setAttribute('aria-label',name+' with '+who+(d.on?', '+(d.total-d.out)+' of '+d.total+' bags inside':''));
   const seats=cur==='staria'?(p<=(is11(p)?6:5)?'The back row is folded to make room'+(d.used>5.5&&!d.all?', and bags ride on the empty seats too.':'.'):p<=(is11(p)?8:7)?'All rows are up, so bags ride on the empty seats.':'All seats are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>10?', then on the front passenger seat'+(d.used>12?' and the empty seats.':'.'):'.'):cur==='county'?(p<=14?'Bags ride on the back row'+(d.used>10?' and the front passenger seat':'')+', so we seat up to 14 with luggage.':'With 15 people or more, bags travel in a luggage van.'):'Bags go in the hold under the floor'+(d.used>36?', then on the front seats nobody uses.':'.');
   let k,t; const ppl=p+' '+(p===1?'person':'people'), airDays=S.days.filter(x=>x.svc==='charter'&&x.air), vanAll=airDays.length>0&&airDays.every(x=>x.van), vc=vanCount(cur), stuck=airDays.some(x=>!vanOK(x));
   if(!d.on){ k=''; t='No bags on board on touring days.<small>Bringing bags? Tick the airport or station box in Your trip, then choose your bags.</small>'; }
+  else if(!carries()){ k=''; t='On your airport or station ride, your bags travel in the van with you.<small>On touring days there are no bags on board, so nothing more is needed. Tell us your bags below and we send the right number of vans.</small>'; }
   else { if(!d.total){ k=''; t='Add your bags below to see them inside'; }
     else if(!d.out){ k='good'; t=(d.total===1?'Your bag fits':'All '+d.total+' bags fit')+' with '+ppl; }
     else if(vanAll){ k=''; t=(vc>1?vc+' luggage vans':'Luggage van')+' added. '+(d.out===d.total?(d.total===1?'Your bag goes':'All '+d.total+' bags go')+' in the van'+(vc>1?'s':''):(d.total-d.out)+' ride with you, '+d.out+' go in the van'+(vc>1?'s':'')); }
@@ -709,6 +710,7 @@ function render(){
     ...(tour?['Days without an airport or station pick-up are priced with no luggage on board.']:[]),
     ...(tour&&night?['Pick-ups between midnight and 5am cost 20% more.']:[]),
     'Two areas in one day are fine if time allows. You pay the price of the farther area.',
+    'Child car seats are not available.',
     'Not sure about your bags yet? Send the plan first and we check your luggage with you on WhatsApp. If it does not fit, a luggage van or a bigger vehicle costs extra.'].map(x=>`<li>${x}</li>`).join('');
   const fc=cur?fit(cur):null, open=!!fc&&fc.k==='bad'&&fc.n>0&&S.days.some(d=>d.svc==='charter'&&d.air&&!(d.van&&vanOK(d)));
   if(!S.days.length){ $('barTotal').textContent='Pick a trip'; $('barInfo').textContent='See your price in one tap'; $('barInfo').style.cssText=''; $('fine').textContent='Head office preview. Prices are supplier cost with 10% VAT and driver lunch, no margin. Shown at 1 MYR = ₩'+FX+' (22 Dec 2026).'; $('wa').href=$('wa2').href='https://wa.me/'+WA+'?text='+encodeURIComponent('Hi ARBA, I would like a private car in Korea.'); return; }
