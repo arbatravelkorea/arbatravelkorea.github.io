@@ -645,8 +645,7 @@ const listOf = d => d.svc==='transfer'?ROUTES[d.region]:DEST[d.region].filter(x=
 const isHalf = d => d.svc==='charter'&&d.ref==='seoulh';
 
 // ---------- Real photo and 3D luggage view ----------
-function photo(v){ if(!PHOTO[v]) return ''; const [d,f,by,lic]=PHOTO[v], q=encodeURIComponent(f).replace(/\(/g,'%28').replace(/\)/g,'%29');
-  return `<figure class="photo"><img loading="lazy" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/${d}/${q}/960px-${q}" onerror="this.parentNode.remove()" alt="${VEH.find(x=>x.id===v).name}"></figure>`; }
+function photo(v){ return PHOTO[v]?`<figure class="photo"><img loading="lazy" src="seats/photo-${v}.webp" width="800" height="500" alt="${VEH.find(x=>x.id===v).name}"></figure>`:''; }   // hosted here; originals and licences in PHOTO and in the footer
 const BAGS=[['l','Large suitcase','28 inch or bigger','#F2B90F'],['m','Medium suitcase','24 inch','#BE1E2D'],['c','Cabin bag','20 inch carry-on','#2F6F9F'],['s','Small bag','Backpack, tote','#7C8794'],
   ['sl','Full-size stroller','Counts as a 28 inch suitcase','#5B3F8C'],['sm','Folding stroller','Counts as a 24 inch suitcase','#7A5BB0'],['sc','Cabin-size stroller','Counts as a cabin bag','#9C84C9'],['w','Wheelchair, folded','Counts as two 28 inch suitcases','#1F8A70']];
 let sim3d=null, simAsk=false, moreOpen=false;

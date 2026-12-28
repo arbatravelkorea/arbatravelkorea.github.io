@@ -262,8 +262,8 @@ function gService(){
 function gVehicles(){
   const p=pax(), rec=recommended(), cur=chosen(), g=W.regions[0]||'seoul', z=DEST[g][0];
   $('gVehHint').textContent = rec ? 'We suggest the '+VEH.find(v=>v.id===rec).name+' for '+p+' '+(p===1?'person':'people')+'.' : 'Your group needs more than one vehicle. Send us your plan and we quote it.';
-  $('gVeh').innerHTML=VEH.map(v=>{ const [d,f]=PHOTO[v.id], q=encodeURIComponent(f).replace(/\(/g,'%28').replace(/\)/g,'%29'), bad=p>maxOf(v)||p<v.min, a=z.p[v.id];
-    return `<button type="button" class="vc" data-wveh="${v.id}" aria-pressed="${cur===v.id}" ${bad?'disabled':''}>${rec===v.id?'<em>Best for your group</em>':''}<img loading="lazy" src="${WM+d}/${q}/480px-${q}" alt="" onerror="this.style.visibility='hidden'"><b>${v.name}</b><small>${v.id==='staria'?'Up to 6 with bags, 9 without':(v.min>1?v.min+' to '+v.max:'Up to '+v.max)+' people'}</small><small>${bad?(p<v.min?'For '+v.min+' people or more':'Not enough seats'):a==null?'Price on request':REGION[g]+' day from '+rm(a)}</small></button>`; }).join('');
+  $('gVeh').innerHTML=VEH.map(v=>{ const bad=p>maxOf(v)||p<v.min, a=z.p[v.id];
+    return `<button type="button" class="vc" data-wveh="${v.id}" aria-pressed="${cur===v.id}" ${bad?'disabled':''}>${rec===v.id?'<em>Best for your group</em>':''}<img src="seats/photo-${v.id}.webp" width="800" height="500" alt="" onerror="this.style.visibility='hidden'"><b>${v.name}</b><small>${v.id==='staria'?'Up to 6 with bags, 9 without':(v.min>1?v.min+' to '+v.max:'Up to '+v.max)+' people'}</small><small>${bad?(p<v.min?'For '+v.min+' people or more':'Not enough seats'):a==null?'Price on request':REGION[g]+' day from '+rm(a)}</small></button>`; }).join('');
 }
 function gOK(){ if(W.step===0) return W.regions.length>0&&!!chosen(); if(W.step===1) return W.days.every(d=>d.kind)&&S.days.length>0; return true; }
 function gRender(){
