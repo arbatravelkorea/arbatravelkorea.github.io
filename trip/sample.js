@@ -8,5 +8,5 @@ window.SAMPLE={sample:true,ref:'SAMPLE-01',guest:'Ms Aisyah',sign:'MS AISYAH',pa
 // Same booking with an English-speaking driving guide
 window.SAMPLE_GUIDE=JSON.parse(JSON.stringify(window.SAMPLE));
 (function(G){G.ref='SAMPLE-02';G.lang='en';G.over=30000;G.driver={en:'Mr. Lee',ko:'이○○',plate:'00나 0000'};
- G.days[0].walk={en:'Gyeongbokgung Palace, Namdaemun Market',ko:'경복궁, 남대문시장'};G.days[0].drop={en:'Myeongdong, Seongsu',ko:'명동, 성수동'};
+ G.days[0].walk={en:'Gyeongbokgung Palace, Namdaemun Market',ko:'경복궁, 남대문시장'};G.days[0].drop={en:'Myeongdong, N Seoul Tower',ko:'명동, 남산타워'};
  G.days[1].walk={en:'Nami Island',ko:'남이섬'};})(window.SAMPLE_GUIDE);

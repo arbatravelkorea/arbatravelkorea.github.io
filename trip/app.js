@@ -8,6 +8,7 @@ var KO=document.documentElement.lang==='ko', app=document.getElementById('app'),
 var R={seoul:['Seoul','서울','SEL','seoul'],busan:['Busan','부산','BUS','busan'],jeju:['Jeju','제주','JJU','jeju']};
 var P={
  seoul:['Seoul city','서울 시내',['palace','namsan','itaewon','yeouido','dongdaemun','myeongdong','seongsu','coex']],
+ seoulh:['Seoul city, half day (5 hours)','서울 시내 반일 (5시간)',['palace','namsan','itaewon','yeouido','dongdaemun','myeongdong','seongsu','coex']],
  gg:['Everland, Suwon, Paju DMZ or Incheon','에버랜드·수원·파주·인천',['everland']], nami:['Nami Island, Petite France or Pocheon','남이섬·쁘띠프랑스·포천',['nami']],
  viv:['Vivaldi Park','비발디파크',[]], alp:['Alpaca World and Chuncheon','알파카월드·춘천',[]], yp:['Yongpyong and Daegwallyeong','용평·대관령',[]],
  gn:['Gangneung, Sokcho or Mt. Seorak','강릉·속초·설악산',[]], jj:['Jeonju','전주',[]], sb:['Seoul to Busan by road','서울 → 부산 이동',[]],
@@ -36,6 +37,7 @@ function picks(D){ // each place once, at most 3 a day
 var Q={seoul:[['서울중앙성원 (이태원 모스크)','서울중앙성원'],['경복궁 근처: 이프타르 (식당 안)','이프타르 경복궁점'],['명동: 캄풍쿠 (식당 안)','캄풍쿠'],['코엑스 3층 E홀 근처, 08:30~18:00','코엑스'],['롯데월드 어드벤처 3층 (입장객만)','롯데월드 어드벤처']],
  gg:[['에버랜드 안 기도실 (위치는 입구 안내소에 문의)','에버랜드'],['서울로 돌아온 뒤: 서울중앙성원 (이태원 모스크)','서울중앙성원']],nami:[['남이섬 안 바플렉스 2층 기도실','남이섬'],['남이섬 안 동문 레스토랑','남이섬 동문']],
  viv:[['소노벨타워 A 세이지 Ⅰ (올해는 이곳만)','소노벨 비발디파크 A동']],busan:[['부산 이슬람성원 (금정구)','부산이슬람성원']],jeju:[['동문시장 자카르타 (식당 안)','자카르타 동문시장 제주']],jejus:[['제주미향 중문본점 (식당 안)','제주미향 중문본점']]};
+Q.seoulh=Q.seoul;
 function prayer(d){
   if(!window.prayerTimes||d.type==='transfer') return '';
   var l=PRAYER_LOC[(R[d.region]||R.seoul)[2]]||PRAYER_LOC.SEL, t=prayerTimes(l[0],l[1],d.d), q=Q[d.ref]||[];
@@ -65,14 +67,14 @@ function render(D){
       :[['Driver',d.driver&&x.en],['Car number',d.driver&&x.plate],['Flight / train',d.flight],['Hotel',d.hotel],['Luggage van',d.van?(d.van>1?d.van+' vans':'Yes, it carries the rest of your bags'):''],['Note',d.note]])+'</div>';
     if(KO) h+='<div class="btns">'+(d.sign?'<button class="btn main" type="button" data-sign>이름판 크게 띄우기</button>':'')+(d.addrKo||d.hotelKo?a(nmap(d.addrKo||d.hotelKo),'호텔 네이버지도'):'')+'</div>';
     if(KO) h+=prayer(d);
-    if(d.walk) h+='<div class="pick walk"><strong>'+(KO?'동행 방식':'How your guide joins you')+'</strong><div><b>'+(KO?'같이 걸으며 설명':'Walks with you')+'</b><p>'+e(d.walk[KO?'ko':'en'])+'</p></div>'+(d.drop?'<div><b>'+(KO?'차에서 설명하고 내려 드린 뒤 다시 태우기':'Explains in the car, drops you off and picks you up')+'</b><p>'+e(d.drop[KO?'ko':'en'])+(KO?' (주차가 어려운 곳)':'. Parking is hard there.')+'</p></div>':'')+'</div>';
+    if(d.walk) h+='<div class="pick walk"><strong>'+(KO?'동행 방식':'How your guide joins you')+'</strong><div><b>'+(KO?'같이 걸으며 설명':'Walks with you')+'</b><p>'+e(d.walk[KO?'ko':'en'])+'</p></div>'+(d.drop?'<div><b>'+(KO?'차에서 설명하고 내려 드린 뒤 다시 태우기':'Explains in the car, drops you off and picks you up')+'</b><p>'+e(d.drop[KO?'ko':'en'])+'</p></div>':'')+'</div>';
     if(pk[i].length) h+='<div class="pick"><strong>'+(KO?'손님이 좋아할 만한 제철 장소':'Good to see this season')+'</strong>'+pk[i].map(function(s){return '<div><b>'+e(KO?s.name:s.name_en)+'</b>'+(KO?'':'<p>'+e(s.en.replace(/^.*? — /,function(t){return t.length<70?'':t}).replace(/^./,function(c){return c.toUpperCase()}))+'</p>')+'<a target="_blank" rel="noopener" href="'+nmap(s.q)+'">'+(KO?'네이버지도':'Map')+'</a></div>'}).join('')+'</div>';
     h+='</div></section>';
   });
   if(!KO&&pk.some(function(x){return x.length})) h+='<p class="sub">Tell your driver which places you like. Season dates move a little every year.</p>';
   h+='<h2>'+(KO?'할랄 식당':'Where to eat and pray')+'</h2><div class="box"><p style="margin:0">'+(KO?'무슬림 손님입니다. 식당은 아래 리스트에서 손님과 골라 주세요. 위쪽 “기도 가능”을 누르면 기도할 수 있는 식당만 나옵니다.':'These are the halal and Muslim-friendly restaurants we use ourselves. Some have a prayer room: tap “Prayer available” in the list.')+'</p><div class="btns">'+a(halal,KO?'할랄 식당 리스트':'Open the restaurant list','main')+'</div></div>';
-  if(KO) h+='<h2>꼭 지켜 주세요</h2><div class="box y"><ul class="t"><li><b>유류비, 통행료, 주차비는 요금에 들어 있습니다.</b> 손님께 받지 마세요.</li>'+(tour&&D.over?'<li>하루 10시간 기준입니다. 넘으면 시간당 '+won(D.over)+'원을 손님께 현금으로 받으시면 됩니다. 넘기 전에 먼저 알려 주세요.</li>':'')+(D.days.some(function(d){return d.sign&&d.flight})?'<li>비행기가 연착하면 회사가 새 도착 시각을 알려 드립니다. 손님께 추가 요금은 받지 않습니다.</li>':'')+'<li>일정이나 시간이 바뀌거나 손님과 말이 안 통하면 바로 회사로 연락 주세요.</li></ul></div>';
-  else h+='<h2>Good to know</h2><div class="box y"><ul class="t"><li><b>Fuel, tolls and parking are paid.</b> '+(tour?(D.over?'You pay the driver only if a day goes over 10 hours: ₩'+won(D.over)+' an hour in cash.':''):'There is nothing to pay the driver.')+'</li>'+(D.days.some(function(d){return d.sign&&d.flight})?'<li>If your flight is late, we tell your driver. No extra charge.</li>':'')+'<li>Naver Map works better than Google Maps in Korea.</li><li>Emergency in Korea: 119 for an ambulance or fire, 112 for police.</li></ul></div>';
+  if(KO) h+='<h2>꼭 지켜 주세요</h2><div class="box y"><ul class="t"><li><b>유류비, 통행료, 주차비는 요금에 들어 있습니다.</b> 손님께 받지 마세요.</li>'+(tour&&D.over?'<li>'+(D.days.some(function(d){return d.ref==='seoulh'})?'종일은 10시간, 반일은 5시간 기준입니다.':'하루 10시간 기준입니다.')+' 늦어도 20:00에는 끝냅니다. 넘으면 시간당 '+won(D.over)+'원을 손님께 현금으로 받으시면 됩니다. 넘기 전에 먼저 알려 주세요.</li>':'')+(D.days.some(function(d){return d.sign&&d.flight})?'<li>비행기가 연착하면 회사가 새 도착 시각을 알려 드립니다. 손님께 추가 요금은 받지 않습니다.</li>':'')+'<li>일정이나 시간이 바뀌거나 손님과 말이 안 통하면 바로 회사로 연락 주세요.</li></ul></div>';
+  else h+='<h2>Good to know</h2><div class="box y"><ul class="t"><li><b>Fuel, tolls and parking are paid.</b> '+(tour?(D.over?'You pay the driver only if a day goes over '+(D.days.some(function(d){return d.ref==='seoulh'})?'your booked hours':'10 hours')+': ₩'+won(D.over)+' an hour in cash. The day ends by 20:00 at the latest.':''):'There is nothing to pay the driver.')+'</li>'+(D.days.some(function(d){return d.sign&&d.flight})?'<li>If your flight is late, we tell your driver. No extra charge.</li>':'')+'<li>Naver Map works better than Google Maps in Korea.</li><li>Emergency in Korea: 119 for an ambulance or fire, 112 for police.</li></ul></div>';
   h+='<p class="foot">ARBA Travel Korea</p></div><div class="bar"><div class="wrap">'+(KO?a(KK,'회사에 카톡하기','main'):a('https://wa.me/'+WA+'?text='+encodeURIComponent('Hi ARBA, booking '+(D.ref||'')+': '),'Message us on WhatsApp','main'))+'</div></div>';
   app.innerHTML=h;
   app.onclick=function(ev){ if(!ev.target.closest('[data-sign]')) return;

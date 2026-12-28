@@ -301,6 +301,8 @@ const ROUTES = {
 const DEST = {
   seoul:[
     {id:'seoul',label:'Seoul city',p:{staria:274000,solati:395000,county:395000,bus:560000},en:360000},
+    // Half day: Korean-speaking driver in a Staria only. The English guide is paid by the full day (12/28 19:45 MOON). K Travel 2027 200,000 + VAT + driver's meal
+    {id:'seoulh',label:'Seoul city, half day (5 hours)',half:true,p:{staria:230000},en:null},
     {id:'gg',label:'Everland · Suwon · Paju DMZ · Incheon',p:{staria:307000,solati:450000,county:450000,bus:670000},en:410000},
     {id:'nami',label:'Nami Island · Petite France · Pocheon',p:{staria:318000,solati:450000,county:450000,bus:670000},en:410000},
     {id:'viv',label:'Vivaldi Park',p:{staria:340000,solati:450000,county:450000},en:460000},
@@ -403,9 +405,10 @@ function price(d,v){
 }
 function tripTotal(v){ let sum=0,open=0; S.days.forEach(d=>{const r=price(d,v); r.amt==null?open++:sum+=r.amt}); return {sum,open}; }
 // "Picket service" explained in plain words with a picture of the sign. It is part of the fare, not an extra to choose.
-// Start times offered for a 10-hour day. A late start would run into the night (12/28 19:37 MOON)
-const STARTS = ['08:00','08:30','09:00'];
-const startOf = d => STARTS.includes(d.go) ? d.go : (d.air ? 'flight arrival' : '09:00');
+// Every day ends by 20:00 at the latest, so a 10-hour day starts by 10:00 and a half day by 15:00 (12/28 19:45 MOON)
+const STARTS = ['08:00','08:30','09:00','09:30','10:00'], HALF_STARTS = ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00'];
+const startsOf = d => isHalf(d) ? HALF_STARTS : STARTS;
+const startOf = d => startsOf(d).includes(d.go) ? d.go : (d.air ? 'flight arrival' : '09:00');
 // Airport arrivals: suppliers have never charged for a late flight (12/28 18:34 MOON)
 const LATE = new Set(['icn','gmp','pus','cju']);
 const signCard = t => `<div class="note meet"><svg viewBox="0 0 84 92" width="84" height="92" aria-hidden="true"><rect x="38" y="44" width="8" height="46" rx="3" fill="#8A6B4A"/><rect x="3" y="3" width="78" height="48" rx="6" fill="#fff" stroke="#BE1E2D" stroke-width="4"/><text x="42" y="22" text-anchor="middle" font-size="10" font-weight="600" fill="#62646A">WELCOME</text><text x="42" y="39" text-anchor="middle" font-size="13" font-weight="800" fill="#1B1B1B">Your name</text></svg><span><b>We meet you with your name</b>${t} Included in the price.</span></div>`;
@@ -414,7 +417,8 @@ function dayLabel(i){
   const dt=new Date(S.start+'T00:00:00'); dt.setDate(dt.getDate()+i);
   return 'Day '+(i+1)+' · '+dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 }
-const listOf = d => d.svc==='transfer'?ROUTES[d.region]:DEST[d.region];
+const listOf = d => d.svc==='transfer'?ROUTES[d.region]:DEST[d.region].filter(x=>!x.half||S.driver==='kr');
+const isHalf = d => d.svc==='charter'&&d.ref==='seoulh';
 
 // ---------- Real photo and 3D luggage view ----------
 function photo(v){ if(!PHOTO[v]) return ''; const [d,f,by,lic]=PHOTO[v], q=encodeURIComponent(f).replace(/\(/g,'%28').replace(/\)/g,'%29');
@@ -484,7 +488,7 @@ function stepper(group,key,label,sub){
 function steps(group,key,label){
   return `<span class="stepper"><button type="button" data-g="${group}" data-k="${key}" data-d="-1" aria-label="Fewer ${label}">−</button><input class="num" id="${group}-${key}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-n="${group}" data-k="${key}" value="${S[group][key]}" aria-label="${label}"><button type="button" data-g="${group}" data-k="${key}" data-d="1" aria-label="More ${label}">+</button></span>`;
 }
-function norm(){ if(pax()<1) S.party.a=1; if(S.vehicle!=='auto'){ const V=VEH.find(v=>v.id===S.vehicle); if(pax()>V.max||pax()<V.min) S.vehicle='auto'; } }
+function norm(){ if(S.driver==='en') S.days.forEach(d=>{ if(d.ref==='seoulh') d.ref='seoul'; }); if(pax()<1) S.party.a=1; if(S.vehicle!=='auto'){ const V=VEH.find(v=>v.id===S.vehicle); if(pax()>V.max||pax()<V.min) S.vehicle='auto'; } }
 function bay(f){
   if(f.c===0) return '';
   const span=Math.max(f.c,f.n,1); let used=0, h='';
@@ -531,6 +535,7 @@ function render(){
     const r=price(d,cur), f=cur?fit(cur):null, vc=cur?vanCount(cur,p):1;
     const needsFlight = d.svc==='transfer'||d.air;
     let notes='';
+    if(d.svc==='charter'&&d.air&&startOf(d)==='flight arrival') notes+=`<div class="note">The day ends by 20:00 at the latest, also if you land in the afternoon.${isHalf(d)?'':S.driver==='en'?' The English guide is booked by the full day, so the price is the same.':d.region==='seoul'&&cur==='staria'?' Landing after lunch? Pick “Seoul city, half day”. It costs less.':''}</div>`;
     if(d.svc==='charter'&&item.tip) notes+=`<div class="note">${item.tip}</div>`;
     if(d.svc==='transfer'){ notes+=`<div class="note">${vans()} van${vans()>1?'s':''} for ${p} people and their luggage.${p===5?' Five adults is a tight fit.':''}${item.tip?' '+item.tip:''}</div>`; if(item.sign) notes+=signCard(item.sign); if(LATE.has(item.id)) notes+=`<div class="note"><b>Flight late? No extra charge.</b> Give us your flight number. We tell your driver the new landing time.</div>`; }
     const needBig=d.svc==='charter'&&d.air&&f&&f.k==='bad'&&f.n>0, needVan=needBig&&vanOK(d);
@@ -547,7 +552,7 @@ function render(){
       </div>
       <select class="field" id="d${i}-ref" data-i="${i}" data-f="ref" aria-label="Route">${list.map(x=>`<option value="${x.id}" ${d.ref===x.id?'selected':''}>${x.label}</option>`).join('')}</select>
       ${d.svc==='charter'?`<label class="chk"><input type="checkbox" id="d${i}-air" data-i="${i}" data-f="air" ${d.air?'checked':''}>Add airport or station pick-up or drop-off (with luggage)</label>${vanBox}
-      <label class="go">Start time <select class="field" id="d${i}-go" data-i="${i}" data-f="go">${d.air?`<option value="" ${startOf(d)==='flight arrival'?'selected':''}>When I arrive</option>`:''}${STARTS.map(x=>`<option value="${x}" ${startOf(d)===x?'selected':''}>${x}</option>`).join('')}</select></label>`:''}
+      <label class="go">Pick-up time <select class="field" id="d${i}-go" data-i="${i}" data-f="go">${d.air?`<option value="" ${startOf(d)==='flight arrival'?'selected':''}>When I arrive</option>`:''}${startsOf(d).map(x=>`<option value="${x}" ${startOf(d)===x?'selected':''}>${x}</option>`).join('')}</select></label>`:''}
       <input class="field" id="d${i}-place" data-i="${i}" data-t="place" value="${esc(d.place)}" placeholder="Hotel name or address" aria-label="Hotel name or address">
       ${needsFlight?`<input class="field" id="d${i}-flight" data-i="${i}" data-t="flight" value="${esc(d.flight)}" placeholder="Flight or train, e.g. MH66 06:30" aria-label="Flight or train number and time">`:''}
       ${notes}
@@ -562,11 +567,11 @@ function render(){
   }).join('') + `<tr class="total"><td>Total</td><td>${won(t.sum)}<br><span style="font-size:13px">≈ ${usd(t.sum)} · ${rm(t.sum)}${t.open?' + '+t.open+' on request':''}</span></td></tr>`;
   const tour=S.days.some(d=>d.svc==='charter'), meet=S.days.some(d=>d.svc==='transfer'?listOf(d).find(x=>x.id===d.ref).sign:d.air), night=(cur==='staria'||cur==='solati')&&S.driver==='kr';
   $('paid').innerHTML='<b>'+(tour?'Already in your price':'Already in your price. Nothing to pay the driver')+'</b><ul>'+['Fuel','Tolls','Parking','10% tax',...(tour?["Driver's lunch"]:[]),...(meet?['Name sign']:[]),...(tour?[]:['Same price at night']),...(!tour&&S.days.some(d=>LATE.has(d.ref))?['Late flight, no fee']:[])].map(x=>'<li>'+x+'</li>').join('')+'</ul>'
-    +(tour?'<p>You pay the driver only if you go over 10 hours: '+((S.driver==='kr'&&cur==='staria')?'₩20,000':'₩30,000')+' an hour in cash.</p>':'');
+    +(tour?'<p>You pay the driver only if you go over '+(S.days.some(isHalf)?'your booked hours':'10 hours')+': '+((S.driver==='kr'&&cur==='staria')?'₩20,000':'₩30,000')+' an hour in cash. The day ends by 20:00 at the latest.</p>':'');
   $('terms').innerHTML = [
     'Also included: halal and Muslim-friendly restaurant list (sent on WhatsApp after payment, once your driver is assigned), prayer time and prayer place stops, WhatsApp support in Bahasa Melayu and English.',
     !tour?'Not included: your meals and entrance tickets.':'Not included: your meals, entrance tickets, driver hotel on overnight trips outside Seoul (₩100,000 a night).',
-    ...(tour&&S.driver==='en'?['Your guide walks with you at the sights. Where parking is hard, such as Myeongdong and Seongsu, the guide explains in the car, drops you off and picks you up.']:[]),
+    ...(tour&&S.driver==='en'?['Your guide walks with you at the sights. At Myeongdong, Hongdae, Seongsu, Bukchon, Ikseon-dong Hanok Village and N Seoul Tower, the guide explains in the car, drops you off and picks you up.']:[]),
     ...(tour?['Days without an airport or station pick-up are priced with no luggage on board.']:[]),
     ...(tour&&night?['Pick-ups between midnight and 5am cost 20% more.']:[]),
     'If you bring more luggage than listed here and it does not fit, an extra vehicle is at your cost.'].map(x=>`<li>${x}</li>`).join('');
