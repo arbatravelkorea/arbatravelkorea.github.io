@@ -284,7 +284,7 @@ function gEditor(d,k){
     const all=gPlaces(I,k), max=d.ref==='seoul'||d.ref==='seoulh'?4:3, list=d.more?all:all.slice(0,6), own=all.filter(p=>!d.places.includes(p)), near=gNear(d).filter(p=>!d.places.includes(p));
     h+='<p class="gq">Places you want to see <small>Tap to add. You can skip this, and we plan the day with you on WhatsApp.</small></p>'
       +(d.places.length?`<ol class="plist" data-k="${k}">`+d.places.map((p,i)=>`<li data-p="${esc(p)}"><button type="button" data-grip aria-label="Move ${esc(p)}">≡</button><i>${i+1}</i><span>${esc(p)}</span><button type="button" data-wdel="${i}" aria-label="Remove ${esc(p)}">×</button></li>`).join('')+'</ol>'+(d.places.length>1?'<p class="gnote" style="margin:0 0 10px">Drag ≡ to change the order.</p>':''):'')
-      +'<div class="pcs">'+list.map(p=>{ const q=(window.PLACES||{})[p]||{}, on=d.places.includes(p); return `<button type="button" class="pc" data-wtog="${esc(p)}" aria-pressed="${on}">${q.u?`<img src="${q.u}" alt="" loading="lazy" width="96" height="72" onerror="this.remove()">`:''}<span><b>${esc(p.replace(/ \(.*\)$/,''))}</b><small>${esc(q.d||'')}</small></span><em>${on?'Added':'+ Add'}</em></button>`; }).join('')+'</div>'
+      +'<div class="pcs">'+list.map(p=>{ const q=(window.PLACES||{})[p]||{}, on=d.places.includes(p); return `<button type="button" class="pc" data-wtog="${esc(p)}" aria-pressed="${on}">${q.u?`<img src="${q.u}" alt="" loading="lazy" width="96" height="72" onerror="gRetry(this)">`:''}<span><b>${esc(p.replace(/ \(.*\)$/,''))}</b><small>${esc(q.d||'')}</small></span><em>${on?'Added':'+ Add'}</em></button>`; }).join('')+'</div>'
       +(all.length>6&&!d.more?`<p style="margin:10px 0 0"><button type="button" class="glink" data-wmore>Show all ${all.length} places</button></p>`:'')
       +(all.length>1&&!d.places.length?'<p style="margin:10px 0 0"><button type="button" class="glink" data-wsuggest>Use our suggested day</button></p>':'')
       +`<div class="gown"><input class="gin" id="gOwn${k}" data-wown="${k}" maxlength="60" placeholder="Somewhere else? Type the place" aria-label="Another place you want to see" autocomplete="off"><button type="button" class="glink" data-wownadd="${k}">+ Add</button></div>`;
@@ -398,6 +398,8 @@ function gOwn(k){ const d=W.days[k], v=$('gOwn'+k).value.replace(/[|>₩\n]/g,' 
 function gTitles(open){ $('gTPop').hidden=!open; $('gTBtn').setAttribute('aria-expanded',open); const v=$('gTitle').value; $('gTPop').querySelectorAll('[data-wtitle]').forEach(x=>x.setAttribute('aria-selected',x.dataset.wtitle===v)); }
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.wown!=null){ e.preventDefault(); gOwn(+e.target.dataset.wown); gGo(); } if(e.key==='Escape'&&!$('gTPop').hidden){ gTitles(false); $('gTBtn').focus(); } });
 $('gCred').innerHTML=Object.entries(window.PLACES||{}).filter(([,q])=>q.u).map(([n,q])=>`<a target="_blank" rel="noopener" href="${q.p}">${esc(n)}</a> by ${esc(q.by)} (${q.lic})`).join(', ')+'. Photos are cropped.';
+// Commons slows down when many photos load at once: try twice more, then show the words alone.
+function gRetry(im){ const n=+(im.dataset.n||0); if(n>=2) return im.remove(); im.dataset.n=n+1; const u=im.src; setTimeout(()=>{ im.removeAttribute('src'); im.src=u; },1500*(n+1)); }
 let gTimer=0, gSeq=0;
 document.addEventListener('input',e=>{ const el=e.target;
   if(el.id==='gName'||el.id==='gMsg'||el.id==='gTitle') return links();
