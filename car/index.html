@@ -150,7 +150,7 @@ button,select,input{font:inherit;color:inherit}
 .sim .row .lab{display:flex;align-items:center;gap:10px}.sim .row .lab i{width:14px;height:14px;border-radius:4px;flex:none}.sim .row{padding:5px 0}
 .sim p{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .photo{margin:0 14px 12px}.photo img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;background:var(--soft)}
-.photo figcaption{font-size:11px;color:var(--muted);margin-top:4px}.photo a{color:inherit}
+.photo{position:relative}.photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 7px;font-size:10px;line-height:1.35;color:#fff;border-radius:0 0 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.62))}.photo a{color:#fff}
 .seatmap .photo{flex:none;text-align:left}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:12px 14px 0;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
@@ -160,7 +160,7 @@ button,select,input{font:inherit;color:inherit}
   <div class="eyebrow">Step 4</div><h2>Your vehicle</h2>
   <p class="hint" id="vehHint"></p>
   <div class="veh" id="vehicles"></div>
-  <details class="seatmap" id="seatmap" hidden><summary id="seatTitle"></summary><div id="seatBody"></div></details>
+  <details class="seatmap" id="seatmap" open hidden><summary id="seatTitle"></summary><div id="seatBody"></div></details>
   <div class="sim" id="sim" hidden>
     <h3 id="simTitle"></h3><div class="who" id="simWho"></div>
     <div class="view" id="simView" role="img"></div>
