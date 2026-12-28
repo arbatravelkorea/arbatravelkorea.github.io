@@ -161,7 +161,7 @@ button.opt:hover{border-color:var(--ink)}.opt.on{border-color:var(--good);cursor
 .sum td span{color:var(--muted);font-weight:400}
 .sum tr.total td{border:0;font-size:22px;font-weight:700;padding-top:14px}
 .sum ul{margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
-.paid{background:#FFF6D6;border-radius:16px;padding:16px;margin-top:16px}.paid b{font-size:17px}.paid ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;color:var(--ink);font-size:14px}.paid li:before{content:'✓';color:var(--ok,#1E7B45);font-weight:700;margin-right:7px}.paid p{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.paid{border-top:1px solid var(--line);margin-top:18px;padding-top:4px}.paid h3{font-size:16px;font-weight:700;margin:16px 0 8px}.paid ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px;line-height:1.45}.paid li{position:relative;padding-left:24px}.paid li::before{position:absolute;left:0;font-weight:800}.paid .y li::before{content:'✓';color:var(--ok,#1E7B45)}.paid .n li{color:var(--muted)}.paid .n li::before{content:'✕'}
 .go{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:500}.go .field{width:auto;min-width:150px}
 .cta{display:grid;gap:10px;margin-top:18px}
 .btn{display:block;text-align:center;text-decoration:none;border-radius:99px;padding:15px;font-weight:700;border:1.5px solid transparent;cursor:pointer}
@@ -431,7 +431,7 @@ function cap0(v,p,el=is11(p),g=false){   // g: a guide on board sits in the fron
   if(v==='staria'&&el) return p<=6?5+(6-p):Math.max(0,9-p);
   if(v==='staria') return p<=5?5+(5-p):p<=7?8-p:0;   // 6-7 people: rear row up, one bag per empty seat (12/28 MOON)
   if(v==='solati') return g?10+Math.max(0,12-p):p>=13?10:12+(12-p);   // rear space 10 x 24", front passenger seat 2 (12/28 supplier)
-  if(v==='county') return !g&&p<=14?12:10;   // 10 on the back row + 2 on the front passenger seat; from 15 people the folding seats in the aisle open and the back row still takes 10 (12/29 01:34 MOON)
+  if(v==='county') return (p+(g?1:0)<=15?12.5:10)+(g?0:2);   // folding seats open, bags on the back row: 10 x 24" + 5 cabin bags for 15 people, 10 x 24" for 16 to 18 (12/29 07:02 MOON, photo of a real trip). Two more on the front passenger seat when nobody sits there (07:42 MOON)
   return 36+(44-p-(g?1:0));                  // 45-seat: 36 bags in the hold + one bag on each empty seat (44 seats). No headcount rule: bags decide (12/28 14:03 MOON)
 }
 const VAN_BAGS = 15;   // one luggage van (call van) takes 15 bags (12/28 MOON)
@@ -533,21 +533,21 @@ const TRIPS = [
   {t:'Busan by car',s:'Gamcheon, Haeundae and more',img:'1/1e/Gamcheon_Culture_Village.jpg',day:['busan','charter','busan']}];
 // What each area covers. Shown when a trip is tapped. drive = one way from a Seoul hotel, rough.
 const INFO = {
-  seoul:{lead:'Ten hours anywhere in Seoul. You choose the places, the driver takes you door to door.',places:['Gyeongbokgung Palace','Bukchon Hanok Village','Myeongdong','N Seoul Tower','Hongdae','Seongsu','Dongdaemun','Starfield COEX Library','Itaewon mosque','Han River'],
+  seoul:{lead:'Ten hours anywhere in Seoul. You choose the places, the driver takes you door to door.',places:['Gyeongbokgung Palace','Bukchon Hanok Village','N Seoul Tower','Myeongdong','Lotte World','Lotte World Tower','Ikseon-dong Hanok Village','Seongsu','Hongdae','Starfield COEX Library','Namdaemun Market','Insadong','Dongdaemun','Cheonggyecheon Stream','Itaewon mosque','Han River'],
     plan:[['09:00','Hotel pick-up'],['09:30','Gyeongbokgung Palace, hanbok photos'],['12:00','Halal lunch near the palace, prayer'],['13:30','Bukchon Hanok Village'],['15:00','N Seoul Tower'],['17:00','Myeongdong shopping and street food'],['19:00','Back at your hotel']]},
   seoulh:{lead:'Five hours in Seoul. Good for an arrival afternoon or a half-day of shopping.',places:['Gyeongbokgung Palace','Myeongdong','Hongdae','Seongsu','Dongdaemun','N Seoul Tower'],
     plan:[['13:00','Hotel pick-up'],['13:30','Gyeongbokgung Palace'],['15:30','Prayer, then Myeongdong'],['18:00','Back at your hotel']]},
-  gg:{lead:'Theme park, fortress or the border, all within about an hour of Seoul.',drive:'about 1 hour',places:['Everland','Korean Folk Village','Suwon Hwaseong Fortress','Paju DMZ','Paju outlets','Incheon'],
+  gg:{lead:'Theme park, fortress or the border, all within about an hour of Seoul.',drive:'about 1 hour',places:['Everland','Suwon Hwaseong Fortress','Korean Folk Village','Paju DMZ','Imjingak Park','Paju outlets','Incheon Chinatown','Wolmido','Songdo Central Park'],
     plan:[['08:30','Hotel pick-up'],['09:45','Everland opens, rides and zoo'],['13:00','Halal lunch, prayer'],['17:00','Leave Everland'],['18:30','Back at your hotel']]},
-  nami:{lead:'The classic day out of Seoul: tree lanes, a French village and gardens.',drive:'about 1.5 hours',places:['Nami Island','Petite France','Garden of Morning Calm','Rail bike','Pocheon Art Valley'],
+  nami:{lead:'The classic day out of Seoul: tree lanes, a French village and gardens.',drive:'about 1.5 hours',places:['Nami Island','Petite France','Garden of Morning Calm','Rail bike','Pocheon Art Valley','Herb Island'],
     plan:[['08:30','Hotel pick-up'],['10:00','Ferry to Nami Island'],['12:30','Halal lunch on the island, prayer room on the island'],['14:30','Petite France or Garden of Morning Calm'],['16:30','Drive back, Dongdaemun if time allows'],['18:30','Back at your hotel']]},
-  viv:{lead:'A day on the snow at Vivaldi Park. Ski, sled or just play at Snowyland.',drive:'about 1.5 hours',places:['Vivaldi Park ski resort','Snowyland'],
+  viv:{lead:'A winter day at Vivaldi Park. Ski, sled or just play at Snowyland while the season is open.',drive:'about 1.5 hours',places:['Vivaldi Park ski resort','Snowyland'],
     plan:[['08:00','Hotel pick-up'],['09:45','Vivaldi Park: rent clothes and gear'],['12:30','Lunch, prayer room at the resort'],['16:00','Leave the resort'],['18:00','Back at your hotel']]},
   alp:{lead:'Alpacas in the hills of Gangwon, with Chuncheon on the way.',drive:'about 1.5 to 2 hours',places:['Alpaca World','Nami Island','Rail bike','Chuncheon','Legoland Korea'],
     plan:[['08:30','Hotel pick-up'],['10:30','Alpaca World'],['13:00','Lunch in Chuncheon, prayer'],['15:00','Nami Island or the rail bike'],['18:30','Back at your hotel']]},
   yp:{lead:'High country: ski slopes and sheep farms.',drive:'about 2.5 hours',places:['Yongpyong ski resort','Daegwallyeong sheep farm','Alpensia'],
-    plan:[['08:00','Hotel pick-up'],['10:30','Daegwallyeong sheep farm'],['12:30','Lunch, prayer'],['14:00','Yongpyong gondola or snow play'],['16:00','Drive back'],['18:30','Back at your hotel']]},
-  gn:{lead:'The east coast: sea, pine beaches and the mountain cable car.',drive:'about 3 hours',places:['Gangneung beaches','Jumunjin','Sokcho','Mt. Seorak cable car'],
+    plan:[['08:00','Hotel pick-up'],['10:30','Daegwallyeong sheep farm'],['12:30','Lunch, prayer'],['14:00','Yongpyong gondola'],['16:00','Drive back'],['18:30','Back at your hotel']]},
+  gn:{lead:'The east coast: sea, pine beaches and the mountain cable car.',drive:'about 3 hours',places:['Gyeongpo Beach','Jumunjin','Sokcho','Mt. Seorak cable car'],
     plan:[['08:00','Hotel pick-up'],['11:00','Gangneung coast and Jumunjin'],['12:30','Lunch, prayer'],['14:30','Coffee street or the beach'],['15:30','Drive back'],['18:30','Back at your hotel']]},
   jj:{lead:'A full day for the hanok village and its food streets.',drive:'about 3 hours',places:['Jeonju Hanok Village','Gyeonggijeon Shrine','Nambu Market'],
     plan:[['08:00','Hotel pick-up'],['11:00','Jeonju Hanok Village, hanbok photos'],['12:30','Lunch, prayer'],['15:00','Drive back'],['18:00','Back at your hotel']]},
@@ -573,6 +573,7 @@ function sheet(key){
     <h3>Where you can go at this price</h3><ul class="tags">${(I.places||[]).map(x=>`<li>${x}</li>`).join('')}</ul>
     <h3>An example day</h3><ol>${(I.plan||[]).map(([t,x])=>`<li><b>${t}</b>${x}</li>`).join('')}</ol><p class="lead" style="font-size:13px">Only an example. You choose the places and the order. The day ends by 20:00 at the latest.</p>
     <h3>Included</h3><ul class="tags"><li>Driver</li><li>Fuel</li><li>Tolls</li><li>Parking</li><li>10% tax</li><li>Halal restaurant list</li><li>Prayer stops</li></ul>
+    <h3>Not included</h3><ul class="tags"><li>Entrance tickets</li><li>Your meals</li><li>Drinking water</li><li>Extra hours</li></ul>
     <div class="faq"><h3>Questions</h3>
     <details><summary>Can we visit two areas in one day?</summary><p>Yes, if time allows. You pay the price of the farther area. Nami Island and Dongdaemun in one day is the Nami Island price.</p></details>
     <details><summary>What if we go over ${it.half?'5':'10'} hours?</summary><p>You pay the driver in cash for each extra hour: ₩20,000 for a Staria with a Korean-speaking driver, ₩30,000 for other vehicles and for the English guide. The day ends by 20:00 at the latest.</p></details>
@@ -697,7 +698,7 @@ function renderSim(cur){
   const who=[[P.a,'adult','adults'],[P.c,'child','children'],[P.i,'infant','infants']].filter(x=>x[0]).map(x=>x[0]+' '+(x[0]===1?x[1]:x[2])).join(', ');
   $('simTitle').textContent=(d.on?'Will your bags fit? ':'Your seats: ')+name; $('simWho').textContent=who+' · driver in the yellow cap'+(onboard(cur)?', your guide in the front seat':'');
   $('simView').setAttribute('aria-label',name+' with '+who+(d.on?', '+(d.total-d.out)+' of '+d.total+' bags inside':''));
-  const seats=cur==='staria'?(p<=(is11(p)?6:5)?'The back row is folded to make room'+(d.used>5&&!d.all?', and bags ride on the empty seats too.':'.'):p<=(is11(p)?8:7)?'All rows are up, so bags ride on the empty seats.':'All seats are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>10?', then on the front passenger seat'+(d.used>12?' and the empty seats.':'.'):'.'):cur==='county'?'Bags ride on the back row'+(d.used>10?' and the front passenger seat':'')+(p>(onboard(cur)?14:15)?'. The folding seats in the aisle are open for your group.':'.'):'Bags go in the hold under the floor'+(d.used>36?', then on the front seats nobody uses.':'.');
+  const seats=cur==='staria'?(p<=(is11(p)?6:5)?'The back row is folded to make room'+(d.used>5&&!d.all?', and bags ride on the empty seats too.':'.'):p<=(is11(p)?8:7)?'All rows are up, so bags ride on the empty seats.':'All seats are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>10?', then on the front passenger seat'+(d.used>12?' and the empty seats.':'.'):'.'):cur==='county'?'Bags ride on the back row'+(d.used>d.cap-(onboard(cur)?0:2)?', then on the front passenger seat':'')+(p>14&&d.total>d.out?'. The folding seats in the aisle are open for your group.':'.'):'Bags go in the hold under the floor'+(d.used>36?', then on the front seats nobody uses.':'.');
   let k,t; const ppl=p+' '+(p===1?'person':'people'), airDays=S.days.filter(x=>x.svc==='charter'&&x.air), vanAll=airDays.length>0&&airDays.every(x=>x.van), vc=vanCount(cur), stuck=airDays.some(x=>!vanOK(x));
   if(!d.on){ k=''; t='No bags on board on touring days.<small>Bringing bags? Tick the airport or station box in Your trip, then choose your bags.</small>'; }
   else if(!carries()){ k=''; t='On your airport or station ride, your bags travel with you: '+rideTxt(ride((S.days.find(x=>x.svc==='transfer')||{}).ref))+'.<small>'+(p>10?'Tell us your bags below. If they do not fit, a luggage van is added to that ride.':'Tell us your bags below and we check them with you.')+(S.days.some(x=>x.svc==='charter')?' On touring days there are no bags on board.':'')+'</small>'; }
@@ -719,7 +720,7 @@ function renderSim(cur){
   if(sim3d) return sim3d.update(o);
   if(simAsk) return; simAsk=true;
   new IntersectionObserver((e,ob)=>{ if(!e.some(x=>x.isIntersecting)) return; ob.disconnect();
-    import('./luggage3d.js?v=1229b').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
+    import('./luggage3d.js?v=1229d').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
   },{rootMargin:'300px'}).observe($('simView'));
 }
 
@@ -813,17 +814,23 @@ function render(){
     return `<tr><td>${dayLabel(i)}<br><span>${name}${d.svc==='charter'&&d.air?' · airport':''}${d.van?' · luggage van':''}</span></td><td>${r.amt==null?'On request':won(r.amt)}</td></tr>`;
   }).join('') + `<tr class="total"><td>Total</td><td>${rm(t.sum)}<br><span style="font-size:13px">${won(t.sum)} · ≈ ${usd(t.sum)}${t.open?' + '+t.open+' on request':''}</span></td></tr>`;
   const tour=S.days.some(d=>d.svc==='charter'), meet=S.days.some(d=>d.svc==='transfer'?listOf(d).find(x=>x.id===d.ref).sign&&!meetTxt(d,ride(d.ref)):d.air&&!(d.region==='seoul'&&cur!=='staria')), night=(cur==='staria'||cur==='solati')&&S.driver==='kr';
-  $('paid').innerHTML='<b>'+(tour?'Already in your price':'Already in your price. Nothing to pay the driver')+'</b><ul>'+['Fuel','Tolls','Parking','10% tax',...(tour?["Driver's lunch"]:[]),...(meet?['Name sign']:[]),...(tour?[]:['Same price at night']),...(!tour&&S.days.some(d=>LATE.has(d.ref))?['Late flight, no fee']:[])].map(x=>'<li>'+x+'</li>').join('')+'</ul>'
-    +(tour?'<p>You pay the driver only if you go over '+(S.days.some(isHalf)?'your booked hours':'10 hours')+': '+((S.driver==='kr'&&cur==='staria')?'₩20,000':'₩30,000')+' an hour in cash. The day ends by 20:00 at the latest.</p>':'');
+  // Included and not included, in the style of the package pages on arbatravel.com (12/29 07:42 MOON)
+  const D1=S.days.filter(d=>d.svc==='charter'), n1=D1.length, dy=n=>n+' day'+(n>1?'s':''), half=S.days.some(isHalf), en=S.driver==='en', ob=onboard(cur), vn=cur?VEH.find(v=>v.id===cur).name:'Vehicle', rides=S.days.length-n1, airD=D1.filter(d=>d.air).length, vans=S.days.filter(d=>d.van).length;
+  const IN=[...(tour?[vn+(en&&!ob?', driven by your guide':' with driver')+', '+dy(n1)+(half?'':', up to 10 hours a day')]:[]),
+    ...(tour&&en?[ob?'English-speaking licensed tour guide on board, '+dy(n1):'English-speaking licensed driver-guide, '+dy(n1)]:[]),
+    ...(rides?['One-way airport or station ride'+(rides>1?', '+rides+' rides':'')+'. Same price at night'+(S.days.some(d=>LATE.has(d.ref))?', no fee for a late flight':'')]:[]),
+    ...(airD?['Airport or station pick-up or drop-off on '+dy(airD)+' of touring']:[]), ...(vans?['Luggage van']:[]), ...(meet?['Name sign when you arrive']:[]),
+    'Fuel, tolls and parking', '10% tax', ...(tour?[ob&&en?'Meals of the driver and the guide':'Meal of the driver']:[]), 'Halal restaurant list and WhatsApp help in Bahasa Melayu and English'];
+  const OUT=[...(tour?['Extra hours after '+(half?'the booked hours':'10 hours')+': '+((S.driver==='kr'&&cur==='staria')?'₩20,000':'₩30,000')+' an hour, paid to the driver in cash. The day ends by 20:00 at the latest','Entrance tickets and activities','Your meals','Drinking water']:['Your meals and drinking water']),
+    ...(tour&&!en?['English-speaking guide (you can add one)']:[]), ...(tour?['Driver hotel when you stay overnight outside Seoul: ₩100,000 a night']:[]), 'Your hotel, flights and travel insurance', 'Child car seat (not available)'];
+  $('paid').innerHTML='<h3>Included</h3><ul class="y">'+IN.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>Not included</h3><ul class="n">'+OUT.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
   $('terms').innerHTML = [
-    'Also included: halal and Muslim-friendly restaurant list (sent on WhatsApp after payment, once your driver is assigned), prayer time and prayer place stops, WhatsApp support in Bahasa Melayu and English.',
-    !tour?'Not included: your meals and entrance tickets.':'Not included: your meals, entrance tickets, driver hotel on overnight trips outside Seoul (₩100,000 a night).',
-    ...(tour&&onboard(cur)?['Your guide is a second person next to the driver and walks with you at every sight. The driver stays with the vehicle.']:[]),
+    'We send the halal and Muslim-friendly restaurant list on WhatsApp after payment, once your driver is assigned. We plan prayer time and prayer places into your day.',
+    ...(tour&&onboard(cur)?['Your guide is a second person beside the driver. The guide walks with you at every sight, explains Korea and its history in English, interprets between you and the driver, and calls the driver so you get on and off at the right place.']:[]),
     ...(tour&&S.driver==='en'&&!onboard(cur)?['Your guide walks with you at the sights. At Myeongdong, Hongdae, Seongsu, Bukchon, Ikseon-dong Hanok Village and N Seoul Tower, the guide explains in the car, drops you off and picks you up.']:[]),
     ...(tour?['Days without an airport or station pick-up are priced with no luggage on board.']:[]),
     ...(tour&&night?['Pick-ups between midnight and 5am cost 20% more.']:[]),
     'Two areas in one day are fine if time allows. You pay the price of the farther area.',
-    'Child car seats are not available.',
     'Not sure about your bags yet? Send the plan first and we check your luggage with you on WhatsApp. If it does not fit, a luggage van or a bigger vehicle costs extra.'].map(x=>`<li>${x}</li>`).join('');
   const fc=cur?fit(cur):null, open=!!fc&&fc.k==='bad'&&fc.n>0&&S.days.some(d=>d.svc==='charter'&&d.air&&!(d.van&&vanOK(d)));
   if(!S.days.length){ $('barTotal').textContent='Pick a trip'; $('barInfo').textContent='See your price in one tap'; $('barInfo').style.cssText=''; $('fine').textContent='Head office preview. Prices are supplier cost with 10% VAT and driver lunch, no margin. Shown at 1 MYR = ₩'+FX+' (22 Dec 2026).'; $('wa').href=$('wa2').href='https://wa.me/'+WA+'?text='+encodeURIComponent('Hi ARBA, I would like a private car in Korea.'); return; }

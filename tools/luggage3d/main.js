@@ -119,7 +119,7 @@ function build(o){
   shell(G,v,W);
   // 좌석과 사람
   // 카운티: 짐이 있으면 맨 뒷줄 4석을 짐 자리로 쓴다 (12/28)
-  const back=v.backCargo&&o.cap>0&&sp.inn.length>0; if(back) Object.assign(v,v.backCargo);
+  const back=v.backCargo&&o.cap>0&&sp.inn.length>0; if(back) Object.assign(v,v.backCargo,{rearUnits:o.cap-(o.guide?0:2)});   // 뒷줄에 싣는 몫. 나머지 2개는 빈 조수석 (12/29 07:42 MOON)
   // 짐칸에 먼저, 넘치면 조수석(2개), 그다음 빈자리. 45인승은 앞자리부터, 나머지는 뒷자리부터 (12/28 MOON)
   const fold=v.rear&&o.pax<=(v.foldTo||5), rearU=v.rearUnits||(fold&&!o.all?5:0);   // 스타리아 뒷줄을 접은 짐칸: 24인치 4개 + 기내용 2개 = 5단위, 넘는 가방은 빈자리로 (12/28 22:37 MOON)
   let inn0=sp.inn, more0=[]; if(rearU){ let u=0; inn0=[]; sp.inn.forEach(k=>{ if(u+o.units[k]<=rearU+1e-9){ inn0.push(k); u+=o.units[k]; } else more0.push(k); }); }
@@ -129,7 +129,7 @@ function build(o){
   seat(G,...v.driver,f,sw); person(G,...v.driver,f,'d',0);
   // 가이드는 조수석에 (45인승은 맨 앞자리). 카운티는 뒷줄에 짐을 실으면 통로 접이식 의자를 필요한 만큼 편다 (12/29 01:34 MOON)
   if(o.guide){ const gi=v.deck?0:Math.max(0,seats.findIndex(s=>s[0]<200)), gs=seats.splice(gi,1)[0]; seat(G,...gs,f,sw); person(G,...gs,f,'g',3); }
-  if(back&&o.pax>seats.length){ const n=o.pax-seats.length; seats.push(...v.off.slice(0,n)); v.off=v.off.slice(n); }
+  if(back){ const fi=o.guide?-1:seats.findIndex(s=>s[0]<200), fs0=fi<0?[]:seats.splice(fi,1), n=Math.max(0,Math.min(v.off.length,o.pax-seats.length)); seats.push(...v.off.slice(0,n),...fs0); v.off=v.off.slice(n); }   // 조수석보다 보조의자를 먼저 편다 (12/29 07:02 MOON)
   const P=o.party||{a:o.pax,c:0,i:0}; let occ=[...'a'.repeat(P.a),...'c'.repeat(P.c),...'i'.repeat(P.i)].slice(0,seats.length);
   if(v.frontFirst&&more0.length) occ=[...Array(Math.min(more0.length,seats.length-occ.length)).fill(null),...occ];
   seats.forEach((s,i)=>{ if(s[0]<200&&occ[i]&&occ[i]!=='a'&&occ[0]==='a'){ const j=occ.indexOf('a'); occ[j]=occ[i]; occ[i]='a'; } });

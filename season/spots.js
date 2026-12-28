@@ -130,10 +130,6 @@ window.SPOTS = [
  detour:'+10분 (시청 앞)', detour_en:'+10 min, City Hall',
  tip:'1시간 1,000원 (스케이트화·헬멧 포함). 2025-26 시즌 12/19~2/8, 일~금 10:00~21:30·토 23:00까지. 온라인 예매 50%·현장 50%. 매년 날짜 seoulskate.kr 확인.',
  en:'Open-air ice rink in Seoul Plaza in front of City Hall — only ₩1,000 per hour including skates (mid-Dec to early Feb).', ig:'서울광장스케이트장', q:'서울광장 스케이트장'},
-{id:'s-nami-snow', r:'SEL', kind:'설경', kind_en:'Snow scenery', name:'남이섬 겨울 눈 풍경', name_en:'Snowy Nami Island', zone:'nami', win:[['12-15','02-20']],
- detour:'동선 그대로', detour_en:'on the route',
- tip:'눈 온 다음날이면 꼭 메타세쿼이아길 사진. 말레이시아 손님들이 가장 좋아하는 장면.',
- en:'Snowy Nami Island — the Winter Sonata tree lanes after a snowfall.', ig:'남이섬설경', q:'남이섬'},
 
 // ───────── 불꽃축제 (해마다 날짜가 바뀜 → dates에 그해 날짜만, 다음 해 발표되면 추가) ─────────
 {id:'s-fireworks', r:'SEL', kind:'불꽃축제', kind_en:'Fireworks', name:'서울세계불꽃축제 (여의도)', name_en:'Seoul International Fireworks Festival (Yeouido)', zone:['yeouido','itaewon'], dates:[['2026-09-05','2026-09-05']], win:[],
