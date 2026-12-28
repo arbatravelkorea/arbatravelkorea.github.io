@@ -600,7 +600,7 @@ function renderSim(cur){
   if(sim3d) return sim3d.update(o);
   if(simAsk) return; simAsk=true;
   new IntersectionObserver((e,ob)=>{ if(!e.some(x=>x.isIntersecting)) return; ob.disconnect();
-    import('./luggage3d.js?v=1228r').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
+    import('./luggage3d.js?v=1228s').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
   },{rootMargin:'300px'}).observe($('simView'));
 }
 

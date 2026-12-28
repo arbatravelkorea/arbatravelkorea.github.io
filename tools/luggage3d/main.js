@@ -99,6 +99,8 @@ function shell(P,v,W){
 function paint(){
   bodyMat.opacity=outside?1:.13; bodyMat.depthWrite=outside; glassMat.opacity=outside?.94:.05; edgeMat.opacity=outside?0:.42; edgeMat.visible=!outside; doorMat.opacity=outside?.55:.7;
 }
+let stat={};
+export const stats=()=>stat;
 export function setOutside(v){ outside=v; draw(); }
 
 function build(o){
@@ -115,8 +117,9 @@ function build(o){
   // 카운티: 짐이 있으면 맨 뒷줄 4석을 짐 자리로 쓴다 (12/28)
   const back=v.backCargo&&o.cap>0&&sp.inn.length>0; if(back) Object.assign(v,v.backCargo);
   // 짐칸에 먼저, 넘치면 조수석(2개), 그다음 빈자리. 45인승은 앞자리부터, 나머지는 뒷자리부터 (12/28 MOON)
-  let inn0=sp.inn, more0=[]; if(v.rearUnits){ let u=0; inn0=[]; sp.inn.forEach(k=>{ if(u+o.units[k]<=v.rearUnits+1e-9){ inn0.push(k); u+=o.units[k]; } else more0.push(k); }); }
-  const sw=v.deck||W>=204?40:46, seats=back?v.seats.filter(s=>s[0]!==v.backCargo.row):v.seats.slice(), fold=v.rear&&o.pax<=(v.foldTo||5);
+  const fold=v.rear&&o.pax<=(v.foldTo||5), rearU=v.rearUnits||(fold&&!o.all?5:0);   // 스타리아 뒷줄을 접은 짐칸: 24인치 4개 + 기내용 2개 = 5단위, 넘는 가방은 빈자리로 (12/28 22:37 MOON)
+  let inn0=sp.inn, more0=[]; if(rearU){ let u=0; inn0=[]; sp.inn.forEach(k=>{ if(u+o.units[k]<=rearU+1e-9){ inn0.push(k); u+=o.units[k]; } else more0.push(k); }); }
+  const sw=v.deck||W>=204?40:46, seats=back?v.seats.filter(s=>s[0]!==v.backCargo.row):v.seats.slice();
   if(v.rear&&!fold) v.rear.x.forEach(z=>seats.push([v.rear.up,z]));
   if(fold) v.rear.x.forEach(z=>{ box(G,v.rear.fold,f+10,z-23,14,46,46,mat('#757A82',1,.9),4); box(G,v.rear.fold+15,f+22,z-23,12,62,46,mat('#757A82',1,.9),5); });
   seat(G,...v.driver,f,sw); person(G,...v.driver,f,'d',0);
@@ -137,11 +140,17 @@ function build(o){
     if(v.rearUnits&&fs&&fs[0]<200){ empty.pop(); [[-26,32],[4,32],[-26,100],[4,100]].slice(0,v.frontBags||4).forEach(([dx,yy])=>slot.push([fs[0]+dx,f+yy,fs[1]])); }
     if(!v.frontFirst) empty.sort((a,b)=>b[0]-a[0]);
     empty.forEach(e=>slot.push([e[0]-14,f+32,e[1]]));
-    let half=null; more.forEach(k=>{ const [w,d,h]=BAG[k], sm=o.units[k]<=.5; if(sm&&half){ bag(G,{k,w,d,h},half[0],half[1]+56,half[2]-w/2); half=null; return; } const s=slot.shift(); if(s){ bag(G,{k,w,d,h},s[0],s[1],s[2]-w/2); if(sm) half=s; } else out.push(k); });
+    // 한 자리 = 24인치 1개분(1단위): 큰 가방 1개, 기내용 2개, 작은 가방 4개. 빈 자리에는 1단위보다 큰 가방도 1개 놓는다
+    const S2=slot.map(p=>({p,left:1,top:0,pair:null}));
+    more.forEach(k=>{ const [w,d,h]=BAG[k], u=o.units[k], s=S2.find(q=>q.left+1e-9>=u)||S2.find(q=>q.left===1)||S2.slice().sort((a,b)=>a.top-b.top)[0];   // 자리가 다 차면 가장 낮게 쌓인 자리 위에: 그림 속 개수를 페이지 계산과 맞춘다
+      if(!s){ out.push(k); return; } s.left=Math.max(0,s.left-u);
+      if(k==='s'&&s.pair){ bag(G,{k,w,d,h},s.p[0]+d+3,s.pair,s.p[2]-w/2); s.pair=null; return; }
+      bag(G,{k,w,d,h},s.p[0],s.p[1]+s.top,s.p[2]-w/2); if(k==='s') s.pair=s.p[1]+s.top; s.top+=h+1; });
   }
   // 못 싣는 가방: 차 뒤 바닥
   let z=-150,x=v.L+70,row=0; out.slice(0,40).forEach(k=>{ const [w,d,h]=BAG[k]; if(z+w>150){z=-150;x+=row+16;row=0;} bag(G,{k,w,d,h},x,0,z); z+=w+10; row=Math.max(row,d); });
   if(out.length) box(G,v.L+50,-1.5,-165,Math.max(x+row-v.L,60),2,330,mat('#F6D5D9',1,.9));
+  stat={inside:sp.inn.length+sp.out.length-out.length,outside:out.length};
   const endX=out.length?x+row+30:v.L;
   view.t.set(endX/2,v.deck?120:90,0);
   const zz=out.length?165:W/2+14, top=Math.max(...SHELL[v.sh].top.map(p=>p[1])); view.pts=[0,endX].flatMap(X=>[0,X===endX&&out.length?80:top].flatMap(Y=>[-zz,zz].map(Z=>new Vector3(X,Y,Z))));
