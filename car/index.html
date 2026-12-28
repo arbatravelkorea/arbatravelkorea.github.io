@@ -262,8 +262,11 @@ const BUS_UNITS = {l:1, m:1, c:1, s:.25, sl:1, sm:1, sc:1, w:2};
 const unitsOf = v => v==='bus' ? BUS_UNITS : UNITS;
 const LUG0 = {l:0,m:0,c:0,s:0,sl:0,sm:0,sc:0,w:0};
 const eq = () => { const L=S.lug; return {l:L.l+L.sl+2*L.w, m:L.m+L.sm, c:L.c+L.sc, s:L.s}; };
-const altFit = (v,p) => { const e=eq(); return v==='staria'&&p<=5&&e.l<=3&&e.m===0&&e.c+e.s*.5<=3; };   // 5 people: 3 x 28" + 3 cabin also fits
-function cap(v,p){
+// 11-seat Staria (3+3+2 seats in front of a folding fourth row): up to 6 people with the fourth row folded, 4 big suitcases + 2 small ones (12/28 17:53 MOON)
+const is11 = p => p===9||S.staria==='11';
+const altFit = (v,p,el=is11(p)) => { const e=eq(); return v==='staria'&&e.m===0&&((p<=(el?6:5)&&e.l<=3&&e.c+e.s*.5<=3)||(el&&p<=6&&e.l<=4&&e.c+e.s*.5<=2)); };   // 5 people: 3 x 28" + 3 cabin also fits
+function cap(v,p,el=is11(p)){
+  if(v==='staria'&&el&&p>=6) return p===6?5:9-p;   // 6 people: fourth row folded like 5 people in the 9-seat; 7-8 people: one bag on each empty seat
   if(v==='staria') return p<=4?5.5+(4-p):p<=5?5:p<=7?8-p:0;   // 9-seat: 4 people = 4 x 24" + 3 cabin, each empty seat takes one more 24"; 5 people = 4 x 24" + 2 cabin; 6-7 people: rear row up, one bag per empty seat (12/28 MOON)
   if(v==='solati') return p>=13?10:12+(12-p);   // rear space 10 x 24", front passenger seat 2 (12/28 supplier)
   if(v==='county') return p<=14?12:0;   // up to 14 people: 10 on the back row + 2 on the front passenger seat, folding seats stay closed (12/28 MOON)
@@ -280,7 +283,7 @@ function vanCount(v){
 const ROUTES = {
   seoul:[{id:'icn',label:'Incheon Airport ⇄ Seoul',rate:110000},
          {id:'gmp',label:'Gimpo Airport ⇄ Seoul',rate:99000},
-         {id:'ktxs',label:'Hotel ⇄ Seoul Station (KTX)',rate:99000}],
+         {id:'ktxs',label:'Hotel ⇄ Seoul Station (KTX)',rate:90000}],
   busan:[{id:'pus',label:'Gimhae Airport ⇄ Busan city',rate:110000,tip:'Name-board welcome included.'},
          {id:'ktxb',label:'Hotel ⇄ Busan Station (KTX)',rate:99000,tip:'Your driver waits with a name board on the platform where you get off the train.'}],
   jeju:[{id:'cju',label:'Jeju Airport ⇄ Jeju city',rate:55000}]
@@ -313,8 +316,10 @@ const VAN = {seoul:110000, busan:110000, jeju:55000};                  // one lu
 // A luggage van is a local call van between the airport or station and the hotel in the same city: Seoul, Busan (Gimhae airport 110,000, Busan Station 99,000, paid 26 Dec 2026) and Jeju.
 // It cannot follow the group to another city, so not on the Seoul to Busan day (12/28 MOON)
 const vanOK = d => d.svc==='charter' && d.ref!=='sb';
-const VAN_BUSAN_STATION = 99000;                                          // Busan Station ⇄ hotel, same as the one-way call van (28 Dec 2026)
-const vanRate = d => d.region==='busan'&&d.stn?VAN_BUSAN_STATION:VAN[d.region];
+// Where the van meets the group: [key, label, KRW one way]. Seoul Station 90,000: five card slips Oct-Dec 2026. Gimpo 99,000. (28 Dec 2026)
+const VAN_AT = {seoul:[['','Incheon Airport',VAN.seoul],['gmp','Gimpo Airport',99000],['stn','Seoul Station',90000]], busan:[['','Gimhae Airport',VAN.busan],['stn','Busan Station',99000]]};
+const vanAt = d => (VAN_AT[d.region]||[]).find(x=>x[0]===(d.stn||''))||['','',VAN[d.region]];
+const vanRate = d => vanAt(d)[2];
 const noVanDay = () => S.days.some(d=>d.svc==='charter'&&d.air&&!vanOK(d));
 // ---------- Seat maps: drawings in car/seats, made by tools/make_seat_maps.py ----------
 const SEATS = {
@@ -420,7 +425,7 @@ function lugOptions(cur,d){
 function simData(v){
   const p=pax(), on=hasLug(), lug=on?S.lug:LUG0, c=cap(v,p), all=on&&altFit(v,p), UNITS=unitsOf(v);
   let used=0,out=0,total=0; ['w','l','sl','m','sm','c','sc','s'].forEach(k=>{ for(let i=0;i<lug[k];i++){ total++; if(all||used+UNITS[k]<=c+1e-9) used+=UNITS[k]; else out++; } });
-  return {v:v==='staria'?(p===9||S.staria==='11'?'staria11':'staria9'):v,pax:p,party:{...S.party},lug:{...lug},cap:c,all,units:UNITS,used,out,total,on};
+  return {v:v==='staria'?(is11(p)?'staria11':'staria9'):v,pax:p,party:{...S.party},lug:{...lug},cap:c,all,units:UNITS,used,out,total,on};
 }
 function renderSim(cur){
   $('sim').hidden=!cur; if(!cur) return;
@@ -429,7 +434,7 @@ function renderSim(cur){
   const who=[[P.a,'adult','adults'],[P.c,'child','children'],[P.i,'infant','infants']].filter(x=>x[0]).map(x=>x[0]+' '+(x[0]===1?x[1]:x[2])).join(', ');
   $('simTitle').textContent=(d.on?'Will your bags fit? ':'Your seats: ')+name; $('simWho').textContent=who+' · driver in the yellow cap'+(P.i?' · infants ride in a baby seat':'');
   $('simView').setAttribute('aria-label',name+' with '+who+(d.on?', '+(d.total-d.out)+' of '+d.total+' bags inside':''));
-  const seats=cur==='staria'?(p<=5?'The back row is folded to make room'+(d.used>5.5?', and bags ride on the empty seats too.':'.'):p<=7?'All rows are up, so bags ride on the empty seats.':'All seats are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>10?', then on the front passenger seat'+(d.used>12?' and the empty seats.':'.'):'.'):cur==='county'?(p<=14?'Bags ride on the back row'+(d.used>10?' and the front passenger seat':'')+', so we seat up to 14 with luggage.':'With 15 people or more, bags travel in a luggage van.'):'Bags go in the hold under the floor'+(d.used>36?', then on the front seats nobody uses.':'.');
+  const seats=cur==='staria'?(p<=(is11(p)?6:5)?'The back row is folded to make room'+(d.used>5.5&&!d.all?', and bags ride on the empty seats too.':'.'):p<=(is11(p)?8:7)?'All rows are up, so bags ride on the empty seats.':'All seats are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>10?', then on the front passenger seat'+(d.used>12?' and the empty seats.':'.'):'.'):cur==='county'?(p<=14?'Bags ride on the back row'+(d.used>10?' and the front passenger seat':'')+', so we seat up to 14 with luggage.':'With 15 people or more, bags travel in a luggage van.'):'Bags go in the hold under the floor'+(d.used>36?', then on the front seats nobody uses.':'.');
   let k,t; const ppl=p+' '+(p===1?'person':'people'), airDays=S.days.filter(x=>x.svc==='charter'&&x.air), vanAll=airDays.length>0&&airDays.every(x=>x.van), vc=vanCount(cur), stuck=airDays.some(x=>!vanOK(x));
   if(!d.on){ k=''; t='No bags on board on touring days.<small>Bringing bags? Tick the airport or station box in Plan your days, then choose your bags.</small>'; }
   else { if(!d.total){ k=''; t='Add your bags below to see them inside'; }
@@ -443,14 +448,14 @@ function renderSim(cur){
   $('simBags').innerHTML=d.on?BAGS.slice(0,4).map(bagRow).join('')+`<details class="more" id="moreBags" ${moreOpen||BAGS.slice(4).some(x=>S.lug[x[0]])?'open':''}><summary>Stroller or wheelchair?</summary>${BAGS.slice(4).map(bagRow).join('')}</details>`:'';
   $('simOpts').innerHTML=lugOptions(cur,d);
   const T=$('simType'); T.hidden=cur!=='staria';
-  if(cur==='staria'){ const el=p===9||S.staria==='11';
-    T.innerHTML=`<div class="pick" role="group" aria-label="Staria type"><button type="button" data-staria="9" aria-pressed="${!el}" ${p===9?'disabled':''}>9-seat</button><button type="button" data-staria="11" aria-pressed="${el}">11-seat</button></div><small>${p===9?'Nine people always get the 11-seat.':'Tap to see each layout. We assign the 9-seat or the 11-seat by availability, and 11-seat vans are few.'}</small>`; }
+  if(cur==='staria'){ const el=is11(p), n11=!el&&d.on&&d.out>0&&(altFit('staria',p,true)||need('staria')<=cap('staria',p,true));
+    T.innerHTML=`<div class="pick" role="group" aria-label="Staria type"><button type="button" data-staria="9" aria-pressed="${!el}" ${p===9?'disabled':''}>9-seat</button><button type="button" data-staria="11" aria-pressed="${el}">11-seat</button></div><small>${p===9?'Nine people always get the 11-seat.':el?'Up to 6 people, the fourth row folds for your bags. 11-seat vans are few, so we check that one is free before you pay.':n11?'<b>The 11-seat takes all these bags.</b> 11-seat vans are few, so we check that one is free before you pay.':'Tap to see each layout. 11-seat vans are few, so ask for one only if you need it.'}</small>`; }
   $('simFoot').textContent='Swipe to turn the vehicle. Drawing for guidance, based on usual sizes.'+(d.on?' Electric wheelchair or mobility scooter? Tell us on WhatsApp first.':'');
   const {used,out,total,on,...o}=d;
   if(sim3d) return sim3d.update(o);
   if(simAsk) return; simAsk=true;
   new IntersectionObserver((e,ob)=>{ if(!e.some(x=>x.isIntersecting)) return; ob.disconnect();
-    import('./luggage3d.js').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
+    import('./luggage3d.js?v=1228r').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
   },{rootMargin:'300px'}).observe($('simView'));
 }
 
@@ -484,7 +489,7 @@ function render(){
   $('luggage').closest('.step').hidden=!hasLug();
   steps.filter(s=>!s.hidden).forEach((s,i)=>s.querySelector('.eyebrow').textContent='Step '+(i+1));
   const rec=recommended(), cur=chosen(), p=pax();
-  $('vehHint').textContent = rec ? 'We suggest the '+VEH.find(v=>v.id===rec).name+' for '+p+' people.'+(cur==='staria'&&p===9?' Nine people need the 11-seat Staria.':'')+(cur==='staria'&&p>=8?' With 8 or more the Staria has no room for bags.':'')
+  $('vehHint').textContent = rec ? 'We suggest the '+VEH.find(v=>v.id===rec).name+' for '+p+' people.'+(cur==='staria'&&p===9?' Nine people need the 11-seat Staria.':'')+(cur==='staria'&&p>=(is11(p)?9:8)?' With '+(is11(p)?9:8)+' or more the Staria has no room for bags.':'')
     : 'Your group needs more than one vehicle. Send us the plan and we will quote it.';
   $('vehicles').innerHTML = VEH.map(v=>{
     const f=fit(v.id), t=tripTotal(v.id), seatsBad=p>v.max||p<v.min;
@@ -518,7 +523,7 @@ function render(){
     if(d.svc==='charter'&&d.air&&d.van) notes+=`<div class="note">${vc>1?vc+' vans carry':'A separate van carries'} your luggage between the airport or station and your hotel.</div>`;
     if(d.svc==='charter'&&d.air&&f&&f.k==='warn') notes+=`<div class="note warn">Six people and this luggage is a close fit. Send us a photo of your bags on WhatsApp and we confirm before you pay.</div>`;
     if(d.svc==='charter'&&d.air&&S.driver==='kr'&&(AIR_PENDING[d.region]||[]).includes(cur)) notes+=`<div class="note">Airport pick-up cost for this vehicle is being confirmed and is not added yet.</div>`;
-    const vanBox=(needVan||d.van)?`<label class="chk"><input type="checkbox" id="d${i}-van" data-i="${i}" data-f="van" ${d.van?'checked':''}>Add ${vc>1?vc+' luggage vans':'a luggage van'} (+${won(vanRate(d)*vc)})</label>${d.region==='busan'?`<select class="field" id="d${i}-stn" data-i="${i}" data-f="stn" aria-label="Where the luggage van meets you"><option value="" ${d.stn?'':'selected'}>Gimhae Airport van ${won(VAN.busan)}</option><option value="1" ${d.stn?'selected':''}>Busan Station van ${won(VAN_BUSAN_STATION)}</option></select>`:''}`:'';
+    const vanBox=(needVan||d.van)?`<label class="chk"><input type="checkbox" id="d${i}-van" data-i="${i}" data-f="van" ${d.van?'checked':''}>Add ${vc>1?vc+' luggage vans':'a luggage van'} (+${won(vanRate(d)*vc)})</label>${VAN_AT[d.region]?`<select class="field" id="d${i}-stn" data-i="${i}" data-f="stn" aria-label="Where the luggage van meets you">${VAN_AT[d.region].map(x=>`<option value="${x[0]}" ${vanAt(d)[0]===x[0]?'selected':''}>${x[1]} van ${won(x[2])}</option>`).join('')}</select>`:''}`:'';
     return `<div class="day"><div class="dhead"><strong>${dayLabel(i)}</strong>${S.days.length>1?`<button type="button" data-del="${i}">Remove</button>`:''}</div>
       <div class="two">
         <select class="field" id="d${i}-region" data-i="${i}" data-f="region" aria-label="Region">${Object.keys(REGION).map(k=>`<option value="${k}" ${d.region===k?'selected':''}>${REGION[k]}</option>`).join('')}</select>
@@ -559,9 +564,9 @@ function summary(){
     'People: '+S.party.a+' adults, '+S.party.c+' children, '+S.party.i+' infants',
     hasLug() ? 'Luggage: '+E.l+' large (28"), '+E.m+' medium (24"), '+E.c+' cabin, '+E.s+' small, 0 stroller/wheelchair'+(X.length?' (counted in these: '+X.join(', ')+')':'') : 'Luggage: none on board (no airport or station day)',
     'Driver: '+(S.driver==='kr'?'Korean-speaking driver':'English driving guide'),
-    'Vehicle: '+(cur?VEH.find(v=>v.id===cur).name:'to be advised'),
+    'Vehicle: '+(cur?VEH.find(v=>v.id===cur).name+(cur==='staria'&&S.staria==='11'?' (11-seat)':''):'to be advised'),
     ...S.days.map((d,i)=>{const r=price(d,cur);
-      return dayLabel(i)+': '+REGION[d.region]+', '+listOf(d).find(x=>x.id===d.ref).label+(d.svc==='charter'&&d.air?' + airport/station pick-up':'')+(d.van?' + luggage van'+(d.region==='busan'&&d.stn?' (Busan Station)':''):'')
+      return dayLabel(i)+': '+REGION[d.region]+', '+listOf(d).find(x=>x.id===d.ref).label+(d.svc==='charter'&&d.air?' + airport/station pick-up':'')+(d.van?' + luggage van'+(d.stn?' ('+vanAt(d)[1]+')':''):'')
         +(d.place?' | Hotel: '+d.place:'')+(d.flight?' | Flight/train: '+d.flight:'')+' - '+(r.amt==null?'on request':won(r.amt));}),
     'Total shown: '+won(t.sum)+' (about '+rm(t.sum)+')'+(t.open?' + '+t.open+' on request':'')].join('\n');
 }
@@ -601,7 +606,7 @@ document.addEventListener('change',e=>{
 function start(data){
   S = data&&data.party&&data.days ? data : JSON.parse(JSON.stringify(DEF));
   S.lug=Object.assign({},LUG0,S.lug); if(S.lug.x){ S.lug.sm+=S.lug.x; } delete S.lug.x;
-  S.days.forEach(d=>{ d.place=d.place||''; d.flight=d.flight||''; d.van=!!d.van&&!!d.air&&vanOK(d); d.stn=d.stn?'1':''; }); S.staria=S.staria==='11'?'11':'9';
+  S.days.forEach(d=>{ d.place=d.place||''; d.flight=d.flight||''; d.van=!!d.van&&!!d.air&&vanOK(d); d.stn=d.stn==='1'?'stn':vanAt(d)[0]; }); S.staria=S.staria==='11'?'11':'9';
   const lugSec=$('luggage').closest('.step'), daySec=$('days').closest('.step');
   lugSec.parentNode.insertBefore(daySec,lugSec);
   render();

@@ -116,7 +116,7 @@ function build(o){
   const back=v.backCargo&&o.cap>0&&sp.inn.length>0; if(back) Object.assign(v,v.backCargo);
   // 짐칸에 먼저, 넘치면 조수석(2개), 그다음 빈자리. 45인승은 앞자리부터, 나머지는 뒷자리부터 (12/28 MOON)
   let inn0=sp.inn, more0=[]; if(v.rearUnits){ let u=0; inn0=[]; sp.inn.forEach(k=>{ if(u+o.units[k]<=v.rearUnits+1e-9){ inn0.push(k); u+=o.units[k]; } else more0.push(k); }); }
-  const sw=v.deck||W>=204?40:46, seats=back?v.seats.filter(s=>s[0]!==v.backCargo.row):v.seats.slice(), fold=v.rear&&o.pax<=5;
+  const sw=v.deck||W>=204?40:46, seats=back?v.seats.filter(s=>s[0]!==v.backCargo.row):v.seats.slice(), fold=v.rear&&o.pax<=(v.foldTo||5);
   if(v.rear&&!fold) v.rear.x.forEach(z=>seats.push([v.rear.up,z]));
   if(fold) v.rear.x.forEach(z=>{ box(G,v.rear.fold,f+10,z-23,14,46,46,mat('#757A82',1,.9),4); box(G,v.rear.fold+15,f+22,z-23,12,62,46,mat('#757A82',1,.9),5); });
   seat(G,...v.driver,f,sw); person(G,...v.driver,f,'d',0);
