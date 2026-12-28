@@ -40,3 +40,4 @@ ul.t{margin:0;padding-left:18px}ul.t li{margin:6px 0}
 .sign span{font-size:15px;color:#666}
 @media (orientation:landscape){.sign div{width:100vw;transform:translate(-50%,-50%)}}
 :focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.pray,.walk{background:var(--soft)}.pray>strong,.walk>strong{color:var(--muted)}.pray .big{font-size:20px;font-variant-numeric:tabular-nums}.pray p{margin-top:4px}

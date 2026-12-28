@@ -32,16 +32,27 @@ function picks(D){ // each place once, at most 3 a day
   return D.days.map(function(d){var z=(P[d.ref]||[])[2]||[], r=(R[d.region]||[])[2];
     return S.filter(function(s){return s.r===r&&!used[s.id]&&inSeason(s,d.d)&&[].concat(s.zone||[]).some(function(k){return z.indexOf(k)>=0})}).slice(0,3).map(function(s){used[s.id]=1;return s});});
 }
+// Prayer rooms on each route. Vivaldi: confirmed by MOON 12/23. Restaurants: marked "prayer available" in ARBA's list. The rest from public listings, 12/28.
+var Q={seoul:[['서울중앙성원 (이태원 모스크)','서울중앙성원'],['경복궁 근처: 이프타르 (식당 안)','이프타르 경복궁점'],['명동: 캄풍쿠 (식당 안)','캄풍쿠'],['코엑스 3층 E홀 근처, 08:30~18:00','코엑스'],['롯데월드 어드벤처 3층 (입장객만)','롯데월드 어드벤처']],
+ gg:[['에버랜드 안 기도실 (위치는 입구 안내소에 문의)','에버랜드'],['서울로 돌아온 뒤: 서울중앙성원 (이태원 모스크)','서울중앙성원']],nami:[['남이섬 안 바플렉스 2층 기도실','남이섬'],['남이섬 안 동문 레스토랑','남이섬 동문']],
+ viv:[['소노벨타워 A 세이지 Ⅰ (올해는 이곳만)','소노벨 비발디파크 A동']],busan:[['부산 이슬람성원 (금정구)','부산이슬람성원']],jeju:[['동문시장 자카르타 (식당 안)','자카르타 동문시장 제주']],jejus:[['제주미향 중문본점 (식당 안)','제주미향 중문본점']]};
+function prayer(d){
+  if(!window.prayerTimes||d.type==='transfer') return '';
+  var l=PRAYER_LOC[(R[d.region]||R.seoul)[2]]||PRAYER_LOC.SEL, t=prayerTimes(l[0],l[1],d.d), q=Q[d.ref]||[];
+  return '<div class="pick pray"><strong>기도 시간</strong><div><b class="big">'+t.dhuhr+' ~ '+t.maghrib+'</b><p>이 사이에 한 번 기도할 곳에 들러 주세요. 언제 할지는 손님께 먼저 여쭤봐 주세요.</p><p>저녁 기도는 '+t.maghrib+' 이후이고, 보통 호텔에서 합니다.</p>'+(dt(d.d).getDay()===5?'<p><b>금요일:</b> 남자 손님은 점심 무렵 모스크 금요예배를 원하실 수 있습니다. 미리 여쭤봐 주세요.</p>':'')+'</div>'
+    +'<div><b>기도할 수 있는 곳</b>'+(q.length?q.map(function(x){return '<p>'+e(x[0])+' <a target="_blank" rel="noopener" href="'+nmap(x[1])+'">네이버지도</a></p>'}).join(''):'<p>이 구간에는 확인된 기도실이 없습니다. 아래 식당 리스트에서 “기도 가능” 식당을 이용하거나 회사로 연락 주세요.</p>')+'</div></div>';
+}
 function render(D){
   var px=D.pax||{}, car=D.car||{}, today=kst(), pk=picks(D), first=D.days[0].d, last=D.days[D.days.length-1].d, tour=D.days.some(function(d){return d.type!=='transfer'});
   var n=(px.a||0)+(px.c||0)+(px.i||0);
   var people=KO?n+'명 (성인 '+(px.a||0)+(px.c?' · 아동 '+px.c:'')+(px.i?' · 유아 '+px.i:'')+')':[[px.a,'adult'],[px.c,'child'],[px.i,'infant']].filter(function(x){return x[0]}).map(function(x){return x[0]+' '+(x[0]>1?(x[1]==='child'?'children':x[1]+'s'):x[1])}).join(', ');
   var lug=Object.keys(LUG).filter(function(k){return (D.lug||{})[k]}).map(function(k){var c=D.lug[k];return KO?L(LUG[k])+' '+c+'개':c+' × '+L(LUG[k])}).join(', ');
   var regs=['seoul','jeju','busan'].filter(function(r){return D.days.some(function(d){return d.region===r||(r==='busan'&&d.ref==='sb')})}), combo={seoul:1,jeju:1,busan:1,'seoul-busan':1,'seoul-jeju':1,'seoul-jeju-busan':1}[regs.join('-')]?regs.join('-')+'/':'';
-  var halal='/halal/'+combo+'en/', dr=function(d){return d.driver||D.driver||{}};
+  var out=D.days.some(function(d){return ['gg','nami','viv','alp','yp','gn','jj','sb'].indexOf(d.ref)>=0});
+  var halal='/halal/'+combo+(KO?'?for=driver&':'en/?')+'r='+regs.concat(out?['outer']:[]).join(','), dr=function(d){return d.driver||D.driver||{}};
   var h=(D.sample?'<div class="sample">'+(KO?'견본입니다. 실제 예약이 아닙니다.':'Sample. Not a real booking.')+'</div>':'')+'<div class="wrap"><div class="nav"><img class="logo" src="/img/arba-logo.png" alt="ARBA Travel"></div>';
   var span=first===last?day(first,1):day(first)+' – '+day(last,1);
-  if(KO) h+='<h1>'+e(D.guest)+' 손님 운행 안내</h1><p class="sub">'+(first===last?day(first):day(first)+' ~ '+day(last))+' · '+e(D.ref)+'</p>';
+  if(KO) h+='<h1>'+e(D.guest)+' 손님 '+(D.lang==='en'?'가이드':'운행')+' 안내</h1><p class="sub">'+(first===last?day(first):day(first)+' ~ '+day(last))+' · '+e(D.ref)+'</p>';
   else h+='<h1>Your trip, '+e(D.guest)+'</h1><p class="sub">'+span+' · <span style="white-space:nowrap">Booking '+e(D.ref)+'</span>'+'</p>';
   h+='<div class="box">'+rows(KO?[['인원',people],['짐',lug],['차량',car.ko],['이름판',D.sign]]:[['People',people],['Luggage',lug],['Vehicle',car.en],['Driver',[(D.driver||{}).en||'We will tell you soon',D.lang==='en'?'English-speaking guide':'speaks Korean'].join(', ')],['Car number',(D.driver||{}).plate]])+'</div>';
   h+='<h2>'+(KO?'날짜별 운행':'Day by day')+'</h2>';
@@ -53,15 +64,15 @@ function render(D){
     h+='<div class="rows">'+rows(KO?[['항공·열차',d.flight],['호텔',d.hotelKo||d.hotel],['주소',d.addrKo],['짐차',d.van?d.van+'대 따로 옴':''],['메모',d.noteKo]]
       :[['Driver',d.driver&&x.en],['Car number',d.driver&&x.plate],['Flight / train',d.flight],['Hotel',d.hotel],['Luggage van',d.van?(d.van>1?d.van+' vans':'Yes, it carries the rest of your bags'):''],['Note',d.note]])+'</div>';
     if(KO) h+='<div class="btns">'+(d.sign?'<button class="btn main" type="button" data-sign>이름판 크게 띄우기</button>':'')+(d.addrKo||d.hotelKo?a(nmap(d.addrKo||d.hotelKo),'호텔 네이버지도'):'')+'</div>';
+    if(KO) h+=prayer(d);
+    if(d.walk) h+='<div class="pick walk"><strong>'+(KO?'동행 방식':'How your guide joins you')+'</strong><div><b>'+(KO?'같이 걸으며 설명':'Walks with you')+'</b><p>'+e(d.walk[KO?'ko':'en'])+'</p></div><div><b>'+(KO?'차에서 설명하고 내려 드린 뒤 다시 태우기':'Explains in the car, drops you off and picks you up')+'</b><p>'+e(d.drop[KO?'ko':'en'])+'</p></div></div>';
     if(pk[i].length) h+='<div class="pick"><strong>'+(KO?'손님이 좋아할 만한 제철 장소':'Good to see this season')+'</strong>'+pk[i].map(function(s){return '<div><b>'+e(KO?s.name:s.name_en)+'</b>'+(KO?'':'<p>'+e(s.en.replace(/^.*? — /,function(t){return t.length<70?'':t}).replace(/^./,function(c){return c.toUpperCase()}))+'</p>')+'<a target="_blank" rel="noopener" href="'+nmap(s.q)+'">'+(KO?'네이버지도':'Map')+'</a></div>'}).join('')+'</div>';
     h+='</div></section>';
   });
   if(!KO&&pk.some(function(x){return x.length})) h+='<p class="sub">Tell your driver which places you like. Season dates move a little every year.</p>';
-  h+='<h2>'+(KO?'할랄 식당과 기도':'Where to eat and pray')+'</h2><div class="box"><p style="margin:0">'+(KO?'무슬림 손님입니다. 식당은 아래 리스트에서 손님과 골라 주세요. 기도 시간에는 가까운 모스크나 기도실에 들러 주세요.':'These are the halal and Muslim-friendly restaurants we use ourselves. Some have a prayer room: tap “Prayer available” in the list.')+'</p><div class="btns">'+a(halal,KO?'할랄 식당 리스트 (손님과 같은 리스트)':'Open the restaurant list','main')+'</div></div>';
-  if(KO) h+='<h2>꼭 지켜 주세요</h2><div class="box y"><ul class="t"><li><b>유류비, 통행료, 주차비는 요금에 들어 있습니다.</b> 손님께 받지 마세요.</li>'+(tour&&D.over?'<li>하루 10시간 기준입니다. 넘으면 시간당 '+won(D.over)+'원을 손님께 현금으로 받으시면 됩니다. 넘기 전에 먼저 알려 주세요.</li>':'')+(D.days.some(function(d){return d.sign&&d.flight})?'<li>비행기가 늦으면 회사가 새 도착 시각을 알려 드립니다. 손님께 추가 요금은 받지 않습니다.</li>':'')+'<li>일정이나 시간이 바뀌거나 손님과 말이 안 통하면 바로 회사로 연락 주세요.</li></ul></div>';
+  h+='<h2>'+(KO?'할랄 식당':'Where to eat and pray')+'</h2><div class="box"><p style="margin:0">'+(KO?'무슬림 손님입니다. 식당은 아래 리스트에서 손님과 골라 주세요. 위쪽 “기도 가능”을 누르면 기도할 수 있는 식당만 나옵니다.':'These are the halal and Muslim-friendly restaurants we use ourselves. Some have a prayer room: tap “Prayer available” in the list.')+'</p><div class="btns">'+a(halal,KO?'할랄 식당 리스트':'Open the restaurant list','main')+'</div></div>';
+  if(KO) h+='<h2>꼭 지켜 주세요</h2><div class="box y"><ul class="t"><li><b>유류비, 통행료, 주차비는 요금에 들어 있습니다.</b> 손님께 받지 마세요.</li>'+(tour&&D.over?'<li>하루 10시간 기준입니다. 넘으면 시간당 '+won(D.over)+'원을 손님께 현금으로 받으시면 됩니다. 넘기 전에 먼저 알려 주세요.</li>':'')+(D.days.some(function(d){return d.sign&&d.flight})?'<li>비행기가 연착하면 회사가 새 도착 시각을 알려 드립니다. 손님께 추가 요금은 받지 않습니다.</li>':'')+'<li>일정이나 시간이 바뀌거나 손님과 말이 안 통하면 바로 회사로 연락 주세요.</li></ul></div>';
   else h+='<h2>Good to know</h2><div class="box y"><ul class="t"><li><b>Fuel, tolls and parking are paid.</b> '+(tour?(D.over?'You pay the driver only if a day goes over 10 hours: ₩'+won(D.over)+' an hour in cash.':''):'There is nothing to pay the driver.')+'</li>'+(D.days.some(function(d){return d.sign&&d.flight})?'<li>If your flight is late, we tell your driver. No extra charge.</li>':'')+'<li>Naver Map works better than Google Maps in Korea.</li><li>Emergency in Korea: 119 for an ambulance or fire, 112 for police.</li></ul></div>';
-  var tx=D.days.filter(function(d,i,A){return (d.hotelKo||d.addrKo)&&A.findIndex(function(y){return y.addrKo===d.addrKo&&y.hotelKo===d.hotelKo})===i});
-  if(!KO&&tx.length) h+='<h2>Show this to a taxi driver</h2>'+tx.map(function(d){return '<div class="box" style="margin-bottom:10px" lang="ko"><h3>'+e(d.hotelKo)+'</h3>'+e(d.addrKo)+'</div>'}).join('');
   h+='<p class="foot">ARBA Travel Korea</p></div><div class="bar"><div class="wrap">'+(KO?a(KK,'회사에 카톡하기','main'):a('https://wa.me/'+WA+'?text='+encodeURIComponent('Hi ARBA, booking '+(D.ref||'')+': '),'Message us on WhatsApp','main'))+'</div></div>';
   app.innerHTML=h;
   app.onclick=function(ev){ if(!ev.target.closest('[data-sign]')) return;
@@ -71,7 +82,7 @@ function render(D){
     s.onclick=function(){s.remove()}; document.body.appendChild(s); s.focus();
   };
 }
-if(slug==='sample'){ render(window.SAMPLE); return; }
+if(slug==='sample'||slug==='sample-guide'){ render(slug==='sample'?window.SAMPLE:window.SAMPLE_GUIDE); return; }
 if(!/^CAR-[\w-]+$/.test(slug)) return fail();
 fetch(API+'?v='+encodeURIComponent(slug)).then(function(r){return r.json()}).then(function(j){ if(!j||!j.data||!(j.data.days||[]).length) return fail(); render(j.data); }).catch(fail);
 })();

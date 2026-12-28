@@ -75,6 +75,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 '''
 
 JS = '''
+if(new URLSearchParams(location.search).get('for')==='driver'){document.querySelectorAll('.ct,.card .note').forEach(x=>x.remove());document.querySelector('.legend').textContent='ARBA가 고른 할랄·무슬림 프렌들리 식당입니다. 손님과 골라 주세요. 식사비는 손님이 냅니다.'}
 const cards=[...document.querySelectorAll('.card')],cnt=document.getElementById('cnt'),pb=document.getElementById('pray');
 // 지역은 여러 개 선택 가능. 처음 선택: 주소 ?r=seoul,jeju  >  페이지 기본값(data-reg)  >  전체
 const qp=new URLSearchParams(location.search).get('r');
