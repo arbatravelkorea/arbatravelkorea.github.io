@@ -71,9 +71,9 @@ function shell(P,v,W){
   const glass=(gm)=>{ const m=new Mesh(gm,glassMat); m.renderOrder=6; P.add(m); return m; };
   [1,-1].forEach(q=>{
     s.win.concat(s.glassDoor?[s.glassDoor]:[]).forEach((w,i)=>{ glass(geo('win'+K+i,()=>new ShapeGeometry(new Shape(w.map(p=>new Vector2(p[0],p[1])))))).position.z=q*(W/2+.6); });
-    if(s.doors.includes(q)) s.door.forEach(([a,b,c,d],i)=>{ const l=new LineLoop(geo('door'+K+i,()=>new BufferGeometry().setFromPoints([[a,c],[a,d],[b,d],[b,c]].map(p=>new Vector3(p[0],p[1],0)))),doorMat); l.position.z=q*(W/2+.7); l.renderOrder=8; P.add(l);
+    if(s.doors.includes(-q)) s.door.forEach(([a,b,c,d],i)=>{ const l=new LineLoop(geo('door'+K+i,()=>new BufferGeometry().setFromPoints([[a,c],[a,d],[b,d],[b,c]].map(p=>new Vector3(p[0],p[1],0)))),doorMat); l.position.z=q*(W/2+.7); l.renderOrder=8; P.add(l);
       box(P,a+8,(c+d)/2-12,q*(W/2+1.5)-1.5,13,3.5,3,mat('#2A2D31',1,.4,.5),1); });
-    if(s.hatch&&q===1){ const [a,b,c,d]=s.hatch; for(let i=0;i<3;i++){ const w=(b-a)/3, l=new LineLoop(new BufferGeometry().setFromPoints([[a+i*w+3,c],[a+i*w+3,d],[a+(i+1)*w-3,d],[a+(i+1)*w-3,c]].map(p=>new Vector3(p[0],p[1],W/2+.7))),doorMat); l.renderOrder=8; P.add(l); } }
+    if(s.hatch){ const [a,b,c,d]=s.hatch; for(let i=0;i<3;i++){ const w=(b-a)/3, l=new LineLoop(new BufferGeometry().setFromPoints([[a+i*w+3,c],[a+i*w+3,d],[a+(i+1)*w-3,d],[a+(i+1)*w-3,c]].map(p=>new Vector3(p[0],p[1],q*(W/2+.7)))),doorMat); l.renderOrder=8; P.add(l); } }
     const mx=s.win[0][0]; box(P,mx[0]-10,mx[1]+2,q>0?W/2+2:-W/2-20,12,v.L>700?36:20,18,mat('#1B1D20',1,.4),5);
     s.light.forEach(([x,y,h])=>box(P,x-2,y,q>0?W/2-56:-W/2+10,8,h,46,mat('#FFF6D8',1,.2),3));
     box(P,v.L-6,s.tail[0],q>0?W/2-20:-W/2+6,8,s.tail[1]-s.tail[0],14,mat('#C8202F',1,.3),3);
@@ -92,7 +92,9 @@ export function setOutside(v){ outside=v; draw(); }
 
 function build(o){
   if(G) S.remove(G); G=new Group(); S.add(G);
-  const v=CAR[o.v], W=v.W, z0=-W/2, fl=v.deck||0, base=v.base, f=base+fl, sp=split(o.lug,o.cap,o.units,o.all);
+  // 한국 차는 운전석이 왼쪽(+z), 타는 문이 오른쪽(-z). pack.js 좌표는 반대로 적혀 있어 여기서 뒤집는다
+  const fz=([x,z])=>[x,-z], v={...CAR[o.v]}; v.seats=v.seats.map(fz); v.driver=fz(v.driver); if(v.off) v.off=v.off.map(fz);
+  const W=v.W, z0=-W/2, fl=v.deck||0, base=v.base, f=base+fl, sp=split(o.lug,o.cap,o.units,o.all);
   // 그림자, 바닥, 차체
   const sh=new Mesh(geo('shadow'+o.v,()=>new PlaneGeometry(v.L+200,W+200)),new MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,opacity:.55})); sh.rotation.x=-Math.PI/2; sh.position.set(v.L/2,.4,0); G.add(sh);
   box(G,10,base-8,z0+10,v.L-20,8,W-20,mat('#CFCBC4',1,.9));
