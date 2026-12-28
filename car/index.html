@@ -402,6 +402,8 @@ function price(d,v){
 }
 function tripTotal(v){ let sum=0,open=0; S.days.forEach(d=>{const r=price(d,v); r.amt==null?open++:sum+=r.amt}); return {sum,open}; }
 // "Picket service" explained in plain words with a picture of the sign. It is part of the fare, not an extra to choose.
+// Airport arrivals: suppliers have never charged for a late flight (12/28 18:34 MOON)
+const LATE = new Set(['icn','gmp','pus','cju']);
 const signCard = t => `<div class="note meet"><svg viewBox="0 0 84 92" width="84" height="92" aria-hidden="true"><rect x="38" y="44" width="8" height="46" rx="3" fill="#8A6B4A"/><rect x="3" y="3" width="78" height="48" rx="6" fill="#fff" stroke="#BE1E2D" stroke-width="4"/><text x="42" y="22" text-anchor="middle" font-size="10" font-weight="600" fill="#62646A">WELCOME</text><text x="42" y="39" text-anchor="middle" font-size="13" font-weight="800" fill="#1B1B1B">Your name</text></svg><span><b>We meet you with your name</b>${t} Included in the price.</span></div>`;
 function dayLabel(i){
   if(!S.start) return 'Day '+(i+1);
@@ -526,7 +528,7 @@ function render(){
     const needsFlight = d.svc==='transfer'||d.air;
     let notes='';
     if(d.svc==='charter'&&item.tip) notes+=`<div class="note">${item.tip}</div>`;
-    if(d.svc==='transfer'){ notes+=`<div class="note">${vans()} van${vans()>1?'s':''} for ${p} people and their luggage.${p===5?' Five adults is a tight fit.':''}${item.tip?' '+item.tip:''}</div>`; if(item.sign) notes+=signCard(item.sign); }
+    if(d.svc==='transfer'){ notes+=`<div class="note">${vans()} van${vans()>1?'s':''} for ${p} people and their luggage.${p===5?' Five adults is a tight fit.':''}${item.tip?' '+item.tip:''}</div>`; if(item.sign) notes+=signCard(item.sign); if(LATE.has(item.id)) notes+=`<div class="note"><b>Flight late? No extra charge.</b> Give us your flight number. We tell your driver the new landing time.</div>`; }
     const needBig=d.svc==='charter'&&d.air&&f&&f.k==='bad'&&f.n>0, needVan=needBig&&vanOK(d);
     if(needBig&&!needVan) notes+=`<div class="note bad">Your luggage will not fit with ${p} people on board. A luggage van cannot be added on this route, so pick a bigger vehicle.</div>`;
     if(needVan&&!d.van) notes+=`<div class="note bad">Your luggage will not fit with ${p} people on board. Add ${vc>1?vc+' luggage vans':'a luggage van'} for this day${cur!=='county'&&cur!=='bus'&&p>=7?', or pick a bigger vehicle below':''}.</div>`;
@@ -554,7 +556,7 @@ function render(){
     return `<tr><td>${dayLabel(i)}<br><span>${name}${d.svc==='charter'&&d.air?' · airport':''}${d.van?' · luggage van':''}</span></td><td>${r.amt==null?'On request':won(r.amt)}</td></tr>`;
   }).join('') + `<tr class="total"><td>Total</td><td>${won(t.sum)}<br><span style="font-size:13px">≈ ${usd(t.sum)} · ${rm(t.sum)}${t.open?' + '+t.open+' on request':''}</span></td></tr>`;
   const tour=S.days.some(d=>d.svc==='charter'), meet=S.days.some(d=>d.svc==='transfer'?listOf(d).find(x=>x.id===d.ref).sign:d.air), night=(cur==='staria'||cur==='solati')&&S.driver==='kr';
-  $('paid').innerHTML='<b>'+(tour?'Already in your price':'Already in your price. Nothing to pay the driver')+'</b><ul>'+['Fuel','Tolls','Parking','10% tax',...(tour?["Driver's lunch"]:[]),...(meet?['Name sign']:[]),...(tour?[]:['Same price at night'])].map(x=>'<li>'+x+'</li>').join('')+'</ul>'
+  $('paid').innerHTML='<b>'+(tour?'Already in your price':'Already in your price. Nothing to pay the driver')+'</b><ul>'+['Fuel','Tolls','Parking','10% tax',...(tour?["Driver's lunch"]:[]),...(meet?['Name sign']:[]),...(tour?[]:['Same price at night']),...(!tour&&S.days.some(d=>LATE.has(d.ref))?['Late flight, no fee']:[])].map(x=>'<li>'+x+'</li>').join('')+'</ul>'
     +(tour?'<p>You pay the driver only if you go over 10 hours: '+((S.driver==='kr'&&cur==='staria')?'₩20,000':'₩30,000')+' an hour in cash.</p>':'');
   $('terms').innerHTML = [
     'Also included: halal and Muslim-friendly restaurant list (sent on WhatsApp after payment, once your driver is assigned), prayer time and prayer place stops, WhatsApp support in Bahasa Melayu and English.',
