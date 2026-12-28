@@ -253,7 +253,7 @@ function cap(v,p){
   if(v==='staria') return p<=4?5.5+(4-p):p<=5?5:p<=7?8-p:0;   // 9-seat: 4 people = 4 x 24" + 3 cabin, each empty seat takes one more 24"; 5 people = 4 x 24" + 2 cabin; 6-7 people: rear row up, one bag per empty seat (12/28 MOON)
   if(v==='solati') return p>=13?10:12+(12-p);   // rear space 10 x 24", front passenger seat 2 (12/28 supplier)
   if(v==='county') return p<=14?12:0;   // up to 14 people: 10 on the back row + 2 on the front passenger seat, folding seats stay closed (12/28 MOON)
-  return p<=38?36+(44-p):0;          // 45-seat: 36 bags in the hold + one bag on each empty seat (44 seats); luggage van from 39 people (12/28 MOON)
+  return 36+(44-p);                  // 45-seat: 36 bags in the hold + one bag on each empty seat (44 seats). No headcount rule: bags decide (12/28 14:03 MOON)
 }
 const vanCount = (v,p) => 1;   // County with 15 people or more: one luggage van (12/28 MOON)
 // One-way transfers by call van
@@ -385,7 +385,7 @@ function renderSim(cur){
   const who=[[P.a,'adult','adults'],[P.c,'child','children'],[P.i,'infant','infants']].filter(x=>x[0]).map(x=>x[0]+' '+(x[0]===1?x[1]:x[2])).join(', ');
   $('simTitle').textContent=(d.on?'Will your bags fit? ':'Your seats: ')+name; $('simWho').textContent=who+' · driver in the yellow cap'+(P.i?' · infants ride in a baby seat':'');
   $('simView').setAttribute('aria-label',name+' with '+who+(d.on?', '+(d.total-d.out)+' of '+d.total+' bags inside':''));
-  const seats=cur==='staria'?(p<=5?'The back row is folded to make room'+(d.used>5.5?', and bags ride on the empty seats too.':'.'):p<=7?'All rows are up, so bags ride on the empty seats.':'All seats are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>10?', then on the front passenger seat'+(d.used>12?' and the empty seats.':'.'):'.'):cur==='county'?(p<=14?'Bags ride on the back row'+(d.used>10?' and the front passenger seat':'')+', so we seat up to 14 with luggage.':'With 15 people or more, bags travel in a luggage van.'):p<=38?'Bags go in the hold under the floor'+(d.used>36?', then on the front seats nobody uses.':'.'):'With 39 people or more, bags travel in a luggage van.';
+  const seats=cur==='staria'?(p<=5?'The back row is folded to make room'+(d.used>5.5?', and bags ride on the empty seats too.':'.'):p<=7?'All rows are up, so bags ride on the empty seats.':'All seats are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>10?', then on the front passenger seat'+(d.used>12?' and the empty seats.':'.'):'.'):cur==='county'?(p<=14?'Bags ride on the back row'+(d.used>10?' and the front passenger seat':'')+', so we seat up to 14 with luggage.':'With 15 people or more, bags travel in a luggage van.'):'Bags go in the hold under the floor'+(d.used>36?', then on the front seats nobody uses.':'.');
   let k,t; const ppl=p+' '+(p===1?'person':'people');
   if(!d.on){ k=''; t='No bags on board on touring days.<small>Bringing bags? Tick the airport or station box in Plan your days, then choose your bags.</small>'; }
   else { if(!d.total){ k=''; t='Add your bags below to see them inside'; }
