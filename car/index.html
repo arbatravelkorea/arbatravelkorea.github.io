@@ -197,6 +197,7 @@ button.opt:hover{border-color:var(--ink)}.opt.on{border-color:var(--good);cursor
 .dprice{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;font-weight:700;font-variant-numeric:tabular-nums}
 .dprice small{font-weight:400;color:var(--muted)}
 .note{font-size:13px;border-radius:12px;padding:10px 12px;background:var(--soft)}
+.note.meet{display:flex;gap:14px;align-items:center;font-size:14px}.note.meet svg{flex:none}.note.meet b{display:block;font-size:15px;margin-bottom:2px}
 .note.bad{color:var(--bad);background:var(--red-soft);font-weight:500}.note.warn{color:var(--warn)}
 .add{width:100%;padding:14px;border:1.5px dashed var(--line);color:var(--ink);background:none;border-radius:16px;cursor:pointer;font-weight:600}
 .add:hover{border-color:var(--ink)}
@@ -281,11 +282,14 @@ function vanCount(v){
 }
 // One-way transfers by call van
 const ROUTES = {
-  seoul:[{id:'icn',label:'Incheon Airport ⇄ Seoul',rate:110000},
-         {id:'gmp',label:'Gimpo Airport ⇄ Seoul',rate:99000},
+  // Arriving: the van fare + 11,000 for the driver to park and wait at the gate with a name sign (12/28 18:04 MOON). Leaving: the fare alone.
+  seoul:[{id:'icn',label:'Arriving: Incheon Airport → Seoul hotel',rate:121000,sign:'Your driver waits where you come out of arrivals, holding a sign with your name. Walk up to the sign and the driver takes you to the van.'},
+         {id:'icnd',label:'Leaving: Seoul hotel → Incheon Airport',rate:110000,tip:'Your driver picks you up at the hotel entrance.'},
+         {id:'gmp',label:'Arriving: Gimpo Airport → Seoul hotel',rate:110000,sign:'Your driver waits where you come out of arrivals, holding a sign with your name. Walk up to the sign and the driver takes you to the van.'},
+         {id:'gmpd',label:'Leaving: Seoul hotel → Gimpo Airport',rate:99000,tip:'Your driver picks you up at the hotel entrance.'},
          {id:'ktxs',label:'Hotel ⇄ Seoul Station (KTX)',rate:90000}],
-  busan:[{id:'pus',label:'Gimhae Airport ⇄ Busan city',rate:110000,tip:'Name-board welcome included.'},
-         {id:'ktxb',label:'Hotel ⇄ Busan Station (KTX)',rate:99000,tip:'Your driver waits with a name board on the platform where you get off the train.'}],
+  busan:[{id:'pus',label:'Gimhae Airport ⇄ Busan city',rate:110000,sign:'When you arrive, your driver waits where you come out, holding a sign with your name.'},
+         {id:'ktxb',label:'Hotel ⇄ Busan Station (KTX)',rate:99000,sign:'When you arrive, your driver waits on the platform where you get off the train, holding a sign with your name.'}],
   jeju:[{id:'cju',label:'Jeju Airport ⇄ Jeju city',rate:55000}]
 };
 // Car for the day, 10 hours. p = Korean-speaking driver, en = English driving guide (Staria only).
@@ -393,6 +397,8 @@ function price(d,v){
   return r;
 }
 function tripTotal(v){ let sum=0,open=0; S.days.forEach(d=>{const r=price(d,v); r.amt==null?open++:sum+=r.amt}); return {sum,open}; }
+// "Picket service" explained in plain words with a picture of the sign. It is part of the fare, not an extra to choose.
+const signCard = t => `<div class="note meet"><svg viewBox="0 0 84 92" width="84" height="92" aria-hidden="true"><rect x="38" y="44" width="8" height="46" rx="3" fill="#8A6B4A"/><rect x="3" y="3" width="78" height="48" rx="6" fill="#fff" stroke="#BE1E2D" stroke-width="4"/><text x="42" y="22" text-anchor="middle" font-size="10" font-weight="600" fill="#62646A">WELCOME</text><text x="42" y="39" text-anchor="middle" font-size="13" font-weight="800" fill="#1B1B1B">Your name</text></svg><span><b>We meet you with your name</b>${t} Included in the price.</span></div>`;
 function dayLabel(i){
   if(!S.start) return 'Day '+(i+1);
   const dt=new Date(S.start+'T00:00:00'); dt.setDate(dt.getDate()+i);
@@ -516,7 +522,7 @@ function render(){
     const needsFlight = d.svc==='transfer'||d.air;
     let notes='';
     if(d.svc==='charter'&&item.tip) notes+=`<div class="note">${item.tip}</div>`;
-    if(d.svc==='transfer'){ notes+=`<div class="note">${vans()} van${vans()>1?'s':''} for ${p} people and their luggage.${p===5?' Five adults is a tight fit.':''}${item.tip?' '+item.tip:''}</div>`; }
+    if(d.svc==='transfer'){ notes+=`<div class="note">${vans()} van${vans()>1?'s':''} for ${p} people and their luggage.${p===5?' Five adults is a tight fit.':''}${item.tip?' '+item.tip:''}</div>`; if(item.sign) notes+=signCard(item.sign); }
     const needBig=d.svc==='charter'&&d.air&&f&&f.k==='bad'&&f.n>0, needVan=needBig&&vanOK(d);
     if(needBig&&!needVan) notes+=`<div class="note bad">Your luggage will not fit with ${p} people on board. A luggage van cannot be added on this route, so pick a bigger vehicle.</div>`;
     if(needVan&&!d.van) notes+=`<div class="note bad">Your luggage will not fit with ${p} people on board. Add ${vc>1?vc+' luggage vans':'a luggage van'} for this day${cur!=='county'&&cur!=='bus'&&p>=7?', or pick a bigger vehicle below':''}.</div>`;
@@ -543,7 +549,7 @@ function render(){
     const r=price(d,cur), name=listOf(d).find(x=>x.id===d.ref).label;
     return `<tr><td>${dayLabel(i)}<br><span>${name}${d.svc==='charter'&&d.air?' · airport':''}${d.van?' · luggage van':''}</span></td><td>${r.amt==null?'On request':won(r.amt)}</td></tr>`;
   }).join('') + `<tr class="total"><td>Total</td><td>${won(t.sum)}<br><span style="font-size:13px">≈ ${usd(t.sum)} · ${rm(t.sum)}${t.open?' + '+t.open+' on request':''}</span></td></tr>`;
-  $('terms').innerHTML = ['Included: vehicle, driver, fuel, tolls, parking, driver lunch, 10% VAT, name-board welcome at the airport.',
+  $('terms').innerHTML = ['Included: vehicle, driver, fuel, tolls, parking, driver lunch, 10% VAT, a driver who meets you at airport arrivals with your name on a sign.',
     'Also included: halal and Muslim-friendly restaurant list (sent on WhatsApp after payment, once your driver is assigned), prayer time and prayer place stops, WhatsApp support in Bahasa Melayu and English.',
     'Not included: your meals, entrance tickets, driver hotel on overnight trips outside Seoul (₩100,000 a night).',
     'Over 10 hours: '+((S.driver==='kr'&&cur==='staria')?'₩20,000':'₩30,000')+' an hour, paid to the driver in cash.',
