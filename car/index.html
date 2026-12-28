@@ -247,10 +247,10 @@ const LUG0 = {l:0,m:0,c:0,s:0,sl:0,sm:0,sc:0,w:0};
 const eq = () => { const L=S.lug; return {l:L.l+L.sl+2*L.w, m:L.m+L.sm, c:L.c+L.sc, s:L.s}; };
 const altFit = (v,p) => { const e=eq(); return v==='staria'&&p<=5&&e.l<=3&&e.m===0&&e.c+e.s*.5<=3; };   // 5 people: 3 x 28" + 3 cabin also fits
 function cap(v,p){
-  if(v==='staria') return p<=4?5.5:p<=5?5:0;   // 9-seat: 5 people = 4 x 24" + 2 cabin (or 3 x 28" + 3 cabin, see fit); 6+ people: rear row stays up, no luggage space
-  if(v==='solati') return p>=13?8:12+(12-p);
-  if(v==='county') return 0;
-  return p<=38?60:0;                 // 45-seat: hold carries bags for up to 38 people, luggage van from 39
+  if(v==='staria') return p<=4?5.5+(4-p):p<=5?5:p<=7?8-p:0;   // 9-seat: 4 people = 4 x 24" + 3 cabin, each empty seat takes one more 24"; 5 people = 4 x 24" + 2 cabin; 6-7 people: rear row up, one bag per empty seat (12/28 MOON)
+  if(v==='solati') return p>=13?10:12+(12-p);   // rear space 10 x 24", front passenger seat 2 (12/28 supplier)
+  if(v==='county') return p<=14?10:0;   // back row carries bags for up to 14 people, folding seats stay closed (12/28 MOON)
+  return p<=38?40:0;                 // 45-seat: hold takes about 40 mixed bags; luggage van from 39 people (12/28 MOON)
 }
 const vanCount = (v,p) => v==='county'&&p>=15 ? 2 : 1;
 // One-way transfers by call van
@@ -292,7 +292,7 @@ const SEATS = {
   staria:{maps:[['staria-9','9-seat',550,980],['staria-11','11-seat',550,980]], note:'You get the 9-seat or the 11-seat van. Groups of 9 always get the 11-seat.'},
   solati:{maps:[['solati-15','15-seat',590,1230]], note:'We seat up to 13. The folding seat stays closed.'},
   county:{maps:[['county-25','25-seat',590,1230]], note:'We seat up to 18. Folding aisle seats stay closed.'},
-  bus:{maps:[['coach-45','45-seat',610,1230]], note:'45 seats, 5 of them at the back. We seat up to 42.'}
+  bus:{maps:[['coach-45','45-seat',610,1230]], note:'Most coaches have 44 seats, 4 of them at the back. Some have 45. We seat up to 42.'}
 };
 // Real vehicle photos: Wikimedia Commons, credit line is required. County and coach: waiting for our own vendors' photos
 const PHOTO = {
@@ -381,7 +381,7 @@ function renderSim(cur){
   const who=[[P.a,'adult','adults'],[P.c,'child','children'],[P.i,'infant','infants']].filter(x=>x[0]).map(x=>x[0]+' '+(x[0]===1?x[1]:x[2])).join(', ');
   $('simTitle').textContent=(d.on?'Will your bags fit? ':'Your seats: ')+name; $('simWho').textContent=who+' · driver in the yellow cap'+(P.i?' · infants ride in a baby seat':'');
   $('simView').setAttribute('aria-label',name+' with '+who+(d.on?', '+(d.total-d.out)+' of '+d.total+' bags inside':''));
-  const seats=cur==='staria'?(p<=5?'The back row is folded to make room.':'All rows are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>8?', and on the seats nobody uses.':'.'):cur==='county'?'The mini coach has no luggage space.':p<=38?'Bags go in the hold under the floor.':'With 39 people or more, bags travel in a luggage van.';
+  const seats=cur==='staria'?(p<=5?'The back row is folded to make room'+(d.used>5.5?', and bags ride on the empty seats too.':'.'):p<=7?'All rows are up, so bags ride on the empty seats.':'All seats are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>10?', and on the seats nobody uses.':'.'):cur==='county'?(p<=14?'Bags ride on the back row, so we seat up to 14 with luggage.':'With 15 people or more there is no room for bags on board.'):p<=38?'Bags go in the hold under the floor.':'With 39 people or more, bags travel in a luggage van.';
   let k,t; const ppl=p+' '+(p===1?'person':'people');
   if(!d.on){ k=''; t='No bags on board on touring days.<small>Bringing bags? Tick the airport or station box in Plan your days, then choose your bags.</small>'; }
   else { if(!d.total){ k=''; t='Add your bags below to see them inside'; }
