@@ -19,7 +19,7 @@ export const CAR={
     backCargo:{row:672,rearUnits:10,frontBags:2,cargo:{x:640,d:64,w:192,h:158}}},
   bus:{sh:'bus',L:1200,W:250,wheels:[255,868],base:40,deck:100,driver:[85,-92],
     seats:[...Array.from({length:10},(_,r)=>[-92,-47,47,92].map(z=>[190+r*95,z])).flat(),...[-92,-47,47,92].map(z=>[1145,z])],
-    rearUnits:36,frontFirst:true,cargo:{x:305,d:510,w:236,h:88}}
+    rearUnits:36,frontFirst:true,cargo:{x:305,d:510,w:236,h:88,bays:3,per:12}}
 };
 // 차 겉모양: 옆선(앞→뒤), 창, 문. x 앞에서부터, y 땅에서부터 (cm). 로고는 그리지 않는다
 export const SHELL={
@@ -42,7 +42,23 @@ export function split(lug,cap,units,all){
   for(const k of ORDER) for(let i=0;i<(lug[k]||0);i++){ if(all||used+units[k]<=cap+1e-9){ inn.push(k); used+=units[k]; } else out.push(k); }
   return {inn,out,used};
 }
+// 45인승 짐칸: 3칸에 12개씩, 앞 칸부터. 한 칸은 가로 4 × 깊이 3 자리. 휠체어는 2자리, 작은 가방은 한 자리에 4개 (12/28 MOON)
+export function packBays(list,c){
+  const put=[],left=[], n=c.bays*c.per, cd=c.d/c.bays, cw=c.w/4, rd=cd/3; let cell=0, small=4;
+  const at=(i,span)=>({x:Math.floor(i/c.per)*cd+Math.floor(i%c.per/4)*rd, z:(i%4)*cw, sw:cw*span});
+  for(const k of list){
+    const [w,d,h]=BAG[k];
+    if(k==='s'){
+      if(small===4){ if(cell>=n){ left.push(k); continue; } small=0; cell++; }
+      const p=at(cell-1,1), j=small++; put.push({k,x:p.x+4+(j%2)*(d+4),z:p.z+(p.sw-w)/2,y:j>1?h:0,w,d,h}); continue;
+    }
+    const span=k==='w'?2:1; if(cell+span>n){ left.push(k); continue; }
+    const p=at(cell,span); cell+=span; put.push({k,x:p.x+(rd-d)/2,z:p.z+(p.sw-w)/2,y:0,w,d,h:Math.min(h,c.h)});
+  }
+  return {put,left};
+}
 export function pack(list,c){
+  if(c.bays) return packBays(list,c);
   const put=[],left=[]; let layer=0,z=0,x=0,rowD=0; const floor=[];
   const under=(x,z,w,d)=>put.reduce((m,b)=>b.x<x+d&&b.x+b.d>x&&b.z<z+w&&b.z+b.w>z?Math.max(m,b.y+b.h):m,0);
   for(const k of list){

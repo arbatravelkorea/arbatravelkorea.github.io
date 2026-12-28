@@ -130,7 +130,7 @@ function build(o){
   const c=v.cargo, y=v.deck?base:f, out=sp.out.slice();
   if(c&&o.cap>0&&sp.inn.length){
     const seatsOnly=v.rear&&!fold;   // 스타리아 6~7명: 뒷줄을 세워서 짐칸이 없고 빈자리에만 싣는다
-    if(!seatsOnly) box(G,c.x,y,-c.w/2,c.d,1.5,c.w,mat('#F7C518',.4));
+    if(!seatsOnly) for(let i=0,n=c.bays||1,d=c.d/n;i<n;i++){ box(G,c.x+i*d+(n>1?3:0),y,-c.w/2,d-(n>1?6:0),1.5,c.w,mat('#F7C518',.4)); if(i) box(G,c.x+i*d-1.5,y,-c.w/2,3,c.h,c.w,mat('#8E8A84',.35,.9)); }
     let inn=inn0, more=more0.slice(); if(seatsOnly){ more=inn; inn=[]; }
     const r=pack(inn,c); r.put.forEach(b=>bag(G,b,c.x+b.x,y+b.y+1.5,-c.w/2+b.z+(c.w%47)/4));
     more=more.concat(r.left); const slot=[], fs=empty.length&&empty[empty.length-1];
