@@ -11,7 +11,7 @@ const URLS = {
   vivaldi: 'https://www.sonohotelsresorts.com/skiboard/info',
   vivaldiDay: 'https://www.sonohotelsresorts.com/skiboard/status',
   yongpyong: 'https://www.yongpyong.co.kr/kor/skiNboard/slope/openStatusBoard.do',
-  hwacheon: 'https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=02a1c2ab-bce7-404a-9c8f-4eb4ac69acb3'
+  hwacheon: 'https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=02a1c2ab-bce7-404a-9c8f-4eb4ac69acb3&cntntsNm='+encodeURIComponent('얼음나라화천산천어축제')
 };
 
 // 비발디 이용안내: "운영기간 - 2026.11.27 ~ 2027.3.1"
@@ -41,7 +41,7 @@ function yongpyongOpen(text, today) {
 }
 function festDates(text) {
   if (!/산천어/.test(text)) throw Error('산천어축제 페이지가 아님');
-  const r = range(text); if (!r) throw Error('축제 기간을 못 읽음');
+  const at = text.search(/날짜\s*20\d\d/); const r = range(at >= 0 ? text.slice(at, at + 60) : text); if (!r) throw Error('축제 기간을 못 읽음');
   const n = days(r.from, r.to); if (n < 5 || n > 60) throw Error('축제 기간 길이가 이상함 ' + r.from + '~' + r.to);
   return r;
 }
