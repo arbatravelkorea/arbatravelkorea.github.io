@@ -109,7 +109,7 @@ BODY = r"""<div class="ribbon">Head office preview · step-by-step booking, tria
   <div class="gbar" id="gbar" aria-hidden="true"></div>
 
   <div data-step="0">
-    <p class="gq">When do you need the car? <small>Tap one day, or the first and the last day.</small></p>
+    <p class="gq">When do you need the car? <small>Tap one day, or the first and the last day. Book at least 3 days ahead. Sooner? Ask us on WhatsApp.</small></p>
     <div id="gCal"></div>
     <p class="gq" id="gRegQ"></p>
     <div class="pills" id="gReg"></div>
@@ -286,7 +286,7 @@ function gVehicles(){
     return `<button type="button" class="vc" data-wveh="${v.id}" aria-pressed="${cur===v.id}" ${bad?'disabled':''}>${rec===v.id?'<em>Best for your group</em>':''}<img src="seats/photo-${v.id}.webp" width="800" height="500" alt="" onerror="this.style.visibility='hidden'"><b>${v.name}</b><small>${v.id==='staria'?'Up to 6 with bags, 9 without':'Up to '+v.max+' people'}</small><small>${bad?'Not enough seats':a==null?'Price on request':REGION[g]+' day from '+rm(a)}</small></button>`; }).join('');
 }
 // Calendar: first tap = the day, second tap = the last day
-const gToday = () => new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+const gToday = () => firstDay();   // first day a guest can pick
 const gAdd = (iso,k) => { const t=new Date(iso+'T00:00:00Z'); t.setUTCDate(t.getUTCDate()+k); return t.toISOString().slice(0,10); };
 function gCalendar(){
   const C=W.cal, today=gToday(), n=W.mode==='one'?1:W.n; C.ym=C.ym||(S.start||today).slice(0,7);

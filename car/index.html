@@ -266,7 +266,7 @@ button.opt:hover{border-color:var(--ink)}.opt.on{border-color:var(--good);cursor
 <section class="step" id="stepTrip">
   <h2>Your trip</h2>
   <p class="hint">Change the route, add the hotel and flight if you know them, or add more days.</p>
-  <label class="flabel">First day (optional)<input class="field" type="date" id="startDate"></label>
+  <label class="flabel">First day (optional), at least 3 days ahead<input class="field" type="date" id="startDate"></label>
   <div id="days"></div>
   <button class="add" id="addDay" type="button">+ Add another day</button>
 </section>
@@ -512,6 +512,8 @@ const pax = () => S.party.a + S.party.c + S.party.i;
 const hasLug = () => S.days.some(d=>d.svc==='transfer'||d.air);
 const need = v => { const U=unitsOf(v); return carries() ? Object.keys(U).reduce((t,k)=>t+S.lug[k]*U[k],0) : 0; };   // bags ride in this vehicle only on a day tour with an airport or station pick-up; on a one-way ride they travel in the van
 const carries = () => S.days.some(d=>d.svc==='charter'&&d.air);
+// We need time to find the driver and receive the payment (12/29 07:07 MOON). Korea time.
+const firstDay = () => new Date(Date.now()+9*36e5+3*864e5).toISOString().slice(0,10);
 const num = n => (Math.round(n*10)/10).toString();
 
 function fit(v){ return Object.assign(fit0(v),{v}); }
@@ -681,7 +683,7 @@ function render(){
       +`<div class="legend"><span><i style="background:#1B1B1B"></i>Driver</span><span><i style="background:#BE1E2D"></i>Passenger seats</span>${cur==='bus'?'':'<span><i style="background:#F7C518"></i>Front seat</span><span><i style="border:1.5px dashed #A9A6A0"></i>Not used</span>'}</div><p>${sm.note} Layout can differ slightly by vehicle.</p>`; }
 
   renderSim(cur);
-  $('startDate').value=S.start;
+  $('startDate').min=firstDay(); $('startDate').value=S.start;
   $('days').innerHTML = S.days.map((d,i)=>{
     const list=listOf(d), item=list.find(x=>x.id===d.ref);
     const r=price(d,cur), f=cur?fit(cur):null, vc=cur?vanCount(cur,p):1;
@@ -780,7 +782,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const el=e.target;
-  if(el.id==='startDate'){ S.start=el.value; return render(); }
+  if(el.id==='startDate'){ S.start=el.value&&el.value<firstDay()?'':el.value; return render(); }
   if(el.dataset.n){ const n=parseInt(el.value.replace(/\D/g,''),10); S[el.dataset.n][el.dataset.k]=Math.max(0,Math.min(60,isNaN(n)?0:n)); norm(); return render(); }
   if(el.dataset.f===undefined) return;
   const d=S.days[+el.dataset.i], f=el.dataset.f;
