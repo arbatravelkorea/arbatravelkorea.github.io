@@ -425,6 +425,7 @@ const eq = () => { const L=S.lug; return {l:L.l+L.sl+2*L.w, m:L.m+L.sm, c:L.c+L.
 const is11 = p => p===9||S.staria==='11';
 const altFit = (v,p,el=is11(p)) => { const e=eq(); return v==='staria'&&e.m===0&&((p<=(el?6:5)&&e.l<=3&&e.c+e.s*.5<=3)||(el&&p<=6&&e.l<=4&&e.c+e.s*.5<=2)); };   // 5 people: 3 x 28" + 3 cabin also fits
 function cap(v,p,el=is11(p)){
+  if(onboard(v)) p+=1;   // the guide sits in a seat
   if(v==='staria'&&el&&p>=6) return p===6?5:9-p;   // 6 people: fourth row folded like 5 people in the 9-seat; 7-8 people: one bag on each empty seat
   if(v==='staria') return p<=4?5.5+(4-p):p<=5?5:p<=7?8-p:0;   // 9-seat: 4 people = 4 x 24" + 3 cabin, each empty seat takes one more 24"; 5 people = 4 x 24" + 2 cabin; 6-7 people: rear row up, one bag per empty seat (12/28 MOON)
   if(v==='solati') return p>=13?10:12+(12-p);   // rear space 10 x 24", front passenger seat 2 (12/28 supplier)
@@ -472,6 +473,10 @@ const DEST = {
 // Airport pick-up or drop-off added to a day, VAT included (26 Dec 2026). Seoul (Incheon): Staria and Solati 50,000 + VAT.
 // County 50,000 + VAT (supplier rate card, 26 Dec 2026). 45-seat coach 110,000. Jeju: 30,000 before or after a tour day (26 Dec 2026). Busan (Gimhae Airport or KTX): 30,000 (26 Dec 2026).
 const AIR = {seoul:{staria:55000, solati:55000, county:55000, bus:110000}, jeju:{staria:30000, solati:30000, county:30000}, busan:{staria:30000, solati:30000, county:30000, bus:30000}};
+// Solati, County and 45-seat coach: an English-speaking licensed guide rides along. Cost 300,000 a day, and the guide takes one seat (12/29 00:14 MOON). In a Staria the guide drives.
+const GUIDE = 300000;
+const onboard = v => S.driver==='en' && !!v && v!=='staria';
+const maxOf = V => V.max-(onboard(V.id)?1:0);
 const AIR_EN = {seoul:50000, jeju:30000, busan:30000};
 const AIR_PENDING = {};
 const air = (d,v) => (AIR[d.region]&&AIR[d.region][v]) || 0;
@@ -587,7 +592,7 @@ const num = n => (Math.round(n*10)/10).toString();
 function fit(v){ return Object.assign(fit0(v),{v}); }
 function fit0(v){
   const p=pax(), c=cap(v,p), n=need(v), V=VEH.find(x=>x.id===v);
-  if(p>V.max) return {k:'bad',t:'Not enough seats',c,n};
+  if(p>maxOf(V)) return {k:'bad',t:onboard(v)&&p<=V.max?'Not enough seats with the guide':'Not enough seats',c,n};
   if(p<V.min) return {k:'bad',t:'For '+V.min+' people or more',c,n};
   if(n===0) return {k:'good',t:c>=1?'Room for about '+Math.floor(c)+(v==='bus'?' bags':' medium suitcases'):'Seats only, no room for bags',c,n};
   if(c===0) return {k:'bad',t:noVanDay()?'Seats only · no room for bags':'Seats only · luggage van on airport days',c,n};
@@ -597,7 +602,8 @@ function fit0(v){
 }
 function recommended(){
   const p=pax(); let r=null;
-  for(const v of VEH){ if(p>=v.from&&p<=v.max) r=v.id; }
+  for(const v of VEH){ if(p>=v.from&&p<=maxOf(v)) r=v.id; }
+  if(!r){ const f=VEH.find(v=>p>=v.min&&p<=maxOf(v)); r=f?f.id:null; }   // 13 people and a guide: the County
   return r;
 }
 const chosen = () => S.vehicle==='auto' ? recommended() : S.vehicle;
@@ -611,8 +617,8 @@ function price(d,v){
   const t=DEST[d.region].find(x=>x.id===d.ref);
   if(!v) return {amt:null,why:'Group too large for one vehicle'};
   let base, est=false;
-  if(S.driver==='en'){
-    if(v!=='staria') return {amt:null,why:'English guide on board is quoted separately'};
+  if(onboard(v)){ if(!t.p||t.p[v]==null) return {amt:null,why:'Rate on request'}; base=t.p[v]+(d.air?air(d,v):0)+GUIDE; }
+  else if(S.driver==='en'){
     if(t.en==null) return {amt:null,why:'English guide rate on request'};
     base=t.en+(d.air?airEn(d):0);
   } else if(t.p&&t.p[v]!=null){ base=t.p[v]+(d.air?air(d,v):0); est=(t.est||[]).includes(v); }
@@ -706,7 +712,7 @@ function stepper(group,key,label,sub){
 function steps(group,key,label){
   return `<span class="stepper"><button type="button" data-g="${group}" data-k="${key}" data-d="-1" aria-label="Fewer ${label}">−</button><input class="num" id="${group}-${key}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-n="${group}" data-k="${key}" value="${S[group][key]}" aria-label="${label}"><button type="button" data-g="${group}" data-k="${key}" data-d="1" aria-label="More ${label}">+</button></span>`;
 }
-function norm(){ if(S.driver==='en') S.days.forEach(d=>{ if(d.ref==='seoulh') d.ref='seoul'; }); if(pax()<1) S.party.a=1; if(S.vehicle!=='auto'){ const V=VEH.find(v=>v.id===S.vehicle); if(pax()>V.max||pax()<V.min) S.vehicle='auto'; } }
+function norm(){ if(S.driver==='en') S.days.forEach(d=>{ if(d.ref==='seoulh') d.ref='seoul'; }); if(pax()<1) S.party.a=1; if(S.vehicle!=='auto'){ const V=VEH.find(v=>v.id===S.vehicle); if(pax()>maxOf(V)||pax()<V.min) S.vehicle='auto'; } }
 function bay(f){
   if(f.c===0) return '';
   const span=Math.max(f.c,f.n,1); let used=0, h='';
@@ -720,7 +726,7 @@ function bay(f){
 function render(){
   $('party').innerHTML = stepper('party','a','Adults')+stepper('party','c','Children','2 to 11 years')+stepper('party','i','Infants','Under 2');
   $('driver').innerHTML = [['kr','Korean-speaking driver','Drives only. We translate for you on WhatsApp in BM or English.'],
-    ['en','English driving guide','Licensed guide who drives and walks with you at the sights. Staria only.']]
+    ['en','English-speaking guide','In a Staria, a licensed guide drives and walks with you. In bigger vehicles the guide rides along and takes one seat.']]
     .map(([k,t,s])=>`<button type="button" data-driver="${k}" aria-pressed="${S.driver===k}">${t}<small>${s}</small></button>`).join('');
 
   $('trips').innerHTML = TRIPS.map((x,i)=>{ const f=x.img.split('/').pop(), a=fromAmt(x.day);
@@ -733,7 +739,7 @@ function render(){
   $('vehHint').textContent = rec ? 'We suggest the '+VEH.find(v=>v.id===rec).name+' for '+p+' people.'+(cur==='staria'&&p===9?' Nine people need the 11-seat Staria.':'')+(cur==='staria'&&p>=(is11(p)?9:8)?' With '+(is11(p)?9:8)+' or more the Staria has no room for bags.':'')
     : 'Your group needs more than one vehicle. Send us the plan and we will quote it.';
   $('vehicles').innerHTML = VEH.map(v=>{
-    const f=fit(v.id), t=tripTotal(v.id), seatsBad=p>v.max||p<v.min;
+    const f=fit(v.id), t=tripTotal(v.id), seatsBad=p>maxOf(v)||p<v.min;
     const priceTxt = t.open===S.days.length ? 'On request' : won(t.sum)+(t.open?' + '+t.open+' on request':'');
     return `<button type="button" class="vcard" data-veh="${v.id}" aria-pressed="${cur===v.id}" ${seatsBad?'disabled':''}>
       <span class="vtop"><strong>${v.name}</strong><span>${v.seats} · ${v.min>1?v.min+' to '+v.max:'up to '+v.max} people</span></span>
@@ -811,7 +817,7 @@ function summary(){
   return ['Hi ARBA, I would like a private car in Korea.',
     'People: '+S.party.a+' adults, '+S.party.c+' children, '+S.party.i+' infants',
     hasLug() ? 'Luggage: '+E.l+' large (28"), '+E.m+' medium (24"), '+E.c+' cabin, '+E.s+' small, 0 stroller/wheelchair'+(X.length?' (counted in these: '+X.join(', ')+')':'')+(E.l+E.m+E.c+E.s?'':' (not entered yet)') : 'Luggage: none on board (no airport or station day)',
-    'Driver: '+(S.driver==='kr'?'Korean-speaking driver':'English driving guide'),
+    'Driver: '+(S.driver==='kr'?'Korean-speaking driver':onboard(cur)?'English-speaking guide on board':'English driving guide'),
     'Vehicle: '+(cur?VEH.find(v=>v.id===cur).name+(cur==='staria'&&S.staria==='11'?' (11-seat)':''):'to be advised'),
     ...S.days.map((d,i)=>{const r=price(d,cur);
       return dayLabel(i)+': '+REGION[d.region]+', '+listOf(d).find(x=>x.id===d.ref).label+(d.svc==='charter'&&d.air?' + airport/station pick-up':'')+(d.van?' + luggage van'+(d.stn?' ('+vanAt(d)[1]+')':''):'')

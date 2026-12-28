@@ -198,8 +198,11 @@ function gEditor(d,k){
 }
 function gEnglish(){
   const E=$('gEn'), tours=S.days.filter(d=>d.svc==='charter'), cur=chosen(); E.hidden=!tours.length; if(!tours.length) return;
-  if(cur!=='staria'){ if(S.driver==='en') S.driver='kr';
-    E.innerHTML='<p class="gq">English-speaking driver</p><p class="gnote" style="margin:0">Your driver speaks Korean and we translate for you on WhatsApp in Bahasa Melayu or English. An English-speaking licensed driver comes with the Staria. For this vehicle, ask us on WhatsApp.</p>'; return; }
+  if(!cur){ E.innerHTML='<p class="gnote" style="margin:0">'+(S.driver==='en'?'With the guide on board there are not enough seats in one vehicle. ':'')+'Send us your plan and we quote a second vehicle.</p>'+(S.driver==='en'?'<div class="pills" style="margin-top:10px">'+gPill('data-wen','kr',false,'Go without the guide')+'</div>':''); return; }
+  if(cur!=='staria'){ const add=GUIDE*tours.length, V=VEH.find(v=>v.id===cur);
+    E.innerHTML='<p class="gq">Do you need an English-speaking guide? <small>The price above is for a Korean-speaking driver. We translate for you on WhatsApp.</small></p><div class="pills">'
+      +gPill('data-wen','kr',S.driver==='kr','No, Korean-speaking is fine')+gPill('data-wen','en',S.driver==='en','Yes, add a guide','+'+rm(add))+'</div>'
+      +'<p class="gnote">In this vehicle a <b>licensed tour guide who speaks English</b> rides with you and walks with you at the sights. The guide takes one seat, so the '+V.name+' then carries up to '+(V.max-1)+' people. '+(S.driver==='en'?'Added to your price: ':'It adds ')+rm(add)+' ('+won(add)+') for '+tours.length+' day'+(tours.length>1?'s':'')+'.</p>'; return; }
   let add=0; const no=[];
   tours.forEach(d=>{ const z=gItem(d), full=d.ref==='seoulh'?DEST.seoul[0]:z; if(full.en==null){ no.push(z.label); return; } add+=full.en+(d.air?airEn(d):0)-(z.p.staria+(d.air?air(d,'staria'):0)); });
   E.innerHTML='<p class="gq">Do you need an English-speaking driver? <small>The price above is for a Korean-speaking driver. We translate for you on WhatsApp.</small></p><div class="pills">'
@@ -231,7 +234,7 @@ function gRender(){
   if(!S.days.length){ const a=fromAmt(TRIPS[0].day); $('barTotal').textContent='From '+rm(a); $('barInfo').textContent='Whole vehicle, up to 6 people'; }
 }
 const kBase = render;
-render = function(){ if(S.driver==='en'&&chosen()!=='staria') S.driver='kr'; kBase(); gRender(); };
+render = function(){ kBase(); gRender(); };
 const gGo = () => { gSync(); norm(); render(); };
 const gTop = () => $('gcard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
 document.addEventListener('click',e=>{
