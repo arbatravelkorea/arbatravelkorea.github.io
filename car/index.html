@@ -313,6 +313,8 @@ const VAN = {seoul:110000, busan:110000, jeju:55000};                  // one lu
 // A luggage van is a local call van between the airport or station and the hotel in the same city: Seoul, Busan (Gimhae airport 110,000, Busan Station 99,000, paid 26 Dec 2026) and Jeju.
 // It cannot follow the group to another city, so not on the Seoul to Busan day (12/28 MOON)
 const vanOK = d => d.svc==='charter' && d.ref!=='sb';
+const VAN_BUSAN_STATION = 99000;                                          // Busan Station ⇄ hotel, same as the one-way call van (28 Dec 2026)
+const vanRate = d => d.region==='busan'&&d.stn?VAN_BUSAN_STATION:VAN[d.region];
 const noVanDay = () => S.days.some(d=>d.svc==='charter'&&d.air&&!vanOK(d));
 // ---------- Seat maps: drawings in car/seats, made by tools/make_seat_maps.py ----------
 const SEATS = {
@@ -382,7 +384,7 @@ function price(d,v){
   } else if(t.p&&t.p[v]!=null){ base=t.p[v]+(d.air?air(d,v):0); est=(t.est||[]).includes(v); }
   else return {amt:null,why:'Rate on request'};
   const r={amt:base,est};
-  if(d.air&&d.van&&vanOK(d)){ r.van=VAN[d.region]*vanCount(v,pax()); r.amt+=r.van; }
+  if(d.air&&d.van&&vanOK(d)){ r.van=vanRate(d)*vanCount(v,pax()); r.amt+=r.van; }
   return r;
 }
 function tripTotal(v){ let sum=0,open=0; S.days.forEach(d=>{const r=price(d,v); r.amt==null?open++:sum+=r.amt}); return {sum,open}; }
@@ -403,7 +405,7 @@ let sim3d=null, simAsk=false, moreOpen=false;
 function totalNoVan(v){ let sum=0,open=0; S.days.forEach(d=>{ const r=price(d,v); r.amt==null?open++:sum+=r.amt-(r.van||0); }); return {sum,open}; }
 function lugOptions(cur,d){
   const days=S.days.filter(x=>x.svc==='charter'&&x.air); if(!cur||!d.on||!days.length) return '';
-  const p=pax(), f=fit(cur), need=f.k==='bad'&&f.n>0, vc=vanCount(cur,p), stuck=days.some(x=>!vanOK(x)), vd=days.filter(vanOK), vanAmt=vd.reduce((t,x)=>t+VAN[x.region]*vc,0);
+  const p=pax(), f=fit(cur), need=f.k==='bad'&&f.n>0, vc=vanCount(cur,p), stuck=days.some(x=>!vanOK(x)), vd=days.filter(vanOK), vanAmt=vd.reduce((t,x)=>t+vanRate(x)*vc,0);
   const off=vd.some(x=>!x.van), on=vd.some(x=>x.van), base=totalNoVan(cur), per=days.length>1?' on each of your '+days.length+' airport or station days':'';
   const vanTxt=vc>1?'One van takes 15 bags, so your extra bags need '+vc+' vans between the airport or station and your hotel':'A separate van carries your bags between the airport or station and your hotel';
   if(!need) return on?`<div class="opts"><div class="opt"><span><b>Your bags fit now</b><small>You no longer need the luggage van.</small></span><button type="button" class="lnk" data-act="van-off">Remove van${vc>1?'s':''} (−${won(vanAmt)})</button></div></div>`:'';
@@ -516,7 +518,7 @@ function render(){
     if(d.svc==='charter'&&d.air&&d.van) notes+=`<div class="note">${vc>1?vc+' vans carry':'A separate van carries'} your luggage between the airport or station and your hotel.</div>`;
     if(d.svc==='charter'&&d.air&&f&&f.k==='warn') notes+=`<div class="note warn">Six people and this luggage is a close fit. Send us a photo of your bags on WhatsApp and we confirm before you pay.</div>`;
     if(d.svc==='charter'&&d.air&&S.driver==='kr'&&(AIR_PENDING[d.region]||[]).includes(cur)) notes+=`<div class="note">Airport pick-up cost for this vehicle is being confirmed and is not added yet.</div>`;
-    const vanBox=(needVan||d.van)?`<label class="chk"><input type="checkbox" id="d${i}-van" data-i="${i}" data-f="van" ${d.van?'checked':''}>Add ${vc>1?vc+' luggage vans':'a luggage van'} (+${won(VAN[d.region]*vc)})</label>`:'';
+    const vanBox=(needVan||d.van)?`<label class="chk"><input type="checkbox" id="d${i}-van" data-i="${i}" data-f="van" ${d.van?'checked':''}>Add ${vc>1?vc+' luggage vans':'a luggage van'} (+${won(vanRate(d)*vc)})</label>${d.region==='busan'?`<select class="field" id="d${i}-stn" data-i="${i}" data-f="stn" aria-label="Where the luggage van meets you"><option value="" ${d.stn?'':'selected'}>Gimhae Airport van ${won(VAN.busan)}</option><option value="1" ${d.stn?'selected':''}>Busan Station van ${won(VAN_BUSAN_STATION)}</option></select>`:''}`:'';
     return `<div class="day"><div class="dhead"><strong>${dayLabel(i)}</strong>${S.days.length>1?`<button type="button" data-del="${i}">Remove</button>`:''}</div>
       <div class="two">
         <select class="field" id="d${i}-region" data-i="${i}" data-f="region" aria-label="Region">${Object.keys(REGION).map(k=>`<option value="${k}" ${d.region===k?'selected':''}>${REGION[k]}</option>`).join('')}</select>
@@ -559,7 +561,7 @@ function summary(){
     'Driver: '+(S.driver==='kr'?'Korean-speaking driver':'English driving guide'),
     'Vehicle: '+(cur?VEH.find(v=>v.id===cur).name:'to be advised'),
     ...S.days.map((d,i)=>{const r=price(d,cur);
-      return dayLabel(i)+': '+REGION[d.region]+', '+listOf(d).find(x=>x.id===d.ref).label+(d.svc==='charter'&&d.air?' + airport/station pick-up':'')+(d.van?' + luggage van':'')
+      return dayLabel(i)+': '+REGION[d.region]+', '+listOf(d).find(x=>x.id===d.ref).label+(d.svc==='charter'&&d.air?' + airport/station pick-up':'')+(d.van?' + luggage van'+(d.region==='busan'&&d.stn?' (Busan Station)':''):'')
         +(d.place?' | Hotel: '+d.place:'')+(d.flight?' | Flight/train: '+d.flight:'')+' - '+(r.amt==null?'on request':won(r.amt));}),
     'Total shown: '+won(t.sum)+' (about '+rm(t.sum)+')'+(t.open?' + '+t.open+' on request':'')].join('\n');
 }
@@ -592,14 +594,14 @@ document.addEventListener('change',e=>{
   if(el.dataset.f===undefined) return;
   const d=S.days[+el.dataset.i], f=el.dataset.f;
   if(f==='air'||f==='van') d[f]=el.checked; else d[f]=el.value;
-  if(f==='region'||f==='svc') d.ref=listOf(d)[0].id;
+  if(f==='region'||f==='svc'){ d.ref=listOf(d)[0].id; d.stn=''; }
   if(!d.air||!vanOK(d)) d.van=false;
   render();
 });
 function start(data){
   S = data&&data.party&&data.days ? data : JSON.parse(JSON.stringify(DEF));
   S.lug=Object.assign({},LUG0,S.lug); if(S.lug.x){ S.lug.sm+=S.lug.x; } delete S.lug.x;
-  S.days.forEach(d=>{ d.place=d.place||''; d.flight=d.flight||''; d.van=!!d.van&&!!d.air&&vanOK(d); }); S.staria=S.staria==='11'?'11':'9';
+  S.days.forEach(d=>{ d.place=d.place||''; d.flight=d.flight||''; d.van=!!d.van&&!!d.air&&vanOK(d); d.stn=d.stn?'1':''; }); S.staria=S.staria==='11'?'11':'9';
   const lugSec=$('luggage').closest('.step'), daySec=$('days').closest('.step');
   lugSec.parentNode.insertBefore(daySec,lugSec);
   render();
