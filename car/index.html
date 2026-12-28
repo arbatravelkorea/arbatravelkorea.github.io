@@ -221,6 +221,7 @@ button.opt:hover{border-color:var(--ink)}.opt.on{border-color:var(--good);cursor
 .sum tr.total td{border:0;font-size:22px;font-weight:700;padding-top:14px}
 .sum ul{margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
 .paid{background:#FFF6D6;border-radius:16px;padding:16px;margin-top:16px}.paid b{font-size:17px}.paid ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;color:var(--ink);font-size:14px}.paid li:before{content:'✓';color:var(--ok,#1E7B45);font-weight:700;margin-right:7px}.paid p{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.go{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:500}.go .field{width:auto;min-width:150px}
 .cta{display:grid;gap:10px;margin-top:18px}
 .btn{display:block;text-align:center;text-decoration:none;border-radius:99px;padding:15px;font-weight:700;border:1.5px solid transparent;cursor:pointer}
 .btn.pri{background:var(--yellow);color:var(--yellow-ink)}
@@ -402,6 +403,9 @@ function price(d,v){
 }
 function tripTotal(v){ let sum=0,open=0; S.days.forEach(d=>{const r=price(d,v); r.amt==null?open++:sum+=r.amt}); return {sum,open}; }
 // "Picket service" explained in plain words with a picture of the sign. It is part of the fare, not an extra to choose.
+// Start times offered for a 10-hour day. A late start would run into the night (12/28 19:37 MOON)
+const STARTS = ['08:00','08:30','09:00'];
+const startOf = d => STARTS.includes(d.go) ? d.go : (d.air ? 'flight arrival' : '09:00');
 // Airport arrivals: suppliers have never charged for a late flight (12/28 18:34 MOON)
 const LATE = new Set(['icn','gmp','pus','cju']);
 const signCard = t => `<div class="note meet"><svg viewBox="0 0 84 92" width="84" height="92" aria-hidden="true"><rect x="38" y="44" width="8" height="46" rx="3" fill="#8A6B4A"/><rect x="3" y="3" width="78" height="48" rx="6" fill="#fff" stroke="#BE1E2D" stroke-width="4"/><text x="42" y="22" text-anchor="middle" font-size="10" font-weight="600" fill="#62646A">WELCOME</text><text x="42" y="39" text-anchor="middle" font-size="13" font-weight="800" fill="#1B1B1B">Your name</text></svg><span><b>We meet you with your name</b>${t} Included in the price.</span></div>`;
@@ -542,7 +546,8 @@ function render(){
         <select class="field" id="d${i}-svc" data-i="${i}" data-f="svc" aria-label="Service"><option value="charter" ${d.svc==='charter'?'selected':''}>Car for the day</option><option value="transfer" ${d.svc==='transfer'?'selected':''}>One-way transfer</option></select>
       </div>
       <select class="field" id="d${i}-ref" data-i="${i}" data-f="ref" aria-label="Route">${list.map(x=>`<option value="${x.id}" ${d.ref===x.id?'selected':''}>${x.label}</option>`).join('')}</select>
-      ${d.svc==='charter'?`<label class="chk"><input type="checkbox" id="d${i}-air" data-i="${i}" data-f="air" ${d.air?'checked':''}>Add airport or station pick-up or drop-off (with luggage)</label>${vanBox}`:''}
+      ${d.svc==='charter'?`<label class="chk"><input type="checkbox" id="d${i}-air" data-i="${i}" data-f="air" ${d.air?'checked':''}>Add airport or station pick-up or drop-off (with luggage)</label>${vanBox}
+      <label class="go">Start time <select class="field" id="d${i}-go" data-i="${i}" data-f="go">${d.air?`<option value="" ${startOf(d)==='flight arrival'?'selected':''}>When I arrive</option>`:''}${STARTS.map(x=>`<option value="${x}" ${startOf(d)===x?'selected':''}>${x}</option>`).join('')}</select></label>`:''}
       <input class="field" id="d${i}-place" data-i="${i}" data-t="place" value="${esc(d.place)}" placeholder="Hotel name or address" aria-label="Hotel name or address">
       ${needsFlight?`<input class="field" id="d${i}-flight" data-i="${i}" data-t="flight" value="${esc(d.flight)}" placeholder="Flight or train, e.g. MH66 06:30" aria-label="Flight or train number and time">`:''}
       ${notes}
@@ -582,7 +587,7 @@ function summary(){
     'Vehicle: '+(cur?VEH.find(v=>v.id===cur).name+(cur==='staria'&&S.staria==='11'?' (11-seat)':''):'to be advised'),
     ...S.days.map((d,i)=>{const r=price(d,cur);
       return dayLabel(i)+': '+REGION[d.region]+', '+listOf(d).find(x=>x.id===d.ref).label+(d.svc==='charter'&&d.air?' + airport/station pick-up':'')+(d.van?' + luggage van'+(d.stn?' ('+vanAt(d)[1]+')':''):'')
-        +(d.place?' | Hotel: '+d.place:'')+(d.flight?' | Flight/train: '+d.flight:'')+' - '+(r.amt==null?'on request':won(r.amt));}),
+        +(d.svc==='charter'?' | Start: '+startOf(d):'')+(d.place?' | Hotel: '+d.place:'')+(d.flight?' | Flight/train: '+d.flight:'')+' - '+(r.amt==null?'on request':won(r.amt));}),
     'Total shown: '+won(t.sum)+' (about '+rm(t.sum)+')'+(t.open?' + '+t.open+' on request':'')].join('\n');
 }
 
