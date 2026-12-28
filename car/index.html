@@ -632,7 +632,7 @@ function render(){
 
   $('trips').innerHTML = TRIPS.map((x,i)=>{ const f=x.img.split('/').pop(), a=fromAmt(x.day);
     return `<button type="button" class="trip" data-open="${x.day.join(',')}"><img ${i?'loading="lazy"':''} src="${WM+x.img}/960px-${f}" alt="" onerror="this.remove()">${picked(x.day)?'<span class="in">In your trip</span>':''}<b>${x.t}</b><small>${x.s}</small><span class="amt"><em>${rm(a)}</em>${won(a)}</span></button>`; }).join('');
-  const zrow=(g,svc,x)=>{ const k=[g,svc,x.id], I=INFO[x.id]||{}, a=fromAmt(k); return `<button type="button" class="zone" data-open="${k.join(',')}"><b>${x.label}</b><small>${svc==='charter'?(I.places||[]).slice(0,5).join(', '):(x.sign?'Driver waits with your name sign':'Pick-up at your hotel')}</small><span class="zp">${rm(a)}<small>${won(a)}</small></span></button>`; };
+  const zrow=(g,svc,x)=>{ const k=[g,svc,x.id], I=INFO[x.id]||{}, a=fromAmt(k); return `<button type="button" class="zone" data-open="${k.join(',')}"><b>${x.label}</b><small>${svc==='charter'?(I.places||[]).slice(0,5).join(', '):(x.sign?'Driver waits with your name sign':x.tip?'Pick-up at your hotel':'Either way, one van')}</small><span class="zp">${rm(a)}<small>${won(a)}</small></span></button>`; };
   $('zones').innerHTML = '<p class="zg">Day trips from Seoul</p>'+DEST.seoul.map(x=>zrow('seoul','charter',x)).join('')+'<p class="zg">Busan and Jeju</p>'+DEST.busan.map(x=>zrow('busan','charter',x)).join('')+DEST.jeju.map(x=>zrow('jeju','charter',x)).join('')
     +'<p class="zg">Airport and station rides</p>'+['seoul','busan','jeju'].map(g=>ROUTES[g].map(x=>zrow(g,'transfer',x)).join('')).join('');
   $('plan').hidden = !S.days.length;
