@@ -113,12 +113,15 @@ function build(o){
   shell(G,v,W);
   // 좌석과 사람
   // 카운티: 짐이 있으면 맨 뒷줄 4석을 짐 자리로 쓴다 (12/28)
-  const back=v.backCargo&&o.cap>0&&sp.inn.length>0; if(back) v.cargo=v.backCargo.cargo;
+  const back=v.backCargo&&o.cap>0&&sp.inn.length>0; if(back) Object.assign(v,v.backCargo);
+  // 짐칸에 먼저, 넘치면 조수석(2개), 그다음 빈자리. 45인승은 앞자리부터, 나머지는 뒷자리부터 (12/28 MOON)
+  let inn0=sp.inn, more0=[]; if(v.rearUnits){ let u=0; inn0=[]; sp.inn.forEach(k=>{ if(u+o.units[k]<=v.rearUnits+1e-9){ inn0.push(k); u+=o.units[k]; } else more0.push(k); }); }
   const sw=v.deck||W>=204?40:46, seats=back?v.seats.filter(s=>s[0]!==v.backCargo.row):v.seats.slice(), fold=v.rear&&o.pax<=5;
   if(v.rear&&!fold) v.rear.x.forEach(z=>seats.push([v.rear.up,z]));
   if(fold) v.rear.x.forEach(z=>{ box(G,v.rear.fold,f+10,z-23,14,46,46,mat('#757A82',1,.9),4); box(G,v.rear.fold+15,f+22,z-23,12,62,46,mat('#757A82',1,.9),5); });
   seat(G,...v.driver,f,sw); person(G,...v.driver,f,'d',0);
-  const P=o.party||{a:o.pax,c:0,i:0}, occ=[...'a'.repeat(P.a),...'c'.repeat(P.c),...'i'.repeat(P.i)].slice(0,seats.length);
+  const P=o.party||{a:o.pax,c:0,i:0}; let occ=[...'a'.repeat(P.a),...'c'.repeat(P.c),...'i'.repeat(P.i)].slice(0,seats.length);
+  if(v.frontFirst&&more0.length) occ=[...Array(Math.min(more0.length,seats.length-occ.length)).fill(null),...occ];
   seats.forEach((s,i)=>{ if(s[0]<200&&occ[i]&&occ[i]!=='a'&&occ[0]==='a'){ const j=occ.indexOf('a'); occ[j]=occ[i]; occ[i]='a'; } });
   const empty=[]; seats.forEach(([x,z],i)=>{ seat(G,x,z,f,sw); occ[i]?person(G,x,z,f,occ[i],i+1):empty.push([x,z]); });
   // 안 쓰는 자리. 카운티 접이식 의자는 옆 의자에 붙여 접힌 모양으로
@@ -128,10 +131,11 @@ function build(o){
   if(c&&o.cap>0&&sp.inn.length){
     const seatsOnly=v.rear&&!fold;   // 스타리아 6~7명: 뒷줄을 세워서 짐칸이 없고 빈자리에만 싣는다
     if(!seatsOnly) box(G,c.x,y,-c.w/2,c.d,1.5,c.w,mat('#F7C518',.4));
-    let inn=sp.inn, more=[]; if(seatsOnly){ more=inn; inn=[]; } if(v.rearUnits){ let u=0; inn=[]; sp.inn.forEach(k=>{ if(u+o.units[k]<=v.rearUnits+1e-9){ inn.push(k); u+=o.units[k]; } else more.push(k); }); }
+    let inn=inn0, more=more0.slice(); if(seatsOnly){ more=inn; inn=[]; }
     const r=pack(inn,c); r.put.forEach(b=>bag(G,b,c.x+b.x,y+b.y+1.5,-c.w/2+b.z+(c.w%47)/4));
     more=more.concat(r.left); const slot=[], fs=empty.length&&empty[empty.length-1];
     if(v.rearUnits&&fs&&fs[0]<200){ empty.pop(); [[-26,32],[4,32],[-26,100],[4,100]].slice(0,v.frontBags||4).forEach(([dx,yy])=>slot.push([fs[0]+dx,f+yy,fs[1]])); }
+    if(!v.frontFirst) empty.sort((a,b)=>b[0]-a[0]);
     empty.forEach(e=>slot.push([e[0]-14,f+32,e[1]]));
     let half=null; more.forEach(k=>{ const [w,d,h]=BAG[k], sm=o.units[k]<=.5; if(sm&&half){ bag(G,{k,w,d,h},half[0],half[1]+56,half[2]-w/2); half=null; return; } const s=slot.shift(); if(s){ bag(G,{k,w,d,h},s[0],s[1],s[2]-w/2); if(sm) half=s; } else out.push(k); });
   }

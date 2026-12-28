@@ -243,16 +243,19 @@ const VEH = [
 // Luggage counted in 24-inch pieces
 // Strollers and wheelchairs count as suitcases (28 Dec 2026): full-size stroller = 28 inch, folding stroller = 24 inch, cabin-size stroller = cabin bag, folded wheelchair = two 28 inch
 const UNITS = {l:1.5, m:1, c:.5, s:.25, sl:1.5, sm:1, sc:.5, w:3};
+// 45-seat coach counts bags, not sizes: 3 hold bays x 12 bags of any size (12/28 MOON)
+const BUS_UNITS = {l:1, m:1, c:1, s:.25, sl:1, sm:1, sc:1, w:2};
+const unitsOf = v => v==='bus' ? BUS_UNITS : UNITS;
 const LUG0 = {l:0,m:0,c:0,s:0,sl:0,sm:0,sc:0,w:0};
 const eq = () => { const L=S.lug; return {l:L.l+L.sl+2*L.w, m:L.m+L.sm, c:L.c+L.sc, s:L.s}; };
 const altFit = (v,p) => { const e=eq(); return v==='staria'&&p<=5&&e.l<=3&&e.m===0&&e.c+e.s*.5<=3; };   // 5 people: 3 x 28" + 3 cabin also fits
 function cap(v,p){
   if(v==='staria') return p<=4?5.5+(4-p):p<=5?5:p<=7?8-p:0;   // 9-seat: 4 people = 4 x 24" + 3 cabin, each empty seat takes one more 24"; 5 people = 4 x 24" + 2 cabin; 6-7 people: rear row up, one bag per empty seat (12/28 MOON)
   if(v==='solati') return p>=13?10:12+(12-p);   // rear space 10 x 24", front passenger seat 2 (12/28 supplier)
-  if(v==='county') return p<=14?10:0;   // back row carries bags for up to 14 people, folding seats stay closed (12/28 MOON)
-  return p<=38?40:0;                 // 45-seat: hold takes about 40 mixed bags; luggage van from 39 people (12/28 MOON)
+  if(v==='county') return p<=14?12:0;   // up to 14 people: 10 on the back row + 2 on the front passenger seat, folding seats stay closed (12/28 MOON)
+  return p<=38?36+(44-p):0;          // 45-seat: 36 bags in the hold + one bag on each empty seat (44 seats); luggage van from 39 people (12/28 MOON)
 }
-const vanCount = (v,p) => v==='county'&&p>=15 ? 2 : 1;
+const vanCount = (v,p) => 1;   // County with 15 people or more: one luggage van (12/28 MOON)
 // One-way transfers by call van
 const ROUTES = {
   seoul:[{id:'icn',label:'Incheon Airport ⇄ Seoul',rate:110000},
@@ -315,12 +318,13 @@ const rm = n => 'RM ' + Math.round(n/FX).toLocaleString('en-US');
 const usd = n => 'USD ' + Math.round(n/USD).toLocaleString('en-US');
 const pax = () => S.party.a + S.party.c + S.party.i;
 const hasLug = () => S.days.some(d=>d.svc==='transfer'||d.air);
-const need = () => hasLug() ? Object.keys(UNITS).reduce((t,k)=>t+S.lug[k]*UNITS[k],0) : 0;
+const need = v => { const U=unitsOf(v); return hasLug() ? Object.keys(U).reduce((t,k)=>t+S.lug[k]*U[k],0) : 0; };
 const carries = () => S.days.some(d=>d.svc==='charter'&&d.air);
 const num = n => (Math.round(n*10)/10).toString();
 
-function fit(v){
-  const p=pax(), c=cap(v,p), n=need(), V=VEH.find(x=>x.id===v);
+function fit(v){ return Object.assign(fit0(v),{v}); }
+function fit0(v){
+  const p=pax(), c=cap(v,p), n=need(v), V=VEH.find(x=>x.id===v);
   if(p>V.max) return {k:'bad',t:'Not enough seats',c,n};
   if(p<V.min) return {k:'bad',t:'For '+V.min+' people or more',c,n};
   if(n===0) return {k:'good',t:'No luggage',c,n};
@@ -370,7 +374,7 @@ const BAGS=[['l','Large suitcase','28 inch or bigger','#F2B90F'],['m','Medium su
   ['sl','Full-size stroller','Counts as a 28 inch suitcase','#5B3F8C'],['sm','Folding stroller','Counts as a 24 inch suitcase','#7A5BB0'],['sc','Cabin-size stroller','Counts as a cabin bag','#9C84C9'],['w','Wheelchair, folded','Counts as two 28 inch suitcases','#1F8A70']];
 let sim3d=null, simAsk=false;
 function simData(v){
-  const p=pax(), on=hasLug(), lug=on?S.lug:LUG0, c=cap(v,p), all=on&&altFit(v,p);
+  const p=pax(), on=hasLug(), lug=on?S.lug:LUG0, c=cap(v,p), all=on&&altFit(v,p), UNITS=unitsOf(v);
   let used=0,out=0,total=0; ['w','l','sl','m','sm','c','sc','s'].forEach(k=>{ for(let i=0;i<lug[k];i++){ total++; if(all||used+UNITS[k]<=c+1e-9) used+=UNITS[k]; else out++; } });
   return {v:v==='staria'?(p===9?'staria11':'staria9'):v,pax:p,party:{...S.party},lug:{...lug},cap:c,all,units:UNITS,used,out,total,on};
 }
@@ -381,13 +385,13 @@ function renderSim(cur){
   const who=[[P.a,'adult','adults'],[P.c,'child','children'],[P.i,'infant','infants']].filter(x=>x[0]).map(x=>x[0]+' '+(x[0]===1?x[1]:x[2])).join(', ');
   $('simTitle').textContent=(d.on?'Will your bags fit? ':'Your seats: ')+name; $('simWho').textContent=who+' · driver in the yellow cap'+(P.i?' · infants ride in a baby seat':'');
   $('simView').setAttribute('aria-label',name+' with '+who+(d.on?', '+(d.total-d.out)+' of '+d.total+' bags inside':''));
-  const seats=cur==='staria'?(p<=5?'The back row is folded to make room'+(d.used>5.5?', and bags ride on the empty seats too.':'.'):p<=7?'All rows are up, so bags ride on the empty seats.':'All seats are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>10?', and on the seats nobody uses.':'.'):cur==='county'?(p<=14?'Bags ride on the back row, so we seat up to 14 with luggage.':'With 15 people or more there is no room for bags on board.'):p<=38?'Bags go in the hold under the floor.':'With 39 people or more, bags travel in a luggage van.';
+  const seats=cur==='staria'?(p<=5?'The back row is folded to make room'+(d.used>5.5?', and bags ride on the empty seats too.':'.'):p<=7?'All rows are up, so bags ride on the empty seats.':'All seats are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>10?', then on the front passenger seat'+(d.used>12?' and the empty seats.':'.'):'.'):cur==='county'?(p<=14?'Bags ride on the back row'+(d.used>10?' and the front passenger seat':'')+', so we seat up to 14 with luggage.':'With 15 people or more, bags travel in a luggage van.'):p<=38?'Bags go in the hold under the floor'+(d.used>36?', then on the front seats nobody uses.':'.'):'With 39 people or more, bags travel in a luggage van.';
   let k,t; const ppl=p+' '+(p===1?'person':'people');
   if(!d.on){ k=''; t='No bags on board on touring days.<small>Bringing bags? Tick the airport or station box in Plan your days, then choose your bags.</small>'; }
   else { if(!d.total){ k=''; t='Add your bags below to see them inside'; }
     else if(!d.out){ k='good'; t=(d.total===1?'Your bag fits':'All '+d.total+' bags fit')+' with '+ppl; }
     else { k='bad'; t=d.out===d.total?'No room for bags with '+ppl+'. You need a luggage van':d.out+' of '+d.total+' bags do not fit. You need a luggage van'; }
-    const room=left>=1?' Room for about '+Math.floor(left)+' more medium suitcase'+(left>=2?'s':'')+'.':left>=.5?' Room for one more cabin bag.':d.cap&&!d.out&&d.total?' The space is full.':'';
+    const room=left>=1?' Room for about '+Math.floor(left)+(cur==='bus'?' more bag':' more medium suitcase')+(left>=2?'s':'')+'.':left>=.5&&cur!=='bus'?' Room for one more cabin bag.':d.cap&&!d.out&&d.total?' The space is full.':'';
     t+='.<small>'+seats+room+'</small>'; }
   E.className='verdict '+k; E.innerHTML=t;
   $('simBags').innerHTML=d.on?BAGS.map(([b,l,s,c])=>`<div class="row"><span class="lab"><i style="background:${c}"></i><span>${l}<small>${s}</small></span></span><span class="stepper"><button type="button" data-g="lug" data-k="${b}" data-d="-1" aria-label="Fewer ${l}">−</button><output>${S.lug[b]}</output><button type="button" data-g="lug" data-k="${b}" data-d="1" aria-label="More ${l}">+</button></span></div>`).join(''):'';
@@ -411,11 +415,11 @@ function bay(f){
   if(f.c===0) return '';
   const span=Math.max(f.c,f.n,1); let used=0, h='';
   [['w',''],['l',''],['sl',''],['m',''],['sm',''],['c','c'],['sc','c'],['s','s']].forEach(([k,cls])=>{
-    for(let j=0;j<S.lug[k];j++){ const u=UNITS[k]; const over=used+u>f.c+1e-9;
+    for(let j=0;j<S.lug[k];j++){ const u=unitsOf(f.v)[k]; const over=used+u>f.c+1e-9;
       h+=`<i class="${over?'over':cls}" style="width:${u/span*100}%"></i>`; used+=u; }
   });
   return `<div class="bay" role="img" aria-label="Luggage space used">${h}</div>
-  <div class="baycap">Your luggage equals ${num(f.n)} medium suitcases. Space for ${num(f.c)} with ${pax()} people.</div>`;
+  <div class="baycap">${f.v==='bus'?`You have ${num(f.n)} bags. Space for ${num(f.c)}`:`Your luggage equals ${num(f.n)} medium suitcases. Space for ${num(f.c)}`} with ${pax()} people.</div>`;
 }
 function render(){
   $('party').innerHTML = stepper('party','a','Adults')+stepper('party','c','Children','2 to 11 years')+stepper('party','i','Infants','Under 2');

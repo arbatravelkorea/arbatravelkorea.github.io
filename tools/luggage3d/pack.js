@@ -16,10 +16,10 @@ export const CAR={
     rearUnits:10,frontBags:2,cargo:{x:512,d:88,w:176,h:140}},
   county:{sh:'county',L:708,W:204,wheels:[118,526],base:72,deck:0,driver:[90,-73],
     seats:[...[0,1,2,3,4].flatMap(r=>[[200+r*95,-73],[200+r*95,-25],...(r===1?[]:[[200+r*95,73]])]),...col(0,672,cty),[90,73]],off:[0,1,2,3,4].map(r=>[200+r*95,25]),
-    backCargo:{row:672,cargo:{x:640,d:64,w:192,h:158}}},
+    backCargo:{row:672,rearUnits:10,frontBags:2,cargo:{x:640,d:64,w:192,h:158}}},
   bus:{sh:'bus',L:1200,W:250,wheels:[255,868],base:40,deck:100,driver:[85,-92],
     seats:[...Array.from({length:10},(_,r)=>[-92,-47,47,92].map(z=>[190+r*95,z])).flat(),...[-92,-47,47,92].map(z=>[1145,z])],
-    cargo:{x:305,d:510,w:236,h:88}}
+    rearUnits:36,frontFirst:true,cargo:{x:305,d:510,w:236,h:88}}
 };
 // 차 겉모양: 옆선(앞→뒤), 창, 문. x 앞에서부터, y 땅에서부터 (cm). 로고는 그리지 않는다
 export const SHELL={
