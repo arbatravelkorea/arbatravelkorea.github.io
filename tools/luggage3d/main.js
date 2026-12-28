@@ -40,7 +40,8 @@ function driverMark(g){
 }
 function person(P,x,z,y,kind,i){
   const g=new Group(); g.position.set(x,y+32,z); P.add(g);
-  if(kind==='i'){ box(g,-16,0,-17,34,26,34,mat('#2B2E33',1,.6),7); box(g,10,10,-17,10,34,34,mat('#2B2E33',1,.6),5); const q=new Group(); q.position.set(-4,10,0); q.scale.setScalar(.48); g.add(q); figure(q,i); }
+  if(kind==='i'){ const q=new Group(); q.position.set(0,2,0); q.scale.setScalar(.5);   // no baby seat: we do not provide one (12/29 MOON)
+    g.add(q); figure(q,i); }
   else { g.scale.setScalar(kind==='c'?.74:1); figure(g,i,kind==='d'); if(kind==='d') driverMark(g); }
 }
 

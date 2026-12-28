@@ -67,17 +67,26 @@ WA_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="c
 CSS += r"""
 .vcs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .vc{position:relative;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);padding:0 0 10px;overflow:hidden;cursor:pointer;text-align:left;display:block}
-.vc img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--soft)}
+.vc img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:var(--soft)}
 .vc b{display:block;font-size:15px;margin:8px 10px 0}.vc small{display:block;font-size:12px;color:var(--muted);margin:2px 10px 0;line-height:1.35}
 .vc em{position:absolute;left:8px;top:8px;background:var(--yellow);color:var(--yellow-ink);font-style:normal;font-weight:700;font-size:11px;border-radius:99px;padding:3px 8px}
 .vc[aria-pressed=true]{border-color:var(--ink);border-width:2px}.vc[disabled]{opacity:.45;cursor:default}
 .zone1{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:600}
 .zone1 small{display:block;font-weight:500;color:var(--muted);font-size:13px}
-.pick{background:#FFF6D6;border-radius:14px;padding:12px 14px;margin-top:14px}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pick{background:var(--soft)}}
-.pick>b{display:block;font-size:14px;margin-bottom:6px}.pick div{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:6px 0;font-size:14px;line-height:1.45}
-.pick div+div{border-top:1px solid rgba(0,0,0,.08)}.pick p{margin:0}.pick p small{display:block;color:var(--muted);font-size:13px}
-.pick button{flex:none;border:1.5px solid var(--ink);background:none;border-radius:99px;padding:5px 12px;font-weight:600;font-size:13px;cursor:pointer}
+.season{background:#FFF6D6;border-radius:14px;padding:12px;margin-top:16px;display:grid;gap:8px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .season{background:var(--soft)}}
+.season>b{font-size:15px}
+.season button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:12px;cursor:pointer;font-size:15px;font-weight:600;line-height:1.35}
+.season button small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}.season button em{flex:none;font-style:normal;color:var(--red);font-weight:700;font-size:14px}
+.calf{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:14px;font-size:16px;font-weight:600;cursor:pointer;text-align:left}.calf svg{flex:none}
+.cal{border:1.5px solid var(--line);border-radius:18px;padding:14px 12px;margin-top:8px}
+.calh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:17px}.calh button{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);font-size:20px;cursor:pointer}.calh button[disabled]{opacity:.3}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;margin-top:10px;text-align:center}.calg span{font-size:12px;color:var(--muted);padding:4px 0}
+.calg button{height:44px;border:0;background:none;color:var(--ink);font-size:16px;font-weight:500;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}.calg button[disabled]{color:var(--line);cursor:default}
+.calg .mid{background:var(--red-soft)}.calg .end{background:var(--red);color:#fff;font-weight:700;border-radius:50%;width:44px;justify-self:center}
+.calg .cell{display:grid}.calg .cell.l{background:linear-gradient(90deg,transparent 50%,var(--red-soft) 50%)}.calg .cell.r{background:linear-gradient(90deg,var(--red-soft) 50%,transparent 50%)}
+.calt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--muted)}.calt button{flex:none;border:0;border-radius:99px;background:var(--yellow);color:var(--yellow-ink);font-weight:700;padding:11px 18px;cursor:pointer}
+.pl small{white-space:nowrap}
 .svcs{display:grid;gap:10px}
 .svc{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);padding:14px;cursor:pointer;font-size:14px;line-height:1.5}
 .svc[aria-pressed=true]{border-color:var(--ink);border-width:2px}
@@ -99,11 +108,8 @@ BODY = r"""<div class="ribbon">Head office preview · step-by-step booking, tria
   <div class="gbar" id="gbar" aria-hidden="true"></div>
 
   <div data-step="0">
-    <p class="gq">One day or a few days?</p>
-    <div class="pills" id="gMode"></div>
-    <p class="gq" id="gDateQ"></p>
-    <input class="gin" type="date" id="startDate" aria-label="Date">
-    <div id="gRange"></div>
+    <p class="gq">When do you need the car? <small>Tap one day, or the first and the last day.</small></p>
+    <div id="gCal"></div>
     <p class="gq" id="gRegQ"></p>
     <div class="pills" id="gReg"></div>
     <p class="gq">How many people? <small>Count everyone. Infants need a seat too.</small></p>
@@ -114,6 +120,7 @@ BODY = r"""<div class="ribbon">Head office preview · step-by-step booking, tria
 
   <div data-step="1" hidden>
     <div id="gDays"></div>
+    <p class="gnote" id="gMore"></p>
     <div class="genq" id="gEn" hidden></div>
     <details class="bagbox" id="bagbox" style="margin-top:18px"><summary id="bagSum">Will my bags fit?</summary>
       <div id="luggage">
@@ -146,7 +153,7 @@ BODY = r"""<div class="ribbon">Head office preview · step-by-step booking, tria
 </section>
 
 <dialog class="sheet" id="sheet" aria-labelledby="shT"><div id="sheetBody"></div></dialog>
-<div hidden><div id="trips"></div><div id="zones"></div><div id="plan"></div><div id="days"></div><div id="driver"></div><p id="vehHint"></p><div id="vehicles"></div><details id="seatmap"><summary id="seatTitle"></summary><div id="seatBody"></div></details></div>
+<div hidden><input id="startDate"><div id="trips"></div><div id="zones"></div><div id="plan"></div><div id="days"></div><div id="driver"></div><p id="vehHint"></p><div id="vehicles"></div><details id="seatmap"><summary id="seatTitle"></summary><div id="seatBody"></div></details></div>
 <p class="fine" id="fine"></p>
 """ + credits + r"""
 </div>
@@ -164,10 +171,10 @@ const G_HOTELS = {seoul:['Travelodge Myeongdong Namsan','Travelodge Myeongdong E
 // Zones in /season/spots.js that lie on each day route (same table as /trip/)
 const G_CODE = {seoul:'SEL', busan:'BUS', jeju:'JJU'};
 const G_Z = {seoul:['palace','namsan','itaewon','yeouido','dongdaemun','myeongdong','seongsu','coex'], seoulh:['palace','namsan','itaewon','yeouido','dongdaemun','myeongdong','seongsu','coex'], gg:['everland'], nami:['nami'], busan:['haeundae','nampo','gijang'], jeju:['jejusi'], jejue:['east'], jejus:['south']};
-const W = {step:0, mode:'one', n:3, regions:['seoul'], days:[], open:0, sug:null};
+const W = {step:0, mode:'one', n:3, regions:['seoul'], days:[], open:0, sug:null, cal:{open:true, picking:false, nodate:false, ym:null}};
 const gNewDay = (kind,g,ref) => ({kind, region:g, svc:kind==='air'?'transfer':'charter', ref:ref||(kind==='air'?ROUTES[g][0].id:DEST[g][0].id), air:false, van:false, place:'', flight:'', go:'', stn:'', places:[], custom:false});
 function gShape(){
-  if(W.mode==='one') W.regions=W.regions.slice(0,1);
+  if(W.mode==='one'&&!W.cal.picking) W.regions=W.regions.slice(0,1);
   const n=W.mode==='one'?1:W.n, R=W.regions.length?W.regions:['seoul'], first=R[0], last=R[R.length-1];
   // Days the guest has not touched are refilled: arrival first, departure last, a day tour in between, regions in order
   const def=k=>{ if(n===1) return Object.assign(gNewDay('tour',first),{kind:''}); if(k===0) return gNewDay('air',first);
@@ -195,7 +202,7 @@ const gItem = d => (d.svc==='transfer'?ROUTES[d.region]:DEST[d.region]).find(x=>
 const gAmt = d => { const r=price(d,chosen()); return r.amt==null?'On request':rm(r.amt); };
 const gZoneAmt = (g,x) => price({region:g,svc:'charter',ref:x.id,air:false,van:false},chosen()).amt;
 // Zones that cost the same for the chosen vehicle are shown as one zone
-function gGroups(g){ const out=[]; DEST[g].filter(x=>!x.half||S.driver==='kr').forEach(x=>{ const a=gZoneAmt(g,x), solo=x.half||x.id==='sb'||a==null, m=!solo&&out.find(q=>!q.solo&&q.amt===a); m?m.items.push(x):out.push({amt:a,solo,items:[x]}); }); return out; }
+function gGroups(g){ const out=[]; DEST[g].filter(x=>!x.half).forEach(x=>{ const a=gZoneAmt(g,x), solo=x.half||x.id==='sb'||a==null, m=!solo&&out.find(q=>!q.solo&&q.amt===a); m?m.items.push(x):out.push({amt:a,solo,items:[x]}); }); return out; }
 // Places of nearer zones cost the same, so they can be added. Only cheaper zones count: Jeju city, east and south do not combine.
 const gNear = d => { const z=gItem(d); if(!z||!z.p||d.ref==='sb') return []; const seen=new Set((INFO[d.ref]||{}).places||[]); return DEST[d.region].filter(x=>x.id!==d.ref&&!x.half&&x.id!=='sb'&&x.p.staria<z.p.staria).flatMap(x=>(INFO[x.id]||{}).places||[]).filter(p=>!seen.has(p)&&seen.add(p)); };
 const G_MON = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -212,8 +219,8 @@ function gEditor(d,k){
   const hotel=`<p class="gq">Your hotel in ${REGION[d.region]} <small>Type the name and pick it, or just type it. You can add it later.</small></p><div class="sug"><input class="gin" data-whotel="${k}" value="${esc(d.place)}" placeholder="Hotel name or address" autocomplete="off" aria-label="Hotel name or address"><ul id="gSug${k}" hidden></ul></div>`;
   const flight=`<p class="gq">Flight or train <small>Number and time. A late flight costs nothing extra.</small></p><input class="gin" data-wflight="${k}" value="${esc(d.flight)}" placeholder="MH66, lands 06:30" aria-label="Flight or train number and time">`;
   if(d.kind==='air'){
-    const it=gItem(d), n=vans();
-    h+=`<p class="gq">Which ride? <small>One way. One van takes up to 5 people and their bags${n>1?', so your group rides in '+n+' vans':''}.</small></p><div class="pills col">`+ROUTES[d.region].map(x=>gPill('data-wref',x.id,d.ref===x.id,x.label,rm(price({region:d.region,svc:'transfer',ref:x.id},chosen()).amt))).join('')+'</div>'+flight+hotel
+    const it=gItem(d), n=pax(), R=ride(), A=x=>{ const r=price({region:d.region,svc:'transfer',ref:x.id},chosen()); return r.amt==null?'On request':rm(r.amt); };
+    h+=`<p class="gq">Which ride? <small>One way. ${n<=5?'One van takes up to 5 people and their bags':'For '+n+' people: '+rideTxt(R)}.${n>=15&&n<=18?' With 15 people or more, bags travel in a luggage van. Add your bags below to see the price.':n>10?' Add your bags below: if they do not fit, a luggage van is added.':''}</small></p><div class="pills col">`+ROUTES[d.region].map(x=>gPill('data-wref',x.id,d.ref===x.id,x.label,A(x))).join('')+'</div>'+flight+hotel
       +`<p class="gnote">${it.sign||it.tip||'Your driver meets you at the hotel entrance or the arrival gate.'} Fuel, tolls and parking are paid. The price is the same at night.</p>`;
   } else {
     const G=gGroups(d.region), gi=Math.max(0,G.findIndex(q=>q.items.some(x=>x.id===d.ref))), mine=G[gi], it=gItem(d), I=INFO[d.ref]||{}, name=q=>q.items.map(x=>x.label).join(' · '), amt=q=>q.amt==null?'On request':rm(q.amt);
@@ -223,7 +230,7 @@ function gEditor(d,k){
     if(mine.items.length>1) h+='<p class="gq">Which part? <small>Same price. One part per day.</small></p><div class="pills">'+mine.items.map(x=>gPill('data-wref',x.id,d.ref===x.id,x.label)).join('')+'</div>';
     h+=`<p class="gnote">${I.lead||''}${I.places?' You can go to: '+I.places.filter(p=>gInMonths(p,k)).slice(0,6).join(', ')+'.':''} <button type="button" class="glink" data-open="${[d.region,'charter',d.ref].join(',')}">Prices by vehicle and an example day</button></p>`;
     const picks=gSeason(d,k).filter(s=>!d.places.includes(s.name_en));
-    if(picks.length) h+='<div class="pick"><b>Good to see on '+gDate(k)+'</b>'+picks.map(s=>`<div><p>${esc(s.name_en)}<small>${esc(s.en||'')}${s.detour_en?' ('+esc(s.detour_en)+')':''}</small></p><button type="button" data-wadd="${esc(s.name_en)}">Add</button></div>`).join('')+'</div>';
+    if(picks.length) h+='<div class="season"><b>Good to see on '+gDate(k)+'</b>'+picks.map(s=>`<button type="button" data-wadd="${esc(s.name_en)}"><span>${esc(s.name_en)}<small>${esc((s.en||'').split(' — ')[0])}</small></span><em>+ Add</em></button>`).join('')+'</div>';
     else if(!S.start&&G_Z[d.ref]) h+='<p class="gnote">Pick a date in step 1 and we show what is in season on your day.</p>';
     if(!d.custom&&!d.places.length) h+='<p style="margin:14px 0 0"><button type="button" class="gline" data-wcustom="1">Choose the places myself</button></p><p class="gnote">You can skip this. We plan the day with you on WhatsApp.</p>';
     else {
@@ -263,7 +270,23 @@ function gVehicles(){
   const p=pax(), rec=recommended(), cur=chosen(), g=W.regions[0]||'seoul', z=DEST[g][0];
   $('gVehHint').textContent = rec ? 'We suggest the '+VEH.find(v=>v.id===rec).name+' for '+p+' '+(p===1?'person':'people')+'.' : 'Your group needs more than one vehicle. Send us your plan and we quote it.';
   $('gVeh').innerHTML=VEH.map(v=>{ const bad=p>maxOf(v)||p<v.min, a=z.p[v.id];
-    return `<button type="button" class="vc" data-wveh="${v.id}" aria-pressed="${cur===v.id}" ${bad?'disabled':''}>${rec===v.id?'<em>Best for your group</em>':''}<img src="seats/photo-${v.id}.webp" width="800" height="500" alt="" onerror="this.style.visibility='hidden'"><b>${v.name}</b><small>${v.id==='staria'?'Up to 6 with bags, 9 without':(v.min>1?v.min+' to '+v.max:'Up to '+v.max)+' people'}</small><small>${bad?(p<v.min?'For '+v.min+' people or more':'Not enough seats'):a==null?'Price on request':REGION[g]+' day from '+rm(a)}</small></button>`; }).join('');
+    return `<button type="button" class="vc" data-wveh="${v.id}" aria-pressed="${cur===v.id}" ${bad?'disabled':''}>${rec===v.id?'<em>Best for your group</em>':''}<img src="seats/photo-${v.id}.webp" width="800" height="500" alt="" onerror="this.style.visibility='hidden'"><b>${v.name}</b><small>${v.id==='staria'?'Up to 6 with bags, 9 without':'Up to '+v.max+' people'}</small><small>${bad?(p<v.min?'For '+v.min+' people or more':'Not enough seats'):a==null?'Price on request':REGION[g]+' day from '+rm(a)}</small></button>`; }).join('');
+}
+// Calendar: first tap = the day, second tap = the last day
+const gToday = () => new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+const gAdd = (iso,k) => { const t=new Date(iso+'T00:00:00Z'); t.setUTCDate(t.getUTCDate()+k); return t.toISOString().slice(0,10); };
+function gCalendar(){
+  const C=W.cal, today=gToday(), n=W.mode==='one'?1:W.n; C.ym=C.ym||(S.start||today).slice(0,7);
+  if(C.nodate){ $('gCal').innerHTML='<div class="pills">'+gPill('data-wmode','one',W.mode==='one','One day')+gPill('data-wmode','range',W.mode==='range','A few days')+'</div><p class="gnote"><button type="button" class="glink" data-wcal="dates">I know my dates</button></p>'; return; }
+  const txt=!S.start?'Choose your dates':n===1?gDate(0):gDate(0)+' to '+gDate(n-1)+' · '+n+' days';
+  let h=`<button type="button" class="calf" data-wcal="toggle" aria-expanded="${C.open}"><span>${txt}</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>`;
+  if(C.open){ const [y,m]=C.ym.split('-').map(Number), lead=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7, len=new Date(Date.UTC(y,m,0)).getUTCDate(), end=S.start?gAdd(S.start,n-1):'', last=C.picking?gAdd(S.start,13):'';
+    h+=`<div class="cal"><div class="calh"><button type="button" data-wcal="prev" aria-label="Month before" ${C.ym<=today.slice(0,7)?'disabled':''}>‹</button><span>${new Date(Date.UTC(y,m-1,1)).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}</span><button type="button" data-wcal="next" aria-label="Next month">›</button></div><div class="calg">`+['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>`<span>${x}</span>`).join('')+'<i></i>'.repeat(lead);
+    for(let d=1;d<=len;d++){ const iso=C.ym+'-'+String(d).padStart(2,'0'), a=iso===S.start, z=iso===end, mid=S.start&&iso>S.start&&iso<end;
+      h+=`<div class="cell ${n>1&&a?'l':n>1&&z?'r':''}"><button type="button" data-wday="${iso}" class="${a||z?'end':mid?'mid':''}" aria-pressed="${!!(a||z||mid)}" ${iso<today||(last&&iso>last)?'disabled':''}>${d}</button></div>`; }
+    h+='</div>'+(C.picking?`<div class="calt"><span>More than one day? Tap the last day.</span><button type="button" data-wcal="done">Just ${new Date(S.start+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</button></div>`:'')+'</div>'; }
+  if(!S.start) h+='<p class="gnote"><button type="button" class="glink" data-wcal="none">I do not know my dates yet</button></p>';
+  $('gCal').innerHTML=h;
 }
 function gOK(){ if(W.step===0) return W.regions.length>0&&!!chosen(); if(W.step===1) return W.days.every(d=>d.kind)&&S.days.length>0; return true; }
 function gRender(){
@@ -271,12 +294,8 @@ function gRender(){
   $('gH').textContent=G_STEPS[W.step]; $('gbar').innerHTML=G_STEPS.map((_,i)=>`<i class="${i<=W.step?'on':''}"></i>`).join('');
   document.querySelectorAll('[data-step]').forEach(el=>el.hidden=+el.dataset.step!==W.step);
   $('gNo').textContent='Step '+(W.step+1)+' of '+G_STEPS.length;
-  $('gMode').innerHTML=gPill('data-wmode','one',W.mode==='one','One day')+gPill('data-wmode','range',W.mode==='range','A few days');
-  $('gDateQ').innerHTML=(W.mode==='one'?'Which day?':'First day')+' <small>You can skip the date if you do not know it yet.</small>';
-  if($('gRange').dataset.m!==W.mode){ $('gRange').dataset.m=W.mode;
-    $('gRange').innerHTML=W.mode==='range'?'<div class="grow" style="margin-top:14px"><span class="gq" style="margin:0">How many days do you need a car?<small id="gSpan"></small></span><span class="stepper"><button type="button" data-wn="-1" aria-label="Fewer days">−</button><output id="gN" style="min-width:34px;text-align:center;font-weight:700"></output><button type="button" data-wn="1" aria-label="More days">+</button></span></div>':''; }
-  $('startDate').value=S.start||'';
-  if(W.mode==='range'){ $('gN').textContent=W.n; $('gSpan').textContent=S.start?gDate(0)+' to '+gDate(W.n-1):''; }
+  gCalendar();
+  $('gMore').innerHTML='<button type="button" class="glink" data-wn="1">+ Add a day</button>'+(W.days.length>1?' &nbsp; <button type="button" class="glink" data-wn="-1">Remove the last day</button>':'');
   $('gRegQ').innerHTML='Where in Korea?'+(W.mode==='range'?' <small>Choose every place you will stay.</small>':'');
   $('gReg').innerHTML=Object.keys(REGION).map(g=>gPill('data-wregion',g,W.regions.includes(g),REGION[g])).join('');
   gVehicles();
@@ -295,11 +314,13 @@ const gGo = () => { gSync(); norm(); render(); };
 const gTop = () => $('gcard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||b.disabled) return; const D=b.dataset, box=b.closest('[data-day]'), k=box?+box.dataset.day:W.open, d=W.days[k];
-  if(D.wmode){ W.mode=D.wmode; gShape(); }
-  else if(D.wn){ W.n=Math.max(2,Math.min(14,W.n+ +D.wn)); gShape(); }
+  if(D.wmode){ W.mode=D.wmode; W.n=W.mode==='one'?1:Math.max(3,W.n); gShape(); }
+  else if(D.wn){ const n=Math.max(1,Math.min(14,W.days.length+ +D.wn)); W.mode=n>1?'range':'one'; W.n=n; gShape(); if(+D.wn>0) W.open=n-1; }
+  else if(D.wday){ const C=W.cal; if(C.picking&&D.wday>=S.start){ const n=Math.round((Date.parse(D.wday)-Date.parse(S.start))/864e5)+1; W.mode=n>1?'range':'one'; W.n=n; C.picking=false; C.open=false; } else { S.start=D.wday; W.mode='one'; W.n=1; C.picking=true; } gShape(); }
+  else if(D.wcal){ const C=W.cal, a=D.wcal; if(a==='toggle') C.open=!C.open; else if(a==='done'){ C.picking=false; C.open=false; gShape(); } else if(a==='none') C.nodate=true; else if(a==='dates'){ C.nodate=false; C.open=true; } else { const [y,m]=C.ym.split('-').map(Number); C.ym=new Date(Date.UTC(y,m-1+(a==='next'?1:-1),1)).toISOString().slice(0,7); } }
   else if(D.wregion){ if(W.mode==='one') W.regions=[D.wregion]; else { const i=W.regions.indexOf(D.wregion); i<0?W.regions.push(D.wregion):W.regions.length>1&&W.regions.splice(i,1); W.regions.sort((a,c)=>Object.keys(REGION).indexOf(a)-Object.keys(REGION).indexOf(c)); } gShape(); }
   else if(D.wveh){ S.vehicle=D.wveh===recommended()?'auto':D.wveh; }
-  else if(b.hasAttribute('data-wnext')){ if(!gOK()) return; W.step=Math.min(G_STEPS.length-1,W.step+1); if(W.step===1) gShape(); gGo(); return gTop(); }
+  else if(b.hasAttribute('data-wnext')){ if(!gOK()) return; if(W.cal.picking){ W.cal.picking=false; W.cal.open=false; } W.step=Math.min(G_STEPS.length-1,W.step+1); if(W.step===1) gShape(); gGo(); return gTop(); }
   else if(b.hasAttribute('data-wback')){ W.step=Math.max(0,W.step-1); gGo(); return gTop(); }
   else if(D.wopen!=null&&D.wopen!==''){ if(W.days.length>1) W.open=W.open===+D.wopen?-1:+D.wopen; }
   else if(D.wkind){ const g=d.region, keep={place:d.place,flight:D.wkind==='air'?d.flight:''}; Object.assign(d,D.wkind==='none'?{kind:'none'}:gNewDay(D.wkind,g),keep,{touched:true}); }
@@ -338,7 +359,6 @@ document.addEventListener('pointerdown',e=>{ const h=e.target.closest&&e.target.
 document.addEventListener('pointermove',e=>{ if(!gDrag) return; for(const s of gDrag.ul.children){ if(s===gDrag.li) continue; const r=s.getBoundingClientRect(); if(e.clientY>r.top&&e.clientY<r.bottom){ gDrag.ul.insertBefore(gDrag.li,e.clientY<r.top+r.height/2?s:s.nextSibling); break; } } });
 const gDrop=()=>{ if(!gDrag) return; W.days[+gDrag.ul.dataset.k].places=[...gDrag.ul.children].map(x=>x.dataset.p); gDrag=null; gGo(); };
 document.addEventListener('pointerup',gDrop); document.addEventListener('pointercancel',gDrop);
-$('startDate').min=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
 S.days=[]; gShape(); norm(); render();
 """
 

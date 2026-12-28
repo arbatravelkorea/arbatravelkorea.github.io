@@ -87,7 +87,7 @@ BODY = r"""
 
 <div class="khl">
   <h3>Your own car, your own driver, and nothing extra to pay him</h3>
-  <p>Hi, I'm Jordan. I run ARBA Travel Korea in Seoul. <b>Fuel, tolls, parking and tax</b> are in the price. We send a <b>halal restaurant list</b> for your route and plan your <b>prayer stops</b>. You chat with us on WhatsApp in <b>Bahasa Melayu or English</b>.</p>
+  <p>Hi, apa khabar? Saya Jordan. I run ARBA Travel Korea in Seoul. <b>Fuel, tolls, parking and tax</b> are in the price. We send a <b>halal restaurant list</b> for your route and plan your <b>prayer stops</b>. You chat with us on WhatsApp in <b>Bahasa Melayu or English</b>.</p>
   <a href="https://www.instagram.com/oppa_jordan/" target="_blank" rel="noopener" aria-label="Jordan on Instagram, oppa_jordan"><img src="jordan.webp" width="64" height="64" alt="Jordan of ARBA Travel Korea">Jordan</a>
 </div>
 

@@ -128,7 +128,7 @@ button.opt:hover{border-color:var(--ink)}.opt.on{border-color:var(--good);cursor
 .opt .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--good);background:#E6F3EA;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}
 .lnk{border:0;background:none;padding:6px 0 0;font:inherit;font-size:13px;font-weight:600;color:var(--bad);text-decoration:underline;cursor:pointer}
 .more{border-top:1px solid var(--line);margin-top:6px}.more summary{cursor:pointer;font-size:14px;font-weight:600;padding:12px 0 6px}
-.photo{margin:0 14px 12px}.photo img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;background:var(--soft)}
+.photo{margin:0 14px 12px}.photo img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:12px;background:var(--soft)}
 .credits{font-size:10px;line-height:1.5;color:var(--muted);opacity:.75;margin:10px 0 0;text-align:center}.credits a{color:inherit}
 .seatmap .photo{flex:none;text-align:left}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:12px 14px 0;font-size:12px;color:var(--muted)}
@@ -273,17 +273,26 @@ select.gin{appearance:auto}
 
 .vcs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .vc{position:relative;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);padding:0 0 10px;overflow:hidden;cursor:pointer;text-align:left;display:block}
-.vc img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--soft)}
+.vc img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:var(--soft)}
 .vc b{display:block;font-size:15px;margin:8px 10px 0}.vc small{display:block;font-size:12px;color:var(--muted);margin:2px 10px 0;line-height:1.35}
 .vc em{position:absolute;left:8px;top:8px;background:var(--yellow);color:var(--yellow-ink);font-style:normal;font-weight:700;font-size:11px;border-radius:99px;padding:3px 8px}
 .vc[aria-pressed=true]{border-color:var(--ink);border-width:2px}.vc[disabled]{opacity:.45;cursor:default}
 .zone1{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:600}
 .zone1 small{display:block;font-weight:500;color:var(--muted);font-size:13px}
-.pick{background:#FFF6D6;border-radius:14px;padding:12px 14px;margin-top:14px}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pick{background:var(--soft)}}
-.pick>b{display:block;font-size:14px;margin-bottom:6px}.pick div{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:6px 0;font-size:14px;line-height:1.45}
-.pick div+div{border-top:1px solid rgba(0,0,0,.08)}.pick p{margin:0}.pick p small{display:block;color:var(--muted);font-size:13px}
-.pick button{flex:none;border:1.5px solid var(--ink);background:none;border-radius:99px;padding:5px 12px;font-weight:600;font-size:13px;cursor:pointer}
+.season{background:#FFF6D6;border-radius:14px;padding:12px;margin-top:16px;display:grid;gap:8px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .season{background:var(--soft)}}
+.season>b{font-size:15px}
+.season button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:12px;cursor:pointer;font-size:15px;font-weight:600;line-height:1.35}
+.season button small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}.season button em{flex:none;font-style:normal;color:var(--red);font-weight:700;font-size:14px}
+.calf{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:14px;font-size:16px;font-weight:600;cursor:pointer;text-align:left}.calf svg{flex:none}
+.cal{border:1.5px solid var(--line);border-radius:18px;padding:14px 12px;margin-top:8px}
+.calh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:17px}.calh button{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);font-size:20px;cursor:pointer}.calh button[disabled]{opacity:.3}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;margin-top:10px;text-align:center}.calg span{font-size:12px;color:var(--muted);padding:4px 0}
+.calg button{height:44px;border:0;background:none;color:var(--ink);font-size:16px;font-weight:500;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}.calg button[disabled]{color:var(--line);cursor:default}
+.calg .mid{background:var(--red-soft)}.calg .end{background:var(--red);color:#fff;font-weight:700;border-radius:50%;width:44px;justify-self:center}
+.calg .cell{display:grid}.calg .cell.l{background:linear-gradient(90deg,transparent 50%,var(--red-soft) 50%)}.calg .cell.r{background:linear-gradient(90deg,var(--red-soft) 50%,transparent 50%)}
+.calt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--muted)}.calt button{flex:none;border:0;border-radius:99px;background:var(--yellow);color:var(--yellow-ink);font-weight:700;padding:11px 18px;cursor:pointer}
+.pl small{white-space:nowrap}
 .svcs{display:grid;gap:10px}
 .svc{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);padding:14px;cursor:pointer;font-size:14px;line-height:1.5}
 .svc[aria-pressed=true]{border-color:var(--ink);border-width:2px}
@@ -300,7 +309,7 @@ select.gin{appearance:auto}
 <header class="hero">
   <div class="host"><h1>Your own car and driver in Korea</h1>
     <a href="https://www.instagram.com/oppa_jordan/" target="_blank" rel="noopener" aria-label="Jordan on Instagram, oppa_jordan"><img src="jordan.webp" width="84" height="84" alt="Jordan of ARBA Travel Korea"><span>Jordan</span></a></div>
-  <p>Hi, I'm Jordan. I run ARBA Travel Korea in Seoul. Halal food and prayer stops are planned for you. Answer a few questions and see your price.</p>
+  <p>Hi, apa khabar? Saya Jordan. I run ARBA Travel Korea in Seoul. Halal food and prayer stops are planned for you. Answer a few questions and see your price.</p>
 </header>
 
 <section class="gcard" id="gcard" aria-labelledby="gH">
@@ -308,11 +317,8 @@ select.gin{appearance:auto}
   <div class="gbar" id="gbar" aria-hidden="true"></div>
 
   <div data-step="0">
-    <p class="gq">One day or a few days?</p>
-    <div class="pills" id="gMode"></div>
-    <p class="gq" id="gDateQ"></p>
-    <input class="gin" type="date" id="startDate" aria-label="Date">
-    <div id="gRange"></div>
+    <p class="gq">When do you need the car? <small>Tap one day, or the first and the last day.</small></p>
+    <div id="gCal"></div>
     <p class="gq" id="gRegQ"></p>
     <div class="pills" id="gReg"></div>
     <p class="gq">How many people? <small>Count everyone. Infants need a seat too.</small></p>
@@ -323,6 +329,7 @@ select.gin{appearance:auto}
 
   <div data-step="1" hidden>
     <div id="gDays"></div>
+    <p class="gnote" id="gMore"></p>
     <div class="genq" id="gEn" hidden></div>
     <details class="bagbox" id="bagbox" style="margin-top:18px"><summary id="bagSum">Will my bags fit?</summary>
       <div id="luggage">
@@ -355,7 +362,7 @@ select.gin{appearance:auto}
 </section>
 
 <dialog class="sheet" id="sheet" aria-labelledby="shT"><div id="sheetBody"></div></dialog>
-<div hidden><div id="trips"></div><div id="zones"></div><div id="plan"></div><div id="days"></div><div id="driver"></div><p id="vehHint"></p><div id="vehicles"></div><details id="seatmap"><summary id="seatTitle"></summary><div id="seatBody"></div></details></div>
+<div hidden><input id="startDate"><div id="trips"></div><div id="zones"></div><div id="plan"></div><div id="days"></div><div id="driver"></div><p id="vehHint"></p><div id="vehicles"></div><details id="seatmap"><summary id="seatTitle"></summary><div id="seatBody"></div></details></div>
 <p class="fine" id="fine"></p>
 <p class="credits">Vehicle photos are examples of the model. Colour and year may differ. Photos, cropped: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hyundai_Staria_Lounge_US4_Creamy_White_%281%29.jpg">Staria by Damian B Oh</a>, <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hyundai_SOLATI_Front-Side.jpg">Solati by Ki hoon</a>, <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:2023_Hyundai_County_1.jpg">County by Benespit</a>, <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hyundai_Universe_Space_Luxury_Front_Side.jpg">Universe coach by Ki hoon</a>, <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Places: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Front_view_of_the_Imperial_Throne_Hall_Geunjeongjeon_at_Gyeongbokgung_Palace_with_blue_sky_in_Seoul.jpg">Gyeongbokgung by Basile Morin</a>, <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Nami_island_winter.jpg">Nami Island by Nami Island</a> (both CC BY-SA 4.0), <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_road.jpg">Seongsan Ilchulbong by Yoo Chung</a> (CC BY-SA 3.0), <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Incheon_International_Airport_Terminal_1_Arrival_3.jpg">Incheon Airport by ノボホショコロトソ</a> (CC BY 4.0), Gamcheon by Bernard Gagnon.</p>
 </div>
@@ -383,10 +390,11 @@ const eq = () => { const L=S.lug; return {l:L.l+L.sl+2*L.w, m:L.m+L.sm, c:L.c+L.
 // 11-seat Staria (3+3+2 seats in front of a folding fourth row): up to 6 people with the fourth row folded, 4 big suitcases + 2 small ones (12/28 17:53 MOON)
 const is11 = p => p===9||S.staria==='11';
 const altFit = (v,p,el=is11(p)) => { const e=eq(); return v==='staria'&&e.m===0&&((p<=(el?6:5)&&e.l<=3&&e.c+e.s*.5<=3)||(el&&p<=6&&e.l<=4&&e.c+e.s*.5<=2)); };   // 5 people: 3 x 28" + 3 cabin also fits
-function cap(v,p,el=is11(p)){
-  if(onboard(v)) p+=1;   // the guide sits in a seat
-  if(v==='staria'&&el&&p>=6) return p===6?5:9-p;   // 6 people: fourth row folded like 5 people in the 9-seat; 7-8 people: one bag on each empty seat
-  if(v==='staria') return p<=4?5.5+(4-p):p<=5?5:p<=7?8-p:0;   // 9-seat: 4 people = 4 x 24" + 3 cabin, each empty seat takes one more 24"; 5 people = 4 x 24" + 2 cabin; 6-7 people: rear row up, one bag per empty seat (12/28 MOON)
+const cap = (v,p,el=is11(p)) => cap0(v,p+(onboard(v)?1:0),el);   // a guide on board sits in a seat
+function cap0(v,p,el=is11(p)){
+  // Staria: 5 behind the folded back row (4 x 24" + 2 cabin) + one 24" on every empty seat (12/29 01:08 MOON). In front of that row the 9-seat has 5 seats, the 11-seat 6.
+  if(v==='staria'&&el) return p<=6?5+(6-p):Math.max(0,9-p);
+  if(v==='staria') return p<=5?5+(5-p):p<=7?8-p:0;   // 6-7 people: rear row up, one bag per empty seat (12/28 MOON)
   if(v==='solati') return p>=13?10:12+(12-p);   // rear space 10 x 24", front passenger seat 2 (12/28 supplier)
   if(v==='county') return p<=14?12:0;   // up to 14 people: 10 on the back row + 2 on the front passenger seat, folding seats stay closed (12/28 MOON)
   return 36+(44-p);                  // 45-seat: 36 bags in the hold + one bag on each empty seat (44 seats). No headcount rule: bags decide (12/28 14:03 MOON)
@@ -398,6 +406,15 @@ function vanCount(v){
   let used=0,out=0; ['w','l','sl','m','sm','c','sc','s'].forEach(k=>{ for(let i=0;i<S.lug[k];i++){ if(used+U[k]<=c+1e-9) used+=U[k]; else out+=BUS_UNITS[k]; } });
   return Math.max(1,Math.ceil(out/VAN_BAGS-1e-9));
 }
+// One-way rides for 11 people or more: Solati or County, by people and bags; from 19 people only the 45-seat coach has the seats (12/29 01:08 MOON).
+// Bags that do not fit go in a luggage van. Routes without an entry here have no big-vehicle rate yet, so we quote them on WhatsApp.
+const BIG = {icn:{solati:250000,county:250000,bus:440000}, icnd:{solati:250000,county:250000,bus:440000}, cju:{solati:110000,county:110000}};
+function bagVans(v,p){ const c=cap0(v,p), U=unitsOf(v), E=eq(); let used=0,out=0; ['l','m','c','s'].forEach(k=>{ for(let i=0;i<E[k];i++){ if(used+U[k]<=c+1e-9) used+=U[k]; else out+=BUS_UNITS[k]; } }); return Math.ceil(out/VAN_BAGS-1e-9); }
+function ride(p=pax()){
+  if(p<=10) return {n:p<=5?1:2}; if(p>42) return null;
+  return (p<=13?['solati','county']:p<=18?['county']:['bus']).map(v=>({v,bags:bagVans(v,p)})).sort((a,b)=>a.bags-b.bags)[0];
+}
+const rideTxt = (R=ride()) => !R?'more than one vehicle':R.n?(R.n>1?R.n+' vans':'1 van'):VEH.find(x=>x.id===R.v).name+(R.bags?' + '+R.bags+' luggage van'+(R.bags>1?'s':''):'');
 // One-way transfers by call van
 const ROUTES = {
   // Arriving: the van fare + 11,000 for the driver to park and wait at the gate with a name sign. One sign per booking, so further vans cost the fare alone, `more` (12/28 18:12 MOON). Leaving: the fare alone.
@@ -521,7 +538,7 @@ function sheet(key){
     <details><summary>Are tickets and meals included?</summary><p>No. Entrance tickets and your meals are paid by you. We send our halal restaurant list for your route.</p></details></div>`;
   } else {
     h+=`<p class="lead">A private van between ${g==='seoul'?'the airport or station and your Seoul hotel':g==='busan'?'the airport or station and your Busan hotel':'Jeju Airport and your hotel in Jeju city'}. One way.</p>
-    <h3>Price</h3><table><tr><td>1 to 5 people<small>1 van</small></td><td>${both(it.rate)}</td></tr><tr><td>6 to 10 people<small>2 vans</small></td><td>${both(it.rate+(it.more||it.rate))}</td></tr></table>
+    <h3>Price</h3><table><tr><td>1 to 5 people<small>1 van</small></td><td>${both(it.rate)}</td></tr><tr><td>6 to 10 people<small>2 vans</small></td><td>${both(it.rate+(it.more||it.rate))}</td></tr>${BIG[it.id]?`<tr><td>11 to 18 people<small>Solati or County, by people and bags</small></td><td>${both(BIG[it.id].solati)}</td></tr>${BIG[it.id].bus?`<tr><td>19 to 42 people<small>45-seat coach</small></td><td>${both(BIG[it.id].bus)}</td></tr>`:''}`:''}</table>${BIG[it.id]?'<p class="lead" style="font-size:13px">If your bags do not fit, a luggage van is added to the price.</p>':'<p class="lead" style="font-size:13px">More than 10 people? We quote it on WhatsApp.</p>'}
     <h3>How it works</h3><ol>${(it.sign?[['1','Give us your flight or train number.'],['2',it.sign],['3','The driver helps with your bags and takes you to your hotel.']]:[['1','Tell us your hotel and pick-up time.'],['2','Your driver waits at the hotel entrance.'],['3','The driver helps with your bags and takes you to the airport or station.']]).map(([t,x])=>`<li><b>${t}</b>${x}</li>`).join('')}</ol>
     <h3>Included</h3><ul class="tags"><li>Fuel</li><li>Tolls</li><li>Parking</li><li>10% tax</li>${it.sign?'<li>Name sign</li>':''}<li>Same price at night</li>${LATE.has(ref)?'<li>Late flight, no fee</li>':''}</ul><p class="lead" style="font-size:13px">Nothing to pay the driver.</p>`;
   }
@@ -566,12 +583,12 @@ function recommended(){
   return r;
 }
 const chosen = () => S.vehicle==='auto' ? recommended() : S.vehicle;
-function vans(){ const p=pax(); return p<=5?1:p<=10?2:Math.ceil(p/5); }
 
 function price(d,v){
   if(d.svc==='transfer'){
-    const r=ROUTES[d.region].find(x=>x.id===d.ref); const n=vans();
-    return r.rate==null?{amt:null,why:'Rate on request'}:{amt:r.rate+(r.more||r.rate)*(n-1),vans:n};
+    const r=ROUTES[d.region].find(x=>x.id===d.ref); const R=ride(); if(!R) return {amt:null,why:'Group too large for one vehicle'};
+    if(R.n) return {amt:r.rate+(r.more||r.rate)*(R.n-1)};
+    const b=(BIG[r.id]||{})[R.v]; return b==null?{amt:null,why:'We quote this ride on WhatsApp'}:{amt:b+(r.more||r.rate)*R.bags};
   }
   const t=DEST[d.region].find(x=>x.id===d.ref);
   if(!v) return {amt:null,why:'Group too large for one vehicle'};
@@ -636,10 +653,10 @@ function renderSim(cur){
   const who=[[P.a,'adult','adults'],[P.c,'child','children'],[P.i,'infant','infants']].filter(x=>x[0]).map(x=>x[0]+' '+(x[0]===1?x[1]:x[2])).join(', ');
   $('simTitle').textContent=(d.on?'Will your bags fit? ':'Your seats: ')+name; $('simWho').textContent=who+' · driver in the yellow cap';
   $('simView').setAttribute('aria-label',name+' with '+who+(d.on?', '+(d.total-d.out)+' of '+d.total+' bags inside':''));
-  const seats=cur==='staria'?(p<=(is11(p)?6:5)?'The back row is folded to make room'+(d.used>5.5&&!d.all?', and bags ride on the empty seats too.':'.'):p<=(is11(p)?8:7)?'All rows are up, so bags ride on the empty seats.':'All seats are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>10?', then on the front passenger seat'+(d.used>12?' and the empty seats.':'.'):'.'):cur==='county'?(p<=14?'Bags ride on the back row'+(d.used>10?' and the front passenger seat':'')+', so we seat up to 14 with luggage.':'With 15 people or more, bags travel in a luggage van.'):'Bags go in the hold under the floor'+(d.used>36?', then on the front seats nobody uses.':'.');
+  const seats=cur==='staria'?(p<=(is11(p)?6:5)?'The back row is folded to make room'+(d.used>5&&!d.all?', and bags ride on the empty seats too.':'.'):p<=(is11(p)?8:7)?'All rows are up, so bags ride on the empty seats.':'All seats are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>10?', then on the front passenger seat'+(d.used>12?' and the empty seats.':'.'):'.'):cur==='county'?(p<=14?'Bags ride on the back row'+(d.used>10?' and the front passenger seat':'')+', so we seat up to 14 with luggage.':'With 15 people or more, bags travel in a luggage van.'):'Bags go in the hold under the floor'+(d.used>36?', then on the front seats nobody uses.':'.');
   let k,t; const ppl=p+' '+(p===1?'person':'people'), airDays=S.days.filter(x=>x.svc==='charter'&&x.air), vanAll=airDays.length>0&&airDays.every(x=>x.van), vc=vanCount(cur), stuck=airDays.some(x=>!vanOK(x));
   if(!d.on){ k=''; t='No bags on board on touring days.<small>Bringing bags? Tick the airport or station box in Your trip, then choose your bags.</small>'; }
-  else if(!carries()){ k=''; t='On your airport or station ride, your bags travel in the van with you.<small>On touring days there are no bags on board, so nothing more is needed. Tell us your bags below and we send the right number of vans.</small>'; }
+  else if(!carries()){ k=''; t='On your airport or station ride, your bags travel with you: '+rideTxt()+'.<small>'+(p>10?'Tell us your bags below. If they do not fit, a luggage van is added to that ride.':'Tell us your bags below and we check them with you.')+(S.days.some(x=>x.svc==='charter')?' On touring days there are no bags on board.':'')+'</small>'; }
   else { if(!d.total){ k=''; t='Add your bags below to see them inside'; }
     else if(!d.out){ k='good'; t=(d.total===1?'Your bag fits':'All '+d.total+' bags fit')+' with '+ppl; }
     else if(vanAll){ k=''; t=(vc>1?vc+' luggage vans':'Luggage van')+' added. '+(d.out===d.total?(d.total===1?'Your bag goes':'All '+d.total+' bags go')+' in the van'+(vc>1?'s':''):(d.total-d.out)+' ride with you, '+d.out+' go in the van'+(vc>1?'s':'')); }
@@ -658,7 +675,7 @@ function renderSim(cur){
   if(sim3d) return sim3d.update(o);
   if(simAsk) return; simAsk=true;
   new IntersectionObserver((e,ob)=>{ if(!e.some(x=>x.isIntersecting)) return; ob.disconnect();
-    import('./luggage3d.js?v=1228s').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
+    import('./luggage3d.js?v=1229a').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
   },{rootMargin:'300px'}).observe($('simView'));
 }
 
@@ -701,7 +718,7 @@ function render(){
     const f=fit(v.id), t=tripTotal(v.id), seatsBad=p>maxOf(v)||p<v.min;
     const priceTxt = t.open===S.days.length ? 'On request' : won(t.sum)+(t.open?' + '+t.open+' on request':'');
     return `<button type="button" class="vcard" data-veh="${v.id}" aria-pressed="${cur===v.id}" ${seatsBad?'disabled':''}>
-      <span class="vtop"><strong>${v.name}</strong><span>${v.seats} · ${v.min>1?v.min+' to '+v.max:'up to '+v.max} people</span></span>
+      <span class="vtop"><strong>${v.name}</strong><span>${v.seats} · up to ${v.max} people</span></span>
       <span class="pills">${rec===v.id?'<span class="pill rec">Best fit</span>':''}<span class="pill ${f.k}">${f.t}</span></span>
       ${seatsBad?'':bay(f)}
       <span class="vtop"><span>Whole trip</span><strong>${priceTxt}</strong></span></button>`;
@@ -723,7 +740,7 @@ function render(){
     let notes='';
     if(d.svc==='charter'&&d.air&&startOf(d)==='flight arrival') notes+=`<div class="note">The day ends by 20:00 at the latest, also if you land in the afternoon.${isHalf(d)?'':S.driver==='en'?' The English guide is booked by the full day, so the price is the same.':d.region==='seoul'&&cur==='staria'?' Landing after lunch? Pick “Seoul city, half day”. It costs less.':''}</div>`;
     if(d.svc==='charter'&&item.tip) notes+=`<div class="note">${item.tip}</div>`;
-    if(d.svc==='transfer'){ notes+=`<div class="note">${vans()} van${vans()>1?'s':''} for ${p} people and their luggage.${p===5?' Five adults is a tight fit.':''}${item.tip?' '+item.tip:''}</div>`; if(item.sign) notes+=signCard(item.sign); if(LATE.has(item.id)) notes+=`<div class="note"><b>Flight late? No extra charge.</b> Give us your flight number. We tell your driver the new landing time.</div>`; }
+    if(d.svc==='transfer'){ notes+=`<div class="note">${rideTxt()} for ${p} people and their luggage.${p===5?' Five adults is a tight fit.':''}${p>=15&&p<=18?' With 15 people or more, bags travel in a luggage van. Tell us how many you have.':''}${item.tip?' '+item.tip:''}</div>`; if(item.sign) notes+=signCard(item.sign); if(LATE.has(item.id)) notes+=`<div class="note"><b>Flight late? No extra charge.</b> Give us your flight number. We tell your driver the new landing time.</div>`; }
     const needBig=d.svc==='charter'&&d.air&&f&&f.k==='bad'&&f.n>0, needVan=needBig&&vanOK(d);
     if(needBig&&!needVan) notes+=`<div class="note bad">Your luggage will not fit with ${p} people on board. A luggage van cannot be added on this route, so pick a bigger vehicle.</div>`;
     if(needVan&&!d.van) notes+=`<div class="note bad">Your luggage will not fit with ${p} people on board. Add ${vc>1?vc+' luggage vans':'a luggage van'} for this day${cur!=='county'&&cur!=='bus'&&p>=7?', or pick a bigger vehicle below':''}.</div>`;
@@ -742,7 +759,7 @@ function render(){
       <input class="field" id="d${i}-place" data-i="${i}" data-t="place" value="${esc(d.place)}" placeholder="Hotel name or address" aria-label="Hotel name or address">
       ${needsFlight?`<input class="field" id="d${i}-flight" data-i="${i}" data-t="flight" value="${esc(d.flight)}" placeholder="Flight or train, e.g. MH66 06:30" aria-label="Flight or train number and time">`:''}
       ${notes}
-      <div class="dprice"><span>${d.svc==='transfer'?'Call van':(cur?VEH.find(v=>v.id===cur).name:'Vehicle')}${r.est?' <small>estimate</small>':''}</span>
+      <div class="dprice"><span>${d.svc==='transfer'?rideTxt():(cur?VEH.find(v=>v.id===cur).name:'Vehicle')}${r.est?' <small>estimate</small>':''}</span>
         <span>${r.amt==null?`<small>${r.why}</small>`:won(r.amt)+` <small>≈ ${rm(r.amt)}</small>`}</span></div></div>`;
   }).join('');
 
@@ -773,7 +790,7 @@ function render(){
 }
 function links(){ const u='https://wa.me/'+WA+'?text='+encodeURIComponent(summary()); $('wa').href=u; $('wa2').href=u; }
 function summary(){
-  const cur=chosen(), t=tripTotal(cur), L=S.lug, E=eq(), X=[[L.w,'wheelchair'],[L.sl,'full-size stroller'],[L.sm,'folding stroller'],[L.sc,'cabin-size stroller']].filter(x=>x[0]).map(x=>x[0]+' '+x[1]);
+  const p=pax(), cur=chosen(), t=tripTotal(cur), L=S.lug, E=eq(), X=[[L.w,'wheelchair'],[L.sl,'full-size stroller'],[L.sm,'folding stroller'],[L.sc,'cabin-size stroller']].filter(x=>x[0]).map(x=>x[0]+' '+x[1]);
   return ['Hi ARBA, I would like a private car in Korea.',
     'People: '+S.party.a+' adults, '+S.party.c+' children, '+S.party.i+' infants',
     hasLug() ? 'Luggage: '+E.l+' large (28"), '+E.m+' medium (24"), '+E.c+' cabin, '+E.s+' small, 0 stroller/wheelchair'+(X.length?' (counted in these: '+X.join(', ')+')':'')+(E.l+E.m+E.c+E.s?'':' (not entered yet)') : 'Luggage: none on board (no airport or station day)',
@@ -781,7 +798,7 @@ function summary(){
     'Vehicle: '+(cur?VEH.find(v=>v.id===cur).name+(cur==='staria'&&S.staria==='11'?' (11-seat)':''):'to be advised'),
     ...S.days.map((d,i)=>{const r=price(d,cur);
       return dayLabel(i)+': '+REGION[d.region]+', '+listOf(d).find(x=>x.id===d.ref).label+(d.svc==='charter'&&d.air?' + airport/station pick-up':'')+(d.van?' + luggage van'+(d.stn?' ('+vanAt(d)[1]+')':''):'')
-        +(d.svc==='charter'?' | Start: '+startOf(d):'')+(d.place?' | Hotel: '+d.place:'')+(d.flight?' | Flight/train: '+d.flight:'')+' - '+(r.amt==null?'on request':won(r.amt));}),
+        +(d.svc==='charter'?' | Start: '+startOf(d):p>10&&ride()?' | Ride: '+rideTxt():'')+(d.place?' | Hotel: '+d.place:'')+(d.flight?' | Flight/train: '+d.flight:'')+' - '+(r.amt==null?'on request':won(r.amt));}),
     'Total shown: '+won(t.sum)+' (about '+rm(t.sum)+')'+(t.open?' + '+t.open+' on request':'')].join('\n');
 }
 
@@ -840,10 +857,10 @@ const G_HOTELS = {seoul:['Travelodge Myeongdong Namsan','Travelodge Myeongdong E
 // Zones in /season/spots.js that lie on each day route (same table as /trip/)
 const G_CODE = {seoul:'SEL', busan:'BUS', jeju:'JJU'};
 const G_Z = {seoul:['palace','namsan','itaewon','yeouido','dongdaemun','myeongdong','seongsu','coex'], seoulh:['palace','namsan','itaewon','yeouido','dongdaemun','myeongdong','seongsu','coex'], gg:['everland'], nami:['nami'], busan:['haeundae','nampo','gijang'], jeju:['jejusi'], jejue:['east'], jejus:['south']};
-const W = {step:0, mode:'one', n:3, regions:['seoul'], days:[], open:0, sug:null};
+const W = {step:0, mode:'one', n:3, regions:['seoul'], days:[], open:0, sug:null, cal:{open:true, picking:false, nodate:false, ym:null}};
 const gNewDay = (kind,g,ref) => ({kind, region:g, svc:kind==='air'?'transfer':'charter', ref:ref||(kind==='air'?ROUTES[g][0].id:DEST[g][0].id), air:false, van:false, place:'', flight:'', go:'', stn:'', places:[], custom:false});
 function gShape(){
-  if(W.mode==='one') W.regions=W.regions.slice(0,1);
+  if(W.mode==='one'&&!W.cal.picking) W.regions=W.regions.slice(0,1);
   const n=W.mode==='one'?1:W.n, R=W.regions.length?W.regions:['seoul'], first=R[0], last=R[R.length-1];
   // Days the guest has not touched are refilled: arrival first, departure last, a day tour in between, regions in order
   const def=k=>{ if(n===1) return Object.assign(gNewDay('tour',first),{kind:''}); if(k===0) return gNewDay('air',first);
@@ -871,7 +888,7 @@ const gItem = d => (d.svc==='transfer'?ROUTES[d.region]:DEST[d.region]).find(x=>
 const gAmt = d => { const r=price(d,chosen()); return r.amt==null?'On request':rm(r.amt); };
 const gZoneAmt = (g,x) => price({region:g,svc:'charter',ref:x.id,air:false,van:false},chosen()).amt;
 // Zones that cost the same for the chosen vehicle are shown as one zone
-function gGroups(g){ const out=[]; DEST[g].filter(x=>!x.half||S.driver==='kr').forEach(x=>{ const a=gZoneAmt(g,x), solo=x.half||x.id==='sb'||a==null, m=!solo&&out.find(q=>!q.solo&&q.amt===a); m?m.items.push(x):out.push({amt:a,solo,items:[x]}); }); return out; }
+function gGroups(g){ const out=[]; DEST[g].filter(x=>!x.half).forEach(x=>{ const a=gZoneAmt(g,x), solo=x.half||x.id==='sb'||a==null, m=!solo&&out.find(q=>!q.solo&&q.amt===a); m?m.items.push(x):out.push({amt:a,solo,items:[x]}); }); return out; }
 // Places of nearer zones cost the same, so they can be added. Only cheaper zones count: Jeju city, east and south do not combine.
 const gNear = d => { const z=gItem(d); if(!z||!z.p||d.ref==='sb') return []; const seen=new Set((INFO[d.ref]||{}).places||[]); return DEST[d.region].filter(x=>x.id!==d.ref&&!x.half&&x.id!=='sb'&&x.p.staria<z.p.staria).flatMap(x=>(INFO[x.id]||{}).places||[]).filter(p=>!seen.has(p)&&seen.add(p)); };
 const G_MON = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -888,8 +905,8 @@ function gEditor(d,k){
   const hotel=`<p class="gq">Your hotel in ${REGION[d.region]} <small>Type the name and pick it, or just type it. You can add it later.</small></p><div class="sug"><input class="gin" data-whotel="${k}" value="${esc(d.place)}" placeholder="Hotel name or address" autocomplete="off" aria-label="Hotel name or address"><ul id="gSug${k}" hidden></ul></div>`;
   const flight=`<p class="gq">Flight or train <small>Number and time. A late flight costs nothing extra.</small></p><input class="gin" data-wflight="${k}" value="${esc(d.flight)}" placeholder="MH66, lands 06:30" aria-label="Flight or train number and time">`;
   if(d.kind==='air'){
-    const it=gItem(d), n=vans();
-    h+=`<p class="gq">Which ride? <small>One way. One van takes up to 5 people and their bags${n>1?', so your group rides in '+n+' vans':''}.</small></p><div class="pills col">`+ROUTES[d.region].map(x=>gPill('data-wref',x.id,d.ref===x.id,x.label,rm(price({region:d.region,svc:'transfer',ref:x.id},chosen()).amt))).join('')+'</div>'+flight+hotel
+    const it=gItem(d), n=pax(), R=ride(), A=x=>{ const r=price({region:d.region,svc:'transfer',ref:x.id},chosen()); return r.amt==null?'On request':rm(r.amt); };
+    h+=`<p class="gq">Which ride? <small>One way. ${n<=5?'One van takes up to 5 people and their bags':'For '+n+' people: '+rideTxt(R)}.${n>=15&&n<=18?' With 15 people or more, bags travel in a luggage van. Add your bags below to see the price.':n>10?' Add your bags below: if they do not fit, a luggage van is added.':''}</small></p><div class="pills col">`+ROUTES[d.region].map(x=>gPill('data-wref',x.id,d.ref===x.id,x.label,A(x))).join('')+'</div>'+flight+hotel
       +`<p class="gnote">${it.sign||it.tip||'Your driver meets you at the hotel entrance or the arrival gate.'} Fuel, tolls and parking are paid. The price is the same at night.</p>`;
   } else {
     const G=gGroups(d.region), gi=Math.max(0,G.findIndex(q=>q.items.some(x=>x.id===d.ref))), mine=G[gi], it=gItem(d), I=INFO[d.ref]||{}, name=q=>q.items.map(x=>x.label).join(' · '), amt=q=>q.amt==null?'On request':rm(q.amt);
@@ -899,7 +916,7 @@ function gEditor(d,k){
     if(mine.items.length>1) h+='<p class="gq">Which part? <small>Same price. One part per day.</small></p><div class="pills">'+mine.items.map(x=>gPill('data-wref',x.id,d.ref===x.id,x.label)).join('')+'</div>';
     h+=`<p class="gnote">${I.lead||''}${I.places?' You can go to: '+I.places.filter(p=>gInMonths(p,k)).slice(0,6).join(', ')+'.':''} <button type="button" class="glink" data-open="${[d.region,'charter',d.ref].join(',')}">Prices by vehicle and an example day</button></p>`;
     const picks=gSeason(d,k).filter(s=>!d.places.includes(s.name_en));
-    if(picks.length) h+='<div class="pick"><b>Good to see on '+gDate(k)+'</b>'+picks.map(s=>`<div><p>${esc(s.name_en)}<small>${esc(s.en||'')}${s.detour_en?' ('+esc(s.detour_en)+')':''}</small></p><button type="button" data-wadd="${esc(s.name_en)}">Add</button></div>`).join('')+'</div>';
+    if(picks.length) h+='<div class="season"><b>Good to see on '+gDate(k)+'</b>'+picks.map(s=>`<button type="button" data-wadd="${esc(s.name_en)}"><span>${esc(s.name_en)}<small>${esc((s.en||'').split(' — ')[0])}</small></span><em>+ Add</em></button>`).join('')+'</div>';
     else if(!S.start&&G_Z[d.ref]) h+='<p class="gnote">Pick a date in step 1 and we show what is in season on your day.</p>';
     if(!d.custom&&!d.places.length) h+='<p style="margin:14px 0 0"><button type="button" class="gline" data-wcustom="1">Choose the places myself</button></p><p class="gnote">You can skip this. We plan the day with you on WhatsApp.</p>';
     else {
@@ -939,7 +956,23 @@ function gVehicles(){
   const p=pax(), rec=recommended(), cur=chosen(), g=W.regions[0]||'seoul', z=DEST[g][0];
   $('gVehHint').textContent = rec ? 'We suggest the '+VEH.find(v=>v.id===rec).name+' for '+p+' '+(p===1?'person':'people')+'.' : 'Your group needs more than one vehicle. Send us your plan and we quote it.';
   $('gVeh').innerHTML=VEH.map(v=>{ const bad=p>maxOf(v)||p<v.min, a=z.p[v.id];
-    return `<button type="button" class="vc" data-wveh="${v.id}" aria-pressed="${cur===v.id}" ${bad?'disabled':''}>${rec===v.id?'<em>Best for your group</em>':''}<img src="seats/photo-${v.id}.webp" width="800" height="500" alt="" onerror="this.style.visibility='hidden'"><b>${v.name}</b><small>${v.id==='staria'?'Up to 6 with bags, 9 without':(v.min>1?v.min+' to '+v.max:'Up to '+v.max)+' people'}</small><small>${bad?(p<v.min?'For '+v.min+' people or more':'Not enough seats'):a==null?'Price on request':REGION[g]+' day from '+rm(a)}</small></button>`; }).join('');
+    return `<button type="button" class="vc" data-wveh="${v.id}" aria-pressed="${cur===v.id}" ${bad?'disabled':''}>${rec===v.id?'<em>Best for your group</em>':''}<img src="seats/photo-${v.id}.webp" width="800" height="500" alt="" onerror="this.style.visibility='hidden'"><b>${v.name}</b><small>${v.id==='staria'?'Up to 6 with bags, 9 without':'Up to '+v.max+' people'}</small><small>${bad?(p<v.min?'For '+v.min+' people or more':'Not enough seats'):a==null?'Price on request':REGION[g]+' day from '+rm(a)}</small></button>`; }).join('');
+}
+// Calendar: first tap = the day, second tap = the last day
+const gToday = () => new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+const gAdd = (iso,k) => { const t=new Date(iso+'T00:00:00Z'); t.setUTCDate(t.getUTCDate()+k); return t.toISOString().slice(0,10); };
+function gCalendar(){
+  const C=W.cal, today=gToday(), n=W.mode==='one'?1:W.n; C.ym=C.ym||(S.start||today).slice(0,7);
+  if(C.nodate){ $('gCal').innerHTML='<div class="pills">'+gPill('data-wmode','one',W.mode==='one','One day')+gPill('data-wmode','range',W.mode==='range','A few days')+'</div><p class="gnote"><button type="button" class="glink" data-wcal="dates">I know my dates</button></p>'; return; }
+  const txt=!S.start?'Choose your dates':n===1?gDate(0):gDate(0)+' to '+gDate(n-1)+' · '+n+' days';
+  let h=`<button type="button" class="calf" data-wcal="toggle" aria-expanded="${C.open}"><span>${txt}</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>`;
+  if(C.open){ const [y,m]=C.ym.split('-').map(Number), lead=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7, len=new Date(Date.UTC(y,m,0)).getUTCDate(), end=S.start?gAdd(S.start,n-1):'', last=C.picking?gAdd(S.start,13):'';
+    h+=`<div class="cal"><div class="calh"><button type="button" data-wcal="prev" aria-label="Month before" ${C.ym<=today.slice(0,7)?'disabled':''}>‹</button><span>${new Date(Date.UTC(y,m-1,1)).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}</span><button type="button" data-wcal="next" aria-label="Next month">›</button></div><div class="calg">`+['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>`<span>${x}</span>`).join('')+'<i></i>'.repeat(lead);
+    for(let d=1;d<=len;d++){ const iso=C.ym+'-'+String(d).padStart(2,'0'), a=iso===S.start, z=iso===end, mid=S.start&&iso>S.start&&iso<end;
+      h+=`<div class="cell ${n>1&&a?'l':n>1&&z?'r':''}"><button type="button" data-wday="${iso}" class="${a||z?'end':mid?'mid':''}" aria-pressed="${!!(a||z||mid)}" ${iso<today||(last&&iso>last)?'disabled':''}>${d}</button></div>`; }
+    h+='</div>'+(C.picking?`<div class="calt"><span>More than one day? Tap the last day.</span><button type="button" data-wcal="done">Just ${new Date(S.start+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</button></div>`:'')+'</div>'; }
+  if(!S.start) h+='<p class="gnote"><button type="button" class="glink" data-wcal="none">I do not know my dates yet</button></p>';
+  $('gCal').innerHTML=h;
 }
 function gOK(){ if(W.step===0) return W.regions.length>0&&!!chosen(); if(W.step===1) return W.days.every(d=>d.kind)&&S.days.length>0; return true; }
 function gRender(){
@@ -947,12 +980,8 @@ function gRender(){
   $('gH').textContent=G_STEPS[W.step]; $('gbar').innerHTML=G_STEPS.map((_,i)=>`<i class="${i<=W.step?'on':''}"></i>`).join('');
   document.querySelectorAll('[data-step]').forEach(el=>el.hidden=+el.dataset.step!==W.step);
   $('gNo').textContent='Step '+(W.step+1)+' of '+G_STEPS.length;
-  $('gMode').innerHTML=gPill('data-wmode','one',W.mode==='one','One day')+gPill('data-wmode','range',W.mode==='range','A few days');
-  $('gDateQ').innerHTML=(W.mode==='one'?'Which day?':'First day')+' <small>You can skip the date if you do not know it yet.</small>';
-  if($('gRange').dataset.m!==W.mode){ $('gRange').dataset.m=W.mode;
-    $('gRange').innerHTML=W.mode==='range'?'<div class="grow" style="margin-top:14px"><span class="gq" style="margin:0">How many days do you need a car?<small id="gSpan"></small></span><span class="stepper"><button type="button" data-wn="-1" aria-label="Fewer days">−</button><output id="gN" style="min-width:34px;text-align:center;font-weight:700"></output><button type="button" data-wn="1" aria-label="More days">+</button></span></div>':''; }
-  $('startDate').value=S.start||'';
-  if(W.mode==='range'){ $('gN').textContent=W.n; $('gSpan').textContent=S.start?gDate(0)+' to '+gDate(W.n-1):''; }
+  gCalendar();
+  $('gMore').innerHTML='<button type="button" class="glink" data-wn="1">+ Add a day</button>'+(W.days.length>1?' &nbsp; <button type="button" class="glink" data-wn="-1">Remove the last day</button>':'');
   $('gRegQ').innerHTML='Where in Korea?'+(W.mode==='range'?' <small>Choose every place you will stay.</small>':'');
   $('gReg').innerHTML=Object.keys(REGION).map(g=>gPill('data-wregion',g,W.regions.includes(g),REGION[g])).join('');
   gVehicles();
@@ -971,11 +1000,13 @@ const gGo = () => { gSync(); norm(); render(); };
 const gTop = () => $('gcard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||b.disabled) return; const D=b.dataset, box=b.closest('[data-day]'), k=box?+box.dataset.day:W.open, d=W.days[k];
-  if(D.wmode){ W.mode=D.wmode; gShape(); }
-  else if(D.wn){ W.n=Math.max(2,Math.min(14,W.n+ +D.wn)); gShape(); }
+  if(D.wmode){ W.mode=D.wmode; W.n=W.mode==='one'?1:Math.max(3,W.n); gShape(); }
+  else if(D.wn){ const n=Math.max(1,Math.min(14,W.days.length+ +D.wn)); W.mode=n>1?'range':'one'; W.n=n; gShape(); if(+D.wn>0) W.open=n-1; }
+  else if(D.wday){ const C=W.cal; if(C.picking&&D.wday>=S.start){ const n=Math.round((Date.parse(D.wday)-Date.parse(S.start))/864e5)+1; W.mode=n>1?'range':'one'; W.n=n; C.picking=false; C.open=false; } else { S.start=D.wday; W.mode='one'; W.n=1; C.picking=true; } gShape(); }
+  else if(D.wcal){ const C=W.cal, a=D.wcal; if(a==='toggle') C.open=!C.open; else if(a==='done'){ C.picking=false; C.open=false; gShape(); } else if(a==='none') C.nodate=true; else if(a==='dates'){ C.nodate=false; C.open=true; } else { const [y,m]=C.ym.split('-').map(Number); C.ym=new Date(Date.UTC(y,m-1+(a==='next'?1:-1),1)).toISOString().slice(0,7); } }
   else if(D.wregion){ if(W.mode==='one') W.regions=[D.wregion]; else { const i=W.regions.indexOf(D.wregion); i<0?W.regions.push(D.wregion):W.regions.length>1&&W.regions.splice(i,1); W.regions.sort((a,c)=>Object.keys(REGION).indexOf(a)-Object.keys(REGION).indexOf(c)); } gShape(); }
   else if(D.wveh){ S.vehicle=D.wveh===recommended()?'auto':D.wveh; }
-  else if(b.hasAttribute('data-wnext')){ if(!gOK()) return; W.step=Math.min(G_STEPS.length-1,W.step+1); if(W.step===1) gShape(); gGo(); return gTop(); }
+  else if(b.hasAttribute('data-wnext')){ if(!gOK()) return; if(W.cal.picking){ W.cal.picking=false; W.cal.open=false; } W.step=Math.min(G_STEPS.length-1,W.step+1); if(W.step===1) gShape(); gGo(); return gTop(); }
   else if(b.hasAttribute('data-wback')){ W.step=Math.max(0,W.step-1); gGo(); return gTop(); }
   else if(D.wopen!=null&&D.wopen!==''){ if(W.days.length>1) W.open=W.open===+D.wopen?-1:+D.wopen; }
   else if(D.wkind){ const g=d.region, keep={place:d.place,flight:D.wkind==='air'?d.flight:''}; Object.assign(d,D.wkind==='none'?{kind:'none'}:gNewDay(D.wkind,g),keep,{touched:true}); }
@@ -1014,7 +1045,6 @@ document.addEventListener('pointerdown',e=>{ const h=e.target.closest&&e.target.
 document.addEventListener('pointermove',e=>{ if(!gDrag) return; for(const s of gDrag.ul.children){ if(s===gDrag.li) continue; const r=s.getBoundingClientRect(); if(e.clientY>r.top&&e.clientY<r.bottom){ gDrag.ul.insertBefore(gDrag.li,e.clientY<r.top+r.height/2?s:s.nextSibling); break; } } });
 const gDrop=()=>{ if(!gDrag) return; W.days[+gDrag.ul.dataset.k].places=[...gDrag.ul.children].map(x=>x.dataset.p); gDrag=null; gGo(); };
 document.addEventListener('pointerup',gDrop); document.addEventListener('pointercancel',gDrop);
-$('startDate').min=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
 S.days=[]; gShape(); norm(); render();
 </script>
 </body>
