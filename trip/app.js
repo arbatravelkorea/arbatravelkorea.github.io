@@ -65,7 +65,7 @@ function render(D){
       :[['Driver',d.driver&&x.en],['Car number',d.driver&&x.plate],['Flight / train',d.flight],['Hotel',d.hotel],['Luggage van',d.van?(d.van>1?d.van+' vans':'Yes, it carries the rest of your bags'):''],['Note',d.note]])+'</div>';
     if(KO) h+='<div class="btns">'+(d.sign?'<button class="btn main" type="button" data-sign>이름판 크게 띄우기</button>':'')+(d.addrKo||d.hotelKo?a(nmap(d.addrKo||d.hotelKo),'호텔 네이버지도'):'')+'</div>';
     if(KO) h+=prayer(d);
-    if(d.walk) h+='<div class="pick walk"><strong>'+(KO?'동행 방식':'How your guide joins you')+'</strong><div><b>'+(KO?'같이 걸으며 설명':'Walks with you')+'</b><p>'+e(d.walk[KO?'ko':'en'])+'</p></div><div><b>'+(KO?'차에서 설명하고 내려 드린 뒤 다시 태우기':'Explains in the car, drops you off and picks you up')+'</b><p>'+e(d.drop[KO?'ko':'en'])+'</p></div></div>';
+    if(d.walk) h+='<div class="pick walk"><strong>'+(KO?'동행 방식':'How your guide joins you')+'</strong><div><b>'+(KO?'같이 걸으며 설명':'Walks with you')+'</b><p>'+e(d.walk[KO?'ko':'en'])+'</p></div>'+(d.drop?'<div><b>'+(KO?'차에서 설명하고 내려 드린 뒤 다시 태우기':'Explains in the car, drops you off and picks you up')+'</b><p>'+e(d.drop[KO?'ko':'en'])+(KO?' (주차가 어려운 곳)':'. Parking is hard there.')+'</p></div>':'')+'</div>';
     if(pk[i].length) h+='<div class="pick"><strong>'+(KO?'손님이 좋아할 만한 제철 장소':'Good to see this season')+'</strong>'+pk[i].map(function(s){return '<div><b>'+e(KO?s.name:s.name_en)+'</b>'+(KO?'':'<p>'+e(s.en.replace(/^.*? — /,function(t){return t.length<70?'':t}).replace(/^./,function(c){return c.toUpperCase()}))+'</p>')+'<a target="_blank" rel="noopener" href="'+nmap(s.q)+'">'+(KO?'네이버지도':'Map')+'</a></div>'}).join('')+'</div>';
     h+='</div></section>';
   });
