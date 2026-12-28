@@ -28,21 +28,24 @@ function figure(q,i,dark){
   ball(q,8,68,0,11.5,skin); ball(q,11,70.5,0,12,mat('#2E2622',1,.95));
 }
 // 기사 표시: 노란 모자 + 머리 위 'Driver' 이름표 (손님과 헷갈리지 않게)
-let tagTex;
+const tags={};
+function tag(g,text,bg,fg){
+  if(!tags[text]){ const c=document.createElement('canvas'); c.width=256; c.height=96; const x=c.getContext('2d');
+    x.fillStyle=bg; x.beginPath(); x.roundRect?x.roundRect(4,4,248,88,44):x.rect(4,4,248,88); x.fill();
+    x.fillStyle=fg; x.font='700 52px system-ui,-apple-system,Segoe UI,Roboto,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,128,50);
+    tags[text]=new CanvasTexture(c); if('colorSpace' in tags[text]) tags[text].colorSpace='srgb'; }
+  const sp=new Sprite(new SpriteMaterial({map:tags[text],depthTest:false,transparent:true})); sp.scale.set(64,24,1); sp.position.set(6,112,0); sp.renderOrder=20; g.add(sp);
+}
 function driverMark(g){
   const y=mat('#F5C518',1,.6);
   box(g,-3,78,-12,26,7,24,y,3); box(g,-13,78,-10,12,3,20,y,1);
-  if(!tagTex){ const c=document.createElement('canvas'); c.width=256; c.height=96; const x=c.getContext('2d');
-    x.fillStyle='#F5C518'; x.beginPath(); x.roundRect?x.roundRect(4,4,248,88,44):x.rect(4,4,248,88); x.fill();
-    x.fillStyle='#111'; x.font='700 52px system-ui,-apple-system,Segoe UI,Roboto,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('Driver',128,50);
-    tagTex=new CanvasTexture(c); if('colorSpace' in tagTex) tagTex.colorSpace='srgb'; }
-  const sp=new Sprite(new SpriteMaterial({map:tagTex,depthTest:false,transparent:true})); sp.scale.set(64,24,1); sp.position.set(6,112,0); sp.renderOrder=20; g.add(sp);
+  tag(g,'Driver','#F5C518','#111');
 }
 function person(P,x,z,y,kind,i){
   const g=new Group(); g.position.set(x,y+32,z); P.add(g);
   if(kind==='i'){ const q=new Group(); q.position.set(0,2,0); q.scale.setScalar(.5);   // no baby seat: we do not provide one (12/29 MOON)
     g.add(q); figure(q,i); }
-  else { g.scale.setScalar(kind==='c'?.74:1); figure(g,i,kind==='d'); if(kind==='d') driverMark(g); }
+  else { g.scale.setScalar(kind==='c'?.74:1); figure(g,i,kind==='d'); if(kind==='d') driverMark(g); if(kind==='g') tag(g,'Guide','#BE1E2D','#FFFFFF'); }
 }
 
 // ---------- 가방 ----------
@@ -124,6 +127,9 @@ function build(o){
   if(v.rear&&!fold) v.rear.x.forEach(z=>seats.push([v.rear.up,z]));
   if(fold) v.rear.x.forEach(z=>{ box(G,v.rear.fold,f+10,z-23,14,46,46,mat('#757A82',1,.9),4); box(G,v.rear.fold+15,f+22,z-23,12,62,46,mat('#757A82',1,.9),5); });
   seat(G,...v.driver,f,sw); person(G,...v.driver,f,'d',0);
+  // 가이드는 조수석에 (45인승은 맨 앞자리). 카운티는 뒷줄에 짐을 실으면 통로 접이식 의자를 필요한 만큼 편다 (12/29 01:34 MOON)
+  if(o.guide){ const gi=v.deck?0:Math.max(0,seats.findIndex(s=>s[0]<200)), gs=seats.splice(gi,1)[0]; seat(G,...gs,f,sw); person(G,...gs,f,'g',3); }
+  if(back&&o.pax>seats.length){ const n=o.pax-seats.length; seats.push(...v.off.slice(0,n)); v.off=v.off.slice(n); }
   const P=o.party||{a:o.pax,c:0,i:0}; let occ=[...'a'.repeat(P.a),...'c'.repeat(P.c),...'i'.repeat(P.i)].slice(0,seats.length);
   if(v.frontFirst&&more0.length) occ=[...Array(Math.min(more0.length,seats.length-occ.length)).fill(null),...occ];
   seats.forEach((s,i)=>{ if(s[0]<200&&occ[i]&&occ[i]!=='a'&&occ[0]==='a'){ const j=occ.indexOf('a'); occ[j]=occ[i]; occ[i]='a'; } });

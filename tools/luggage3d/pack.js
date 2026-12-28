@@ -17,7 +17,7 @@ export const CAR={
     rearUnits:10,frontBags:2,cargo:{x:512,d:88,w:176,h:140}},
   county:{sh:'county',L:708,W:204,wheels:[118,526],base:72,deck:0,driver:[90,-73],
     seats:[...[0,1,2,3,4].flatMap(r=>[[200+r*95,-73],[200+r*95,-25],...(r===1?[]:[[200+r*95,73]])]),...col(0,672,cty),[90,73]],off:[0,1,2,3,4].map(r=>[200+r*95,25]),
-    backCargo:{row:672,rearUnits:10,frontBags:2,cargo:{x:640,d:64,w:192,h:158}}},
+    backCargo:{row:672,rearUnits:10,frontBags:2,cargo:{x:640,d:64,w:192,h:158,flat:true}}},
   bus:{sh:'bus',L:1200,W:250,wheels:[255,868],base:40,deck:100,driver:[85,-92],
     seats:[...Array.from({length:10},(_,r)=>[-92,-47,47,92].map(z=>[190+r*95,z])).flat(),...[-92,-47,47,92].map(z=>[1145,z])],
     rearUnits:36,frontFirst:true,cargo:{x:305,d:510,w:236,h:88,bays:3,per:12}}
@@ -73,6 +73,8 @@ export function pack(list,c){
       if(y+h<=c.h){ put.push({k,x,z,y,w,d,h}); z+=w+G; rowD=Math.max(rowD,d); done=true; }
       else z+=10;
     }
+    // 카운티 뒷줄: 세울 자리가 없으면 위에 눕혀 쌓는다
+    if(!done&&c.flat){ const fw=h,fd=w,fh=d; for(let zz=0;zz+fw<=c.w&&!done;zz+=2){ const y=under(0,zz,fw,fd); if(y+fh<=c.h){ put.push({k,x:0,z:zz,y,w:fw,d:fd,h:fh,flat:1}); done=true; } } }
     if(!done) left.push(k);
   }
   return {put,left};

@@ -149,7 +149,7 @@ BODY = r"""
       </details>
       <details><summary>Before you book</summary>
         <h4>Extra hours</h4><ul><li>After 10 hours you pay the driver in cash: ₩20,000 an hour for a Staria with a Korean-speaking driver, ₩30,000 an hour for other vehicles and for the English guide.</li><li>Every day ends by 20:00 at the latest.</li></ul>
-        <h4>Drivers</h4><ul><li>Korean-speaking driver: drives and waits. We translate for you on WhatsApp.</li><li>English driving guide (Staria only): drives and walks with you. At Myeongdong, Hongdae, Seongsu, Bukchon, Ikseon-dong Hanok Village and N Seoul Tower the guide drops you off and picks you up.</li></ul>
+        <h4>Drivers</h4><ul><li>Korean-speaking driver: drives and waits. We translate for you on WhatsApp.</li><li>English driving guide (Staria only): drives and walks with you. At Myeongdong, Hongdae, Seongsu, Bukchon, Ikseon-dong Hanok Village and N Seoul Tower the guide drops you off and picks you up.</li><li>English-speaking guide on board (Solati, County, coach): a second person next to the driver who walks with you at every sight.</li></ul>
         <h4>Vehicle and luggage</h4><ul><li>Staria: up to 6 people with bags, 9 without. Solati: up to 13. County: up to 18. 45-seat coach: up to 42.</li><li>Days without an airport or station pick-up are priced with no luggage on board.</li><li>Strollers and wheelchairs are welcome. Add them with your bags so we can check the space.</li></ul>
         <h4>Good to know</h4><ul id="terms"></ul>
       </details>

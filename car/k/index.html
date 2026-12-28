@@ -360,7 +360,7 @@ button.opt:hover{border-color:var(--ink)}.opt.on{border-color:var(--good);cursor
       </details>
       <details><summary>Before you book</summary>
         <h4>Extra hours</h4><ul><li>After 10 hours you pay the driver in cash: ₩20,000 an hour for a Staria with a Korean-speaking driver, ₩30,000 an hour for other vehicles and for the English guide.</li><li>Every day ends by 20:00 at the latest.</li></ul>
-        <h4>Drivers</h4><ul><li>Korean-speaking driver: drives and waits. We translate for you on WhatsApp.</li><li>English driving guide (Staria only): drives and walks with you. At Myeongdong, Hongdae, Seongsu, Bukchon, Ikseon-dong Hanok Village and N Seoul Tower the guide drops you off and picks you up.</li></ul>
+        <h4>Drivers</h4><ul><li>Korean-speaking driver: drives and waits. We translate for you on WhatsApp.</li><li>English driving guide (Staria only): drives and walks with you. At Myeongdong, Hongdae, Seongsu, Bukchon, Ikseon-dong Hanok Village and N Seoul Tower the guide drops you off and picks you up.</li><li>English-speaking guide on board (Solati, County, coach): a second person next to the driver who walks with you at every sight.</li></ul>
         <h4>Vehicle and luggage</h4><ul><li>Staria: up to 6 people with bags, 9 without. Solati: up to 13. County: up to 18. 45-seat coach: up to 42.</li><li>Days without an airport or station pick-up are priced with no luggage on board.</li><li>Strollers and wheelchairs are welcome. Add them with your bags so we can check the space.</li></ul>
         <h4>Good to know</h4><ul id="terms"></ul>
       </details>
@@ -407,11 +407,12 @@ button.opt:hover{border-color:var(--ink)}.opt.on{border-color:var(--good);cursor
 const FX = 316.85;         // KRW per MYR, 22 Dec 2026
 const USD = 1325.5;        // KRW per USD
 const WA = '821097444574';
+// Anyone may pick a bigger vehicle than we suggest; only too few seats blocks it (12/29 01:34 MOON)
 const VEH = [
   {id:'staria', name:'Hyundai Staria', seats:'9 or 11-seat van', min:1, max:9, from:1},
   {id:'solati', name:'Hyundai Solati', seats:'15-seat minibus', min:1, max:13, from:7},   // small groups with many bags may pick it too (12/28 MOON)
-  {id:'county', name:'Hyundai County', seats:'25-seat mini coach', min:7, max:18, from:14},
-  {id:'bus',    name:'45-seat coach',  seats:'full-size coach', min:16, max:42, from:19}
+  {id:'county', name:'Hyundai County', seats:'25-seat mini coach', min:1, max:18, from:14},
+  {id:'bus',    name:'45-seat coach',  seats:'full-size coach', min:1,  max:42, from:19}
 ];
 // Luggage counted in 24-inch pieces
 // Strollers and wheelchairs count as suitcases (28 Dec 2026): full-size stroller = 28 inch, folding stroller = 24 inch, cabin-size stroller = cabin bag, folded wheelchair = two 28 inch
@@ -424,14 +425,14 @@ const eq = () => { const L=S.lug; return {l:L.l+L.sl+2*L.w, m:L.m+L.sm, c:L.c+L.
 // 11-seat Staria (3+3+2 seats in front of a folding fourth row): up to 6 people with the fourth row folded, 4 big suitcases + 2 small ones (12/28 17:53 MOON)
 const is11 = p => p===9||S.staria==='11';
 const altFit = (v,p,el=is11(p)) => { const e=eq(); return v==='staria'&&e.m===0&&((p<=(el?6:5)&&e.l<=3&&e.c+e.s*.5<=3)||(el&&p<=6&&e.l<=4&&e.c+e.s*.5<=2)); };   // 5 people: 3 x 28" + 3 cabin also fits
-const cap = (v,p,el=is11(p)) => cap0(v,p+(onboard(v)?1:0),el);   // a guide on board sits in a seat
-function cap0(v,p,el=is11(p)){
+const cap = (v,p,el=is11(p)) => cap0(v,p,el,onboard(v));
+function cap0(v,p,el=is11(p),g=false){   // g: a guide on board sits in the front passenger seat, so no bags there
   // Staria: 5 behind the folded back row (4 x 24" + 2 cabin) + one 24" on every empty seat (12/29 01:08 MOON). In front of that row the 9-seat has 5 seats, the 11-seat 6.
   if(v==='staria'&&el) return p<=6?5+(6-p):Math.max(0,9-p);
   if(v==='staria') return p<=5?5+(5-p):p<=7?8-p:0;   // 6-7 people: rear row up, one bag per empty seat (12/28 MOON)
-  if(v==='solati') return p>=13?10:12+(12-p);   // rear space 10 x 24", front passenger seat 2 (12/28 supplier)
-  if(v==='county') return p<=14?12:0;   // up to 14 people: 10 on the back row + 2 on the front passenger seat, folding seats stay closed (12/28 MOON)
-  return 36+(44-p);                  // 45-seat: 36 bags in the hold + one bag on each empty seat (44 seats). No headcount rule: bags decide (12/28 14:03 MOON)
+  if(v==='solati') return g?10+Math.max(0,12-p):p>=13?10:12+(12-p);   // rear space 10 x 24", front passenger seat 2 (12/28 supplier)
+  if(v==='county') return !g&&p<=14?12:10;   // 10 on the back row + 2 on the front passenger seat; from 15 people the folding seats in the aisle open and the back row still takes 10 (12/29 01:34 MOON)
+  return 36+(44-p-(g?1:0));                  // 45-seat: 36 bags in the hold + one bag on each empty seat (44 seats). No headcount rule: bags decide (12/28 14:03 MOON)
 }
 const VAN_BAGS = 15;   // one luggage van (call van) takes 15 bags (12/28 MOON)
 // Vans needed = bags left over after the vehicle is full, 15 to a van. A wheelchair counts as two, four small bags as one.
@@ -444,11 +445,18 @@ function vanCount(v){
 // Bags that do not fit go in a luggage van. Routes without an entry here have no big-vehicle rate yet, so we quote them on WhatsApp.
 const BIG = {icn:{solati:250000,county:250000,bus:440000}, icnd:{solati:250000,county:250000,bus:440000}, cju:{solati:110000,county:110000}};
 function bagVans(v,p){ const c=cap0(v,p), U=unitsOf(v), E=eq(); let used=0,out=0; ['l','m','c','s'].forEach(k=>{ for(let i=0;i<E[k];i++){ if(used+U[k]<=c+1e-9) used+=U[k]; else out+=BUS_UNITS[k]; } }); return Math.ceil(out/VAN_BAGS-1e-9); }
-function ride(p=pax()){
+// Which vehicle: the one the guest picked, or the cheapest that takes the people and bags. The coach is considered from 16 people (12/29 01:34 MOON).
+function ride(id,p=pax()){
+  const B=BIG[id]||{}, r=Object.values(ROUTES).flat().find(x=>x.id===id)||{}, v=S.vehicle;
+  if(v!=='auto'&&v!=='staria'&&p<=VEH.find(x=>x.id===v).max&&(p>10||B[v]!=null)) return {v,bags:bagVans(v,p)};
   if(p<=10) return {n:p<=5?1:2}; if(p>42) return null;
-  return (p<=13?['solati','county']:p<=18?['county']:['bus']).map(v=>({v,bags:bagVans(v,p)})).sort((a,b)=>a.bags-b.bags)[0];
+  const cost=c=>B[c.v]==null?1e12+c.bags:B[c.v]+(r.more||r.rate)*c.bags;
+  return (p<=13?['solati','county']:p<=15?['county']:p<=18?['county','bus']:['bus']).map(v=>({v,bags:bagVans(v,p)})).sort((a,b)=>cost(a)-cost(b))[0];
 }
-const rideTxt = (R=ride()) => !R?'more than one vehicle':R.n?(R.n>1?R.n+' vans':'1 van'):VEH.find(x=>x.id===R.v).name+(R.bags?' + '+R.bags+' luggage van'+(R.bags>1?'s':''):'');
+// Big vehicles cannot wait near the arrival gate (12/29 01:34 MOON)
+const BUSPARK = 'A vehicle this size cannot wait at the arrival gate. When you come out, message us on WhatsApp and we guide you to your driver at the tour bus parking, usually by Gate 1 or Gate 12.';
+const meetTxt = (d,R) => R&&R.v&&(d.ref==='icn') ? BUSPARK : '';
+const rideTxt = R => !R?'more than one vehicle':R.n?(R.n>1?R.n+' vans':'1 van'):VEH.find(x=>x.id===R.v).name+(R.bags?' + '+R.bags+' luggage van'+(R.bags>1?'s':''):'');
 // One-way transfers by call van
 const ROUTES = {
   // Arriving: the van fare + 11,000 for the driver to park and wait at the gate with a name sign. One sign per booking, so further vans cost the fare alone, `more` (12/28 18:12 MOON). Leaving: the fare alone.
@@ -531,12 +539,12 @@ const INFO = {
     plan:[['13:00','Hotel pick-up'],['13:30','Gyeongbokgung Palace'],['15:30','Prayer, then Myeongdong'],['18:00','Back at your hotel']]},
   gg:{lead:'Theme park, fortress or the border, all within about an hour of Seoul.',drive:'about 1 hour',places:['Everland','Korean Folk Village','Suwon Hwaseong Fortress','Paju DMZ','Paju outlets','Incheon'],
     plan:[['08:30','Hotel pick-up'],['09:45','Everland opens, rides and zoo'],['13:00','Halal lunch, prayer'],['17:00','Leave Everland'],['18:30','Back at your hotel']]},
-  nami:{lead:'The classic day out of Seoul: tree lanes, a French village and gardens.',drive:'about 1.5 hours',places:['Nami Island','Petite France','Garden of Morning Calm','Pocheon Art Valley'],
+  nami:{lead:'The classic day out of Seoul: tree lanes, a French village and gardens.',drive:'about 1.5 hours',places:['Nami Island','Petite France','Garden of Morning Calm','Rail bike','Pocheon Art Valley'],
     plan:[['08:30','Hotel pick-up'],['10:00','Ferry to Nami Island'],['12:30','Halal lunch on the island, prayer room on the island'],['14:30','Petite France or Garden of Morning Calm'],['16:30','Drive back, Dongdaemun if time allows'],['18:30','Back at your hotel']]},
   viv:{lead:'A day on the snow at Vivaldi Park. Ski, sled or just play at Snowyland.',drive:'about 1.5 hours',places:['Vivaldi Park ski resort','Snowyland'],
     plan:[['08:00','Hotel pick-up'],['09:45','Vivaldi Park: rent clothes and gear'],['12:30','Lunch, prayer room at the resort'],['16:00','Leave the resort'],['18:00','Back at your hotel']]},
-  alp:{lead:'Alpacas in the hills of Gangwon, with Chuncheon on the way.',drive:'about 1.5 to 2 hours',places:['Alpaca World','Chuncheon','Legoland Korea'],
-    plan:[['08:30','Hotel pick-up'],['10:30','Alpaca World'],['13:00','Lunch in Chuncheon, prayer'],['15:00','Chuncheon lake side'],['18:30','Back at your hotel']]},
+  alp:{lead:'Alpacas in the hills of Gangwon, with Chuncheon on the way.',drive:'about 1.5 to 2 hours',places:['Alpaca World','Nami Island','Rail bike','Chuncheon','Legoland Korea'],
+    plan:[['08:30','Hotel pick-up'],['10:30','Alpaca World'],['13:00','Lunch in Chuncheon, prayer'],['15:00','Nami Island or the rail bike'],['18:30','Back at your hotel']]},
   yp:{lead:'High country: ski slopes and sheep farms.',drive:'about 2.5 hours',places:['Yongpyong ski resort','Daegwallyeong sheep farm','Alpensia'],
     plan:[['08:00','Hotel pick-up'],['10:30','Daegwallyeong sheep farm'],['12:30','Lunch, prayer'],['14:00','Yongpyong gondola or snow play'],['16:00','Drive back'],['18:30','Back at your hotel']]},
   gn:{lead:'The east coast: sea, pine beaches and the mountain cable car.',drive:'about 3 hours',places:['Gangneung beaches','Jumunjin','Sokcho','Mt. Seorak cable car'],
@@ -568,12 +576,12 @@ function sheet(key){
     <div class="faq"><h3>Questions</h3>
     <details><summary>Can we visit two areas in one day?</summary><p>Yes, if time allows. You pay the price of the farther area. Nami Island and Dongdaemun in one day is the Nami Island price.</p></details>
     <details><summary>What if we go over ${it.half?'5':'10'} hours?</summary><p>You pay the driver in cash for each extra hour: ₩20,000 for a Staria with a Korean-speaking driver, ₩30,000 for other vehicles and for the English guide. The day ends by 20:00 at the latest.</p></details>
-    <details><summary>Does the driver come with us at the sights?</summary><p>A Korean-speaking driver drives and waits for you. We translate on WhatsApp. An English driving guide walks with you and explains, except at Myeongdong, Hongdae, Seongsu, Bukchon, Ikseon-dong Hanok Village and N Seoul Tower, where the guide drops you off and picks you up.</p></details>
+    <details><summary>Does the driver come with us at the sights?</summary><p>A Korean-speaking driver drives and waits for you. We translate on WhatsApp. An English driving guide walks with you and explains, except at Myeongdong, Hongdae, Seongsu, Bukchon, Ikseon-dong Hanok Village and N Seoul Tower, where the guide drops you off and picks you up. That is a Staria, where the guide is also the driver. In a Solati, County or coach the guide is a second person and walks with you everywhere.</p></details>
     <details><summary>Are tickets and meals included?</summary><p>No. Entrance tickets and your meals are paid by you. We send our halal restaurant list for your route.</p></details></div>`;
   } else {
     h+=`<p class="lead">A private van between ${g==='seoul'?'the airport or station and your Seoul hotel':g==='busan'?'the airport or station and your Busan hotel':'Jeju Airport and your hotel in Jeju city'}. One way.</p>
     <h3>Price</h3><table><tr><td>1 to 5 people<small>1 van</small></td><td>${both(it.rate)}</td></tr><tr><td>6 to 10 people<small>2 vans</small></td><td>${both(it.rate+(it.more||it.rate))}</td></tr>${BIG[it.id]?`<tr><td>11 to 18 people<small>Solati or County, by people and bags</small></td><td>${both(BIG[it.id].solati)}</td></tr>${BIG[it.id].bus?`<tr><td>19 to 42 people<small>45-seat coach</small></td><td>${both(BIG[it.id].bus)}</td></tr>`:''}`:''}</table>${BIG[it.id]?'<p class="lead" style="font-size:13px">If your bags do not fit, a luggage van is added to the price.</p>':'<p class="lead" style="font-size:13px">More than 10 people? We quote it on WhatsApp.</p>'}
-    <h3>How it works</h3><ol>${(it.sign?[['1','Give us your flight or train number.'],['2',it.sign],['3','The driver helps with your bags and takes you to your hotel.']]:[['1','Tell us your hotel and pick-up time.'],['2','Your driver waits at the hotel entrance.'],['3','The driver helps with your bags and takes you to the airport or station.']]).map(([t,x])=>`<li><b>${t}</b>${x}</li>`).join('')}</ol>
+    <h3>How it works</h3><ol>${(it.sign?[['1','Give us your flight or train number.'],['2',it.sign+(BIG[ref]&&ref==='icn'?' With 11 people or more: '+BUSPARK:'')],['3','The driver helps with your bags and takes you to your hotel.']]:[['1','Tell us your hotel and pick-up time.'],['2','Your driver waits at the hotel entrance.'],['3','The driver helps with your bags and takes you to the airport or station.']]).map(([t,x])=>`<li><b>${t}</b>${x}</li>`).join('')}</ol>
     <h3>Included</h3><ul class="tags"><li>Fuel</li><li>Tolls</li><li>Parking</li><li>10% tax</li>${it.sign?'<li>Name sign</li>':''}<li>Same price at night</li>${LATE.has(ref)?'<li>Late flight, no fee</li>':''}</ul><p class="lead" style="font-size:13px">Nothing to pay the driver.</p>`;
   }
   h+=`</div><div class="go"><p>${rm(a)}<small>${won(a)} ${svc==='charter'?'for a Staria':'for 1 van'}</small></p><button type="button" data-add="${key}">Add to my trip</button></div>`;
@@ -620,7 +628,7 @@ const chosen = () => S.vehicle==='auto' ? recommended() : S.vehicle;
 
 function price(d,v){
   if(d.svc==='transfer'){
-    const r=ROUTES[d.region].find(x=>x.id===d.ref); const R=ride(); if(!R) return {amt:null,why:'Group too large for one vehicle'};
+    const r=ROUTES[d.region].find(x=>x.id===d.ref); const R=ride(r.id); if(!R) return {amt:null,why:'Group too large for one vehicle'};
     if(R.n) return {amt:r.rate+(r.more||r.rate)*(R.n-1)};
     const b=(BIG[r.id]||{})[R.v]; return b==null?{amt:null,why:'We quote this ride on WhatsApp'}:{amt:b+(r.more||r.rate)*R.bags};
   }
@@ -678,19 +686,19 @@ function lugOptions(cur,d){
 function simData(v){
   const p=pax(), on=hasLug(), lug=carries()?S.lug:LUG0, c=cap(v,p), all=on&&altFit(v,p), UNITS=unitsOf(v);
   let used=0,out=0,total=0; ['w','l','sl','m','sm','c','sc','s'].forEach(k=>{ for(let i=0;i<lug[k];i++){ total++; if(all||used+UNITS[k]<=c+1e-9) used+=UNITS[k]; else out++; } });
-  return {v:v==='staria'?(is11(p)?'staria11':'staria9'):v,pax:p,party:{...S.party},lug:{...lug},cap:c,all,units:UNITS,used,out,total,on};
+  return {v:v==='staria'?(is11(p)?'staria11':'staria9'):v,pax:p,party:{...S.party},lug:{...lug},cap:c,all,units:UNITS,used,out,total,on,guide:onboard(v)};
 }
 function renderSim(cur){
   $('sim').hidden=!cur; if(!cur) return;
   $('bagSum').textContent=hasLug()?'Will my bags fit? Check if you like':'See your seats';
   const d=simData(cur), name=VEH.find(v=>v.id===cur).name, p=d.pax, left=d.all?0:Math.max(0,d.cap-d.used), E=$('simVerdict'), P=S.party;
   const who=[[P.a,'adult','adults'],[P.c,'child','children'],[P.i,'infant','infants']].filter(x=>x[0]).map(x=>x[0]+' '+(x[0]===1?x[1]:x[2])).join(', ');
-  $('simTitle').textContent=(d.on?'Will your bags fit? ':'Your seats: ')+name; $('simWho').textContent=who+' · driver in the yellow cap';
+  $('simTitle').textContent=(d.on?'Will your bags fit? ':'Your seats: ')+name; $('simWho').textContent=who+' · driver in the yellow cap'+(onboard(cur)?', your guide in the front seat':'');
   $('simView').setAttribute('aria-label',name+' with '+who+(d.on?', '+(d.total-d.out)+' of '+d.total+' bags inside':''));
-  const seats=cur==='staria'?(p<=(is11(p)?6:5)?'The back row is folded to make room'+(d.used>5&&!d.all?', and bags ride on the empty seats too.':'.'):p<=(is11(p)?8:7)?'All rows are up, so bags ride on the empty seats.':'All seats are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>10?', then on the front passenger seat'+(d.used>12?' and the empty seats.':'.'):'.'):cur==='county'?(p<=14?'Bags ride on the back row'+(d.used>10?' and the front passenger seat':'')+', so we seat up to 14 with luggage.':'With 15 people or more, bags travel in a luggage van.'):'Bags go in the hold under the floor'+(d.used>36?', then on the front seats nobody uses.':'.');
+  const seats=cur==='staria'?(p<=(is11(p)?6:5)?'The back row is folded to make room'+(d.used>5&&!d.all?', and bags ride on the empty seats too.':'.'):p<=(is11(p)?8:7)?'All rows are up, so bags ride on the empty seats.':'All seats are in use, so there is no luggage space.'):cur==='solati'?'Bags go behind the back row'+(d.used>10?', then on the front passenger seat'+(d.used>12?' and the empty seats.':'.'):'.'):cur==='county'?'Bags ride on the back row'+(d.used>10?' and the front passenger seat':'')+(p>(onboard(cur)?14:15)?'. The folding seats in the aisle are open for your group.':'.'):'Bags go in the hold under the floor'+(d.used>36?', then on the front seats nobody uses.':'.');
   let k,t; const ppl=p+' '+(p===1?'person':'people'), airDays=S.days.filter(x=>x.svc==='charter'&&x.air), vanAll=airDays.length>0&&airDays.every(x=>x.van), vc=vanCount(cur), stuck=airDays.some(x=>!vanOK(x));
   if(!d.on){ k=''; t='No bags on board on touring days.<small>Bringing bags? Tick the airport or station box in Your trip, then choose your bags.</small>'; }
-  else if(!carries()){ k=''; t='On your airport or station ride, your bags travel with you: '+rideTxt()+'.<small>'+(p>10?'Tell us your bags below. If they do not fit, a luggage van is added to that ride.':'Tell us your bags below and we check them with you.')+(S.days.some(x=>x.svc==='charter')?' On touring days there are no bags on board.':'')+'</small>'; }
+  else if(!carries()){ k=''; t='On your airport or station ride, your bags travel with you: '+rideTxt(ride((S.days.find(x=>x.svc==='transfer')||{}).ref))+'.<small>'+(p>10?'Tell us your bags below. If they do not fit, a luggage van is added to that ride.':'Tell us your bags below and we check them with you.')+(S.days.some(x=>x.svc==='charter')?' On touring days there are no bags on board.':'')+'</small>'; }
   else { if(!d.total){ k=''; t='Add your bags below to see them inside'; }
     else if(!d.out){ k='good'; t=(d.total===1?'Your bag fits':'All '+d.total+' bags fit')+' with '+ppl; }
     else if(vanAll){ k=''; t=(vc>1?vc+' luggage vans':'Luggage van')+' added. '+(d.out===d.total?(d.total===1?'Your bag goes':'All '+d.total+' bags go')+' in the van'+(vc>1?'s':''):(d.total-d.out)+' ride with you, '+d.out+' go in the van'+(vc>1?'s':'')); }
@@ -709,7 +717,7 @@ function renderSim(cur){
   if(sim3d) return sim3d.update(o);
   if(simAsk) return; simAsk=true;
   new IntersectionObserver((e,ob)=>{ if(!e.some(x=>x.isIntersecting)) return; ob.disconnect();
-    import('./luggage3d.js?v=1229a').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
+    import('./luggage3d.js?v=1229b').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
   },{rootMargin:'300px'}).observe($('simView'));
 }
 
@@ -736,7 +744,7 @@ function bay(f){
 function render(){
   $('party').innerHTML = stepper('party','a','Adults')+stepper('party','c','Children','2 to 11 years')+stepper('party','i','Infants','Under 2');
   $('driver').innerHTML = [['kr','Korean-speaking driver','Drives only. We translate for you on WhatsApp in BM or English.'],
-    ['en','English-speaking guide','In a Staria, a licensed guide drives and walks with you. In bigger vehicles the guide rides along and takes one seat.']]
+    ['en','English-speaking guide','In a Staria, a licensed guide drives and walks with you. In bigger vehicles a guide rides along with the driver and walks with you at every sight.']]
     .map(([k,t,s])=>`<button type="button" data-driver="${k}" aria-pressed="${S.driver===k}">${t}<small>${s}</small></button>`).join('');
 
   $('trips').innerHTML = TRIPS.map((x,i)=>{ const f=x.img.split('/').pop(), a=fromAmt(x.day);
@@ -774,7 +782,7 @@ function render(){
     let notes='';
     if(d.svc==='charter'&&d.air&&startOf(d)==='flight arrival') notes+=`<div class="note">The day ends by 20:00 at the latest, also if you land in the afternoon.${isHalf(d)?'':S.driver==='en'?' The English guide is booked by the full day, so the price is the same.':d.region==='seoul'&&cur==='staria'?' Landing after lunch? Pick “Seoul city, half day”. It costs less.':''}</div>`;
     if(d.svc==='charter'&&item.tip) notes+=`<div class="note">${item.tip}</div>`;
-    if(d.svc==='transfer'){ notes+=`<div class="note">${rideTxt()} for ${p} people and their luggage.${p===5?' Five adults is a tight fit.':''}${p>=15&&p<=18?' With 15 people or more, bags travel in a luggage van. Tell us how many you have.':''}${item.tip?' '+item.tip:''}</div>`; if(item.sign) notes+=signCard(item.sign); if(LATE.has(item.id)) notes+=`<div class="note"><b>Flight late? No extra charge.</b> Give us your flight number. We tell your driver the new landing time.</div>`; }
+    if(d.svc==='transfer'){ notes+=`<div class="note">${rideTxt(ride(d.ref))} for ${p} people and their luggage.${p===5?' Five adults is a tight fit.':''}${item.tip?' '+item.tip:''}</div>`; const bp=meetTxt(d,ride(d.ref)); if(bp) notes+=`<div class="note">${bp}</div>`; else if(item.sign) notes+=signCard(item.sign); if(LATE.has(item.id)) notes+=`<div class="note"><b>Flight late? No extra charge.</b> Give us your flight number. We tell your driver the new landing time.</div>`; }
     const needBig=d.svc==='charter'&&d.air&&f&&f.k==='bad'&&f.n>0, needVan=needBig&&vanOK(d);
     if(needBig&&!needVan) notes+=`<div class="note bad">Your luggage will not fit with ${p} people on board. A luggage van cannot be added on this route, so pick a bigger vehicle.</div>`;
     if(needVan&&!d.van) notes+=`<div class="note bad">Your luggage will not fit with ${p} people on board. Add ${vc>1?vc+' luggage vans':'a luggage van'} for this day${cur!=='county'&&cur!=='bus'&&p>=7?', or pick a bigger vehicle below':''}.</div>`;
@@ -793,7 +801,7 @@ function render(){
       <input class="field" id="d${i}-place" data-i="${i}" data-t="place" value="${esc(d.place)}" placeholder="Hotel name or address" aria-label="Hotel name or address">
       ${needsFlight?`<input class="field" id="d${i}-flight" data-i="${i}" data-t="flight" value="${esc(d.flight)}" placeholder="Flight or train, e.g. MH66 06:30" aria-label="Flight or train number and time">`:''}
       ${notes}
-      <div class="dprice"><span>${d.svc==='transfer'?rideTxt():(cur?VEH.find(v=>v.id===cur).name:'Vehicle')}${r.est?' <small>estimate</small>':''}</span>
+      <div class="dprice"><span>${d.svc==='transfer'?rideTxt(ride(d.ref)):(cur?VEH.find(v=>v.id===cur).name:'Vehicle')}${r.est?' <small>estimate</small>':''}</span>
         <span>${r.amt==null?`<small>${r.why}</small>`:won(r.amt)+` <small>≈ ${rm(r.amt)}</small>`}</span></div></div>`;
   }).join('');
 
@@ -802,13 +810,14 @@ function render(){
     const r=price(d,cur), name=listOf(d).find(x=>x.id===d.ref).label;
     return `<tr><td>${dayLabel(i)}<br><span>${name}${d.svc==='charter'&&d.air?' · airport':''}${d.van?' · luggage van':''}</span></td><td>${r.amt==null?'On request':won(r.amt)}</td></tr>`;
   }).join('') + `<tr class="total"><td>Total</td><td>${rm(t.sum)}<br><span style="font-size:13px">${won(t.sum)} · ≈ ${usd(t.sum)}${t.open?' + '+t.open+' on request':''}</span></td></tr>`;
-  const tour=S.days.some(d=>d.svc==='charter'), meet=S.days.some(d=>d.svc==='transfer'?listOf(d).find(x=>x.id===d.ref).sign:d.air), night=(cur==='staria'||cur==='solati')&&S.driver==='kr';
+  const tour=S.days.some(d=>d.svc==='charter'), meet=S.days.some(d=>d.svc==='transfer'?listOf(d).find(x=>x.id===d.ref).sign&&!meetTxt(d,ride(d.ref)):d.air&&!(d.region==='seoul'&&cur!=='staria')), night=(cur==='staria'||cur==='solati')&&S.driver==='kr';
   $('paid').innerHTML='<b>'+(tour?'Already in your price':'Already in your price. Nothing to pay the driver')+'</b><ul>'+['Fuel','Tolls','Parking','10% tax',...(tour?["Driver's lunch"]:[]),...(meet?['Name sign']:[]),...(tour?[]:['Same price at night']),...(!tour&&S.days.some(d=>LATE.has(d.ref))?['Late flight, no fee']:[])].map(x=>'<li>'+x+'</li>').join('')+'</ul>'
     +(tour?'<p>You pay the driver only if you go over '+(S.days.some(isHalf)?'your booked hours':'10 hours')+': '+((S.driver==='kr'&&cur==='staria')?'₩20,000':'₩30,000')+' an hour in cash. The day ends by 20:00 at the latest.</p>':'');
   $('terms').innerHTML = [
     'Also included: halal and Muslim-friendly restaurant list (sent on WhatsApp after payment, once your driver is assigned), prayer time and prayer place stops, WhatsApp support in Bahasa Melayu and English.',
     !tour?'Not included: your meals and entrance tickets.':'Not included: your meals, entrance tickets, driver hotel on overnight trips outside Seoul (₩100,000 a night).',
-    ...(tour&&S.driver==='en'?['Your guide walks with you at the sights. At Myeongdong, Hongdae, Seongsu, Bukchon, Ikseon-dong Hanok Village and N Seoul Tower, the guide explains in the car, drops you off and picks you up.']:[]),
+    ...(tour&&onboard(cur)?['Your guide is a second person next to the driver and walks with you at every sight. The driver stays with the vehicle.']:[]),
+    ...(tour&&S.driver==='en'&&!onboard(cur)?['Your guide walks with you at the sights. At Myeongdong, Hongdae, Seongsu, Bukchon, Ikseon-dong Hanok Village and N Seoul Tower, the guide explains in the car, drops you off and picks you up.']:[]),
     ...(tour?['Days without an airport or station pick-up are priced with no luggage on board.']:[]),
     ...(tour&&night?['Pick-ups between midnight and 5am cost 20% more.']:[]),
     'Two areas in one day are fine if time allows. You pay the price of the farther area.',
@@ -832,7 +841,7 @@ function summary(){
     'Vehicle: '+(cur?VEH.find(v=>v.id===cur).name+(cur==='staria'&&S.staria==='11'?' (11-seat)':''):'to be advised'),
     ...S.days.map((d,i)=>{const r=price(d,cur);
       return dayLabel(i)+': '+REGION[d.region]+', '+listOf(d).find(x=>x.id===d.ref).label+(d.svc==='charter'&&d.air?' + airport/station pick-up':'')+(d.van?' + luggage van'+(d.stn?' ('+vanAt(d)[1]+')':''):'')
-        +(d.svc==='charter'?' | Start: '+startOf(d):p>10&&ride()?' | Ride: '+rideTxt():'')+(d.place?' | Hotel: '+d.place:'')+(d.flight?' | Flight/train: '+d.flight:'')+' - '+(r.amt==null?'on request':won(r.amt));}),
+        +(d.svc==='charter'?' | Start: '+startOf(d):(R=>R&&R.v?' | Ride: '+rideTxt(R):'')(ride(d.ref)))+(d.place?' | Hotel: '+d.place:'')+(d.flight?' | Flight/train: '+d.flight:'')+' - '+(r.amt==null?'on request':won(r.amt));}),
     'Total shown: '+won(t.sum)+' (about '+rm(t.sum)+')'+(t.open?' + '+t.open+' on request':'')].join('\n');
 }
 
