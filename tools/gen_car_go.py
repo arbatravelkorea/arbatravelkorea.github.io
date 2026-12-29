@@ -97,7 +97,8 @@ CSS += r"""
 .pc small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;color:var(--muted);line-height:1.35;padding:3px 10px 0;min-height:49px}
 .pc em{font-style:normal;font-weight:700;font-size:13px;color:var(--red);padding:6px 10px 10px;margin-top:auto}.pc[aria-pressed=true] em{color:var(--good)}
 .gday em.gnew{color:var(--red);font-weight:700}.gmove{background:var(--soft);border-radius:14px;padding:2px 14px 14px;margin-top:16px}.gmove .pl{background:var(--surface)}
-.gresume{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 16px;font-size:14px}.gresume span{flex:1 1 180px}.gresume button{white-space:nowrap}
+.gresume{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--soft);border-radius:14px;padding:14px;margin:0 0 16px;font-size:14px}.gresume span{flex:1 1 100%;font-weight:600;color:var(--ink)}.gresume button{white-space:nowrap}
+.gresume button[data-wresume="1"]{border:1.5px solid var(--ink);border-radius:99px;background:var(--surface);color:var(--ink);font-weight:700;text-decoration:none;padding:9px 16px}
 .gacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.gacts .gline{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;font-size:15px}.gacts svg{flex:none}
 .gday,.bagbox{scroll-margin-top:calc(var(--gh) + 8px)}
 .gedit{display:inline-flex;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;padding:8px 14px 8px 8px;margin-top:12px;cursor:pointer}
