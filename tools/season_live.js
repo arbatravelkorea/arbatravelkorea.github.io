@@ -40,7 +40,7 @@ function yongpyongOpen(text, today) {
   return o > 0;
 }
 function festDates(text) {
-  if (!/산천어/.test(text)) throw Error('산천어축제 페이지가 아님');
+  if (!/산천어/.test(text)) throw Error('산천어축제 페이지가 아님: ' + text.replace(/\s+/g, ' ').slice(0, 70));
   const at = text.search(/날짜\s*20\d\d/); const r = range(at >= 0 ? text.slice(at, at + 60) : text); if (!r) throw Error('축제 기간을 못 읽음');
   const n = days(r.from, r.to); if (n < 5 || n > 60) throw Error('축제 기간 길이가 이상함 ' + r.from + '~' + r.to);
   return r;
