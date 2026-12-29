@@ -1272,7 +1272,7 @@ function gLoad(str){ try{
   S.vehicle=VEH.some(v=>v.id===H[5])?H[5]:'auto'; if(H[6]) S.staria=H[6]; S.driver=H[7]==='en'?'en':'kr'; G_LUG.forEach((k,i)=>S.lug[k]=Math.max(0,Math.min(60,+lug[i]||0)));
   W.days=days; W.n=days.length; W.mode=days.length>1?'range':'one'; W.regions=Object.keys(REGION).filter(g=>days.some(d=>d.region===g)); W.open=0; W.step=2;
   Object.assign(W.cal,{open:false,picking:false,nodate:!S.start}); gSync(); return true; }catch(e){ return false; } }
-const gLink = () => location.origin+location.pathname+'#p='+gPack();
+const gLink = () => location.origin+'/car/plan/#p='+gPack();   // its own preview card; the page there opens /car/go/ (12/29 10:50 MOON)
 let gReady=false, gSaved=null;
 function gSave(){ if(!gReady||!S.days.length) return; try{ localStorage.setItem('arbaCarPlan',JSON.stringify({p:gPack(),n:$('gName').value,t:$('gTitle').value,m:$('gMsg').value,at:Date.now()})); }catch(e){} }
 // ----- WhatsApp: a short message a person can read, with the link to the whole plan
