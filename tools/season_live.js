@@ -86,7 +86,7 @@ async function main() {
   }
   await b.close();
   const next = apply(live, got, today), core = x => JSON.stringify([x.ski, x.fest]), changed = core(next) !== core(live);
-  const flip = Object.keys(URLS).some(k => !!st.read[k].failingSince !== !!(old.read[k] || {}).failingSince || !old.read[k]);
+  const flip = Object.keys(URLS).some(k => !!st.read[k].failingSince !== !!(old.read[k] || {}).failingSince || !old.read[k] || st.read[k].why !== old.read[k].why);
   if (changed) console.log('바뀜', core(live), '→', core(next));
   if (changed || flip || days(old.checked, today) >= 7) {
     if (Object.values(st.read).some(v => !v.failingSince)) next.checked = today;
