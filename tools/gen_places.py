@@ -86,14 +86,15 @@ P=[
 ('Saebyeol Oreum','Grassy volcanic hill, silver grass in autumn. Short steep climb.','Saebyeol Oreum 04.jpg','Grapesurgeon','CC BY-SA 4.0'),
 ('Hyeopjae beach','White sand and emerald water facing Biyangdo island.','Hyeopjae Beach.jpg','Naturehead','CC BY-SA 3.0'),
 ('Aqua Planet Jeju','One of the largest aquariums in Asia, beside Seopjikoji. Good in rain.','Hanwha Aquaplanet Jeju Island Entrance.JPG','Camodr25','CC BY-SA 4.0'),
+# 아래 카페는 화면에서 뺐다(12/29 09:55 MOON: 관광지가 아님). 번호가 밀리지 않게 줄은 남긴다.
 ('Sea-view cafe near Seopjikoji','Coffee facing the sea and Seongsan peak. We suggest one that is open that day.',None,'',''),
 ('Woljeongri beach cafes','A row of cafes facing a turquoise beach.','Jeju woljeongri beach 1.jpg','Sgroey','CC BY-SA 4.0'),
 ('Bijarim Forest','Easy loop walk through very old nutmeg trees.','제주 비자림 Jeju Bijarim-cropped.jpg','TKostolany','CC BY-SA 4.0'),
-('Sangumburi Crater','A wide crater ringed with silver grass in autumn.','San-Gumburi Volcano 01.jpg','Integral','CC BY-SA 2.0 kr'),
+('Sangumburi silver grass (Oct to Nov)','Silver grass moving like waves around a wide crater. Only in October and November.','Silver Grass, Sangumburi, Jeju (억새, 제주 산굼부리) - panoramio (1).jpg','골뱅이','CC BY-SA 3.0'),
 ]
 # 종류: 목록이 길 때 탭으로 나눈다. sight 볼거리 · nature 자연 · fun 가족·체험 · cafe 카페·거리 · shop 시장·쇼핑
 C=dict(sight='Gyeongbokgung Palace|Bukchon Hanok Village|N Seoul Tower|Lotte World Tower|Starfield COEX Library|Itaewon mosque|Yongduam Rock|Seongsan Ilchulbong|Seongeup Folk Village',
- nature='Cheonggyecheon Stream|Han River|Yongyeon Pond|Saryeoni Forest Trail|Iho Tewoo beach|Hamdeok beach|Seopjikoji|Udo ferry port|Gimnyeong beach|Bijarim Forest|Sangumburi Crater|Cheonjeyeon Falls|Jungmun|Yongmeori Coast|Sanbangsan|Jusangjeolli Cliff|Jeongbang Falls|Saebyeol Oreum|Hyeopjae beach|Camellia Hill',
+ nature='Cheonggyecheon Stream|Han River|Yongyeon Pond|Saryeoni Forest Trail|Iho Tewoo beach|Hamdeok beach|Seopjikoji|Udo ferry port|Gimnyeong beach|Bijarim Forest|Sangumburi silver grass (Oct to Nov)|Cheonjeyeon Falls|Jungmun|Yongmeori Coast|Sanbangsan|Jusangjeolli Cliff|Jeongbang Falls|Saebyeol Oreum|Hyeopjae beach|Camellia Hill',
  fun='Lotte World|Mysterious Road|Aqua Planet Jeju|Tangerine picking (Nov to Feb)',
  cafe='Ikseon-dong Hanok Village|Hongdae|Seongsu|Aewol cafe street|Sea-view cafe near Seopjikoji|Woljeongri beach cafes|Osulloc Tea Museum',
  shop='Insadong|Myeongdong|Namdaemun Market|Dongdaemun|Dongmun Market|Seogwipo Olle Market')

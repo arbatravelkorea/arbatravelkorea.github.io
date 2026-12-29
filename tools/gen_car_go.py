@@ -78,6 +78,7 @@ CSS += r"""
 .pc b{display:block;font-size:14px;line-height:1.25;padding:8px 10px 0}
 .pc small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;color:var(--muted);line-height:1.35;padding:3px 10px 0;min-height:49px}
 .pc em{font-style:normal;font-weight:700;font-size:13px;color:var(--red);padding:6px 10px 10px;margin-top:auto}.pc[aria-pressed=true] em{color:var(--good)}
+.gday em.gnew{color:var(--red);font-weight:700}.gmove{background:var(--soft);border-radius:14px;padding:2px 14px 14px;margin-top:16px}.gmove .pl{background:var(--surface)}
 .gback{border:0;background:none;color:var(--muted);font-weight:600;font-size:14px;padding:0 0 10px;cursor:pointer}
 .gresume{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 16px;font-size:14px}.gresume span{flex:1 1 180px}.gresume button{white-space:nowrap}
 .gacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.gacts .gline{padding:12px 8px;font-size:14px}
@@ -166,7 +167,7 @@ BODY = r"""<div class="ribbon">Head office preview · step-by-step booking, tria
 
   <div data-step="2" hidden>
     <table id="lines"></table>
-    <p class="gnote" style="margin-top:10px">Not right yet? Tap Back, change it, and come back here.</p>
+    <p class="gnote" id="gNoCar" style="margin-top:10px"></p><p class="gnote">Not right yet? Tap Back, change it, and come back here.</p>
     <p class="gq">Your name</p>
     <div class="gtitle"><button type="button" class="gtbtn" id="gTBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Title"><span id="gTTxt">Puan</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button><input type="hidden" id="gTitle" value="Puan"><input class="gin" id="gName" placeholder="Alia" autocomplete="name" aria-label="Your name"></div>
     <div class="gtpop" id="gTPop" role="listbox" aria-label="Title" hidden>""" + "".join("<p>%s</p><div>%s</div>" % (g, "".join("<button type=\"button\" role=\"option\" data-wtitle=\"%s\">%s</button>" % (t, t) for t in T)) for g, T in TITLES) + r"""</div>
@@ -192,7 +193,7 @@ BODY = r"""<div class="ribbon">Head office preview · step-by-step booking, tria
 <div id="gPrint"></div>
 <script src="/season/spots.js"></script>
 <script src="/season/live.js?v=1"></script>
-<script src="/car/places.js?v=2"></script>
+<script src="/car/places.js?v=3"></script>
 """
 
 EXTRA = r"""
@@ -242,21 +243,29 @@ const gNewDay = (kind,g,ref) => ({kind, region:g, svc:kind==='air'?'transfer':'c
 function gShape(){
   if(W.mode==='one'&&!W.cal.picking) W.regions=W.regions.slice(0,1);
   const n=W.mode==='one'?1:W.n, R=W.regions.length?W.regions:['seoul'], first=R[0], last=R[R.length-1];
-  // Days the guest has not touched are refilled: arrival first, departure last, a day tour in between, regions in order
-  const def=k=>{ if(n===1) return Object.assign(gNewDay('tour',first),{kind:''}); if(k===0) return gNewDay('air',first);
-    if(k===n-1) return gNewDay('air',last,(ROUTES[last].find(x=>x.tip)||ROUTES[last][ROUTES[last].length-1]).id);
-    return gNewDay('tour',R[Math.min(R.length-1,Math.floor(k*R.length/n))]); };
+  // Nothing is chosen for the guest: a new day is empty and the total starts at zero (12/29 09:57 MOON). Only the city of each day is suggested, in order.
+  const def=k=>Object.assign(gNewDay('tour',n===1||k===0?first:k===n-1?last:R[Math.min(R.length-1,Math.floor(k*R.length/n))]),{kind:''});
   W.days=W.days.slice(0,n); for(let k=0;k<n;k++){ const o=W.days[k]; if(!o||!o.touched){ W.days[k]=def(k); if(o&&o.place) W.days[k].place=o.place; } }
   W.days.forEach(d=>{ if(!R.includes(d.region)){ const k=d.kind; Object.assign(d,gNewDay(k&&k!=='none'?k:'tour',first),{kind:k}); } });
   if(W.open>=n) W.open=0;
   gSync();
 }
+// The day the group changes city. By road from Seoul to Busan needs no station.
+const gMove = k => { const a=W.days[k-1], b=W.days[k]; return a&&b&&a.region!==b.region&&!(a.kind==='tour'&&a.ref==='sb')?a.region:''; };
+const gBy = (d,from) => from==='jeju'||d.region==='jeju'?'fly':d.mvBy||'ktx';
+const G_LEAVE = {seoul:{ktx:['ktxs','Seoul hotel → Seoul Station'],fly:['gmpd','Seoul hotel → Gimpo Airport']}, busan:{ktx:['ktxb','Busan hotel → Busan Station'],fly:['pus','Busan hotel → Gimhae Airport']}, jeju:{fly:['cju','Jeju hotel → Jeju Airport']}};
+const G_COME = {seoul:{ktx:['ktxs','Seoul Station → Seoul hotel'],fly:['gmp','Gimpo Airport → Seoul hotel']}, busan:{ktx:['ktxb','Busan Station → Busan hotel'],fly:['pus','Gimhae Airport → Busan hotel']}, jeju:{fly:['cju','Jeju Airport → Jeju hotel']}};
+const gRide = (g,a,d,k,place) => ({kind:'move',svc:'transfer',region:g,ref:a[0],name:a[1],air:false,van:false,place:place||'',flight:d.flight||'',go:'',stn:'',places:[],mine:[],part:0,off:k});
+function gRides(k){ const d=W.days[k], from=gMove(k); if(!from) return []; const by=gBy(d,from), out=[];
+  if(d.mvFrom) out.push(gRide(from,G_LEAVE[from][by],d,k,W.days[k-1].place)); if(d.mvTo&&d.kind!=='tour'&&d.kind!=='air') out.push(gRide(d.region,G_COME[d.region][by],d,k,d.place)); return out; }
+const gEntries = k => gRides(k).concat(['air','tour'].includes(W.days[k].kind)?[W.days[k]]:[]);
+const gDaySum = k => { let sum=0, open=0; const E=gEntries(k); E.forEach(d=>{ const r=price(d,chosen()); r.amt==null?open++:sum+=r.amt; }); return !E.length?'':open===E.length?'On request':rm(sum)+(open?' +':''); };
 function gSync(){ W.days.forEach((d,k)=>{ if(d.kind!=='tour'||!G_PARTS[d.ref]) return; const p=G_PARTS[d.ref][d.part||0]; if(gShown(p,k)&&!gShut(p,k)) { d.places=(d.places||[]).filter(x=>!(p.skiPlace&&p.skiPlace[x]&&gSki(p.skiPlace[x],k).st==='no')); return; } if(p.fest) d.part=0; else d.ref='alp',d.part=0; d.places=(d.places||[]).filter(x=>(d.mine||[]).includes(x)); });
-  W.days.forEach((d,k)=>{ d.off=k; d.svc=d.kind==='air'?'transfer':'charter'; if(d.svc==='transfer') d.air=false; if(!d.air||!vanOK(d)) d.van=false; }); S.days=W.days.filter(d=>d.kind==='air'||d.kind==='tour'); }
+  W.days.forEach((d,k)=>{ d.off=k; d.svc=d.kind==='air'?'transfer':'charter'; if(d.svc==='transfer') d.air=false; if(!d.air||!vanOK(d)) d.van=false; }); W.days.forEach((d,k)=>{ if(!gMove(k)) d.mvFrom=d.mvTo=false; }); S.days=W.days.flatMap((d,k)=>gEntries(k)); }
 const gIso = k => { const t=new Date(S.start+'T00:00:00'); t.setDate(t.getDate()+k); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); };
 const gDate = k => S.start ? new Date(gIso(k)+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : 'Day '+(k+1);
-dayLabel = function(i){ const d=S.days[i], k=d&&d.off!=null?d.off:i; return 'Day '+(i+1)+(S.start?' · '+gDate(k):''); };
-const gLines = () => { let i=0; $('lines').querySelectorAll('tr:not(.total)').forEach(tr=>{ const d=S.days[i++]; if(!d) return; const r=price(d,chosen()), td=tr.querySelectorAll('td'); if(td.length>1){ td[td.length-1].textContent=r.amt==null?'On request':rm(r.amt); if(S.start&&td[0].firstChild&&td[0].firstChild.nodeType===3) td[0].firstChild.textContent=gDate(d.off); } if(d.svc!=='charter') return; const sp=tr.querySelector('span'); if(sp) sp.innerHTML=esc(gTitleOf(d))+(d.air?' · airport or station':'')+(d.van?' · luggage van':'')+(d.places.length?'<br>'+esc(d.places.join(' > ')):''); }); };
+dayLabel = function(i){ const d=S.days[i], k=d&&d.off!=null?d.off:i; return 'Day '+(k+1)+(S.start?' · '+gDate(k):''); };
+const gLines = () => { let i=0; $('lines').querySelectorAll('tr:not(.total)').forEach(tr=>{ const d=S.days[i++]; if(!d) return; const r=price(d,chosen()), td=tr.querySelectorAll('td'); if(td.length>1){ td[td.length-1].textContent=r.amt==null?'On request':rm(r.amt); if(S.start&&td[0].firstChild&&td[0].firstChild.nodeType===3) td[0].firstChild.textContent=gDate(d.off); } if(d.name){ const sp=tr.querySelector('span'); if(sp) sp.textContent=d.name; } if(d.svc!=='charter') return; const sp=tr.querySelector('span'); if(sp) sp.innerHTML=esc(gTitleOf(d))+(d.air?' · airport or station':'')+(d.van?' · luggage van':'')+(d.places.length?'<br>'+esc(d.places.join(' > ')):''); }); };
 const gBase = summary;
 summary = function(){
   const L=gBase().split('\n'); let i=0;
@@ -279,11 +288,24 @@ const gInMonths = (p,k) => { const m=/\((\w{3})\w* to (\w{3})\w*\)/.exec(p); if(
 const gIn = (s,d) => { const m=d.slice(5); return s.dates?s.dates.some(w=>d>=w[0]&&d<=w[1]):(s.win||[]).some(w=>w[0]<=w[1]?(m>=w[0]&&m<=w[1]):(m>=w[0]||m<=w[1])); };
 const gSeason = (d,k) => !S.start||!window.SPOTS ? [] : SPOTS.filter(s=>s.r===G_CODE[d.region]&&[].concat(s.zone).some(z=>(gPart(d).z||[]).includes(z))&&s.name_en&&gIn(s,gIso(k))).slice(0,4);
 const gPill = (attr,val,on,txt,sub) => `<button type="button" class="pl" ${attr}="${val}" aria-pressed="${on}">${txt}${sub?`<small>${sub}</small>`:''}</button>`;
+const gFrom = (kind,g) => { const A=(kind==='air'?ROUTES[g]:DEST[g].filter(x=>!x.half)).map(x=>price({region:g,svc:kind==='air'?'transfer':'charter',ref:x.id,air:false,van:false},chosen()).amt).filter(x=>x!=null); return A.length?'from '+rm(Math.min(...A)):''; };
+function gMoveQ(d,k){
+  const from=gMove(k); if(!from) return ''; const by=gBy(d,from), to=d.region, both=from!=='jeju'&&to!=='jeju', st=by==='ktx'?'station':'airport', amt=r=>{ const a=price(r,chosen()).amt; return a==null?'On request':'+'+rm(a); };
+  const row=(attr,on,name,a)=>`<button type="button" class="pl" ${attr} aria-pressed="${on}"><span>${on?'✓ ':''}${name}</span><small>${a}</small></button>`;
+  let h=`<div class="gmove"><p class="gq">You move from ${REGION[from]} to ${REGION[to]}. Need a car to the ${st}? <small>Tap what you need, or leave it. We do not sell train or flight tickets, so please book those yourself.</small></p>`
+    +(both?'<div class="pills">'+gPill('data-wby','ktx',by==='ktx','By KTX train')+gPill('data-wby','fly',by==='fly','By flight')+'</div>':'')+'<div class="pills col" style="margin-top:10px">'
+    +row('data-wmv="from"',!!d.mvFrom,G_LEAVE[from][by][1],amt(gRide(from,G_LEAVE[from][by],d,k)));
+  if(d.kind==='tour'){ const x=price(Object.assign({},d,{air:true,van:false}),chosen()).amt, y=price(Object.assign({},d,{air:false,van:false}),chosen()).amt; h+=row('data-wmv="air"',!!d.air,G_COME[to][by][1].split(' → ')[0]+' pick-up by your car for the day',x==null||y==null?'On request':'+'+rm(x-y)); }
+  else if(d.kind!=='air') h+=row('data-wmv="to"',!!d.mvTo,G_COME[to][by][1],amt(gRide(to,G_COME[to][by],d,k)));
+  h+='</div>';
+  if((d.mvFrom||d.mvTo)&&d.kind!=='air'&&!(d.kind==='tour'&&d.air)) h+=`<p class="gq">Train or flight <small>Number and time, if you have it.</small></p><input class="gin" data-wflight="${k}" value="${esc(d.flight)}" placeholder="${by==='ktx'?'KTX 021, leaves 10:00':'KE1105, leaves 10:00'}" aria-label="Train or flight number and time">`;
+  return h+'</div>';
+}
 function gEditor(d,k){
   const many=W.days.length>1, R=W.regions;
-  let h='<div class="ed"><p class="gq">What do you need?</p><div class="pills">'+gPill('data-wkind','air',d.kind==='air','Airport or station ride')+gPill('data-wkind','tour',d.kind==='tour','Car and driver for the day')+(many?gPill('data-wkind','none',d.kind==='none','No car this day'):'')+'</div>';
+  const where=R.length>1?'<p class="gq">Where are you?</p><div class="pills">'+R.map(g=>gPill('data-wreg',g,d.region===g,REGION[g])).join('')+'</div>':'';
+  let h='<div class="ed">'+where+gMoveQ(d,k)+'<p class="gq">What do you need'+(gMove(k)?' in '+REGION[d.region]:'')+'?</p><div class="pills col">'+(gMove(k)&&d.kind!=='air'?'':gPill('data-wkind','air',d.kind==='air','Airport or station ride',gFrom('air',d.region)))+gPill('data-wkind','tour',d.kind==='tour','Car and driver for the day',gFrom('tour',d.region))+(many?gPill('data-wkind','none',d.kind==='none','No car this day'):'')+'</div>';
   if(d.kind!=='air'&&d.kind!=='tour') return h+'</div>';
-  if(R.length>1) h+='<p class="gq">Where?</p><div class="pills">'+R.map(g=>gPill('data-wreg',g,d.region===g,REGION[g])).join('')+'</div>';
   const hotel=`<p class="gq">Your hotel in ${REGION[d.region]} <small>Type the name and pick it, or just type it. You can add it later.</small></p><div class="sug"><input class="gin" data-whotel="${k}" value="${esc(d.place)}" placeholder="Hotel name or address" autocomplete="off" aria-label="Hotel name or address"><ul id="gSug${k}" hidden></ul></div>`;
   const flight=`<p class="gq">Flight or train <small>Number and time. A late flight costs nothing extra.</small></p><input class="gin" data-wflight="${k}" value="${esc(d.flight)}" placeholder="MH66, lands 06:30" aria-label="Flight or train number and time">`;
   if(d.kind==='air'){
@@ -306,20 +328,20 @@ function gEditor(d,k){
     h+=`<p class="gnote">${I.lead||''}${I.tip?' '+I.tip:''} <button type="button" class="glink" data-open="${[d.region,'charter',d.ref].join(',')}">Prices by vehicle and an example day</button></p>`
       +(sk?`<p class="${sk.st==='yes'?'gopen':'gwarn'}">${ski==='yongpyong'?'Yongpyong ski resort: ':''}${sk.txt}</p>`:'');
     // Places with a photo and one line. Tap to add (12/29 07:42 MOON)
-    const all=gPlaces(I,k), max=d.ref==='seoul'||d.ref==='seoulh'?4:3, PL=window.PLACES||{}, cats=[...new Set(all.map(p=>(PL[p]||{}).c).filter(Boolean))], cat=all.length>8&&cats.includes(d.cat)?d.cat:'', list=cat?all.filter(p=>(PL[p]||{}).c===cat):all, own=all.filter(p=>!d.places.includes(p)), near=gNear(d).filter(p=>!d.places.includes(p));
+    const all=gPlaces(I,k), max=d.ref==='seoul'||d.ref==='seoulh'?4:3, PL=window.PLACES||{}, cats=[...new Set(all.map(p=>(PL[p]||{}).c).filter(Boolean))], cat=all.length>6&&cats.includes(d.cat)?d.cat:'', list=cat?all.filter(p=>(PL[p]||{}).c===cat):all, own=all.filter(p=>!d.places.includes(p)), near=gNear(d).filter(p=>!d.places.includes(p));
     h+='<p class="gq">Places you want to see <small>Tap the ones you like. You can skip this and plan the day with us on WhatsApp.</small></p>'
       +(d.places.length?`<ol class="plist" data-k="${k}">`+d.places.map((p,i)=>`<li data-p="${esc(p)}"><button type="button" data-grip aria-label="Move ${esc(p)}">≡</button><i>${i+1}</i><span>${esc(p)}</span><button type="button" data-wdel="${i}" aria-label="Remove ${esc(p)}">×</button></li>`).join('')+'</ol>'+(d.places.length>1?'<p class="gnote" style="margin:0 0 10px">Drag ≡ to change the order.</p>':''):'')
-      +(all.length>8&&cats.length>1?'<div class="cats" role="group" aria-label="Kind of place">'+[['','All '+all.length]].concat(Object.keys(G_CAT).filter(c=>cats.includes(c)).map(c=>[c,G_CAT[c]])).map(([c,t])=>`<button type="button" data-wcat="${c}" aria-pressed="${cat===c}">${t}</button>`).join('')+'</div>':'')
+      +(all.length>6&&cats.length>1?'<div class="cats" role="group" aria-label="Kind of place">'+[['','All '+all.length]].concat(Object.keys(G_CAT).filter(c=>cats.includes(c)).map(c=>[c,G_CAT[c]])).map(([c,t])=>`<button type="button" data-wcat="${c}" aria-pressed="${cat===c}">${t}</button>`).join('')+'</div>':'')
       +`<div class="pcs" data-keep="pc${k}">`+list.map(p=>{ const q=PL[p]||{}, on=d.places.includes(p), nm=p.replace(/ \(.*\)$/,''); return `<button type="button" class="pc" data-wtog="${esc(p)}" aria-pressed="${on}">${q.u?`<img src="${q.u}" alt="" loading="lazy" width="150" height="94" onerror="gRetry(this)">`:`<i aria-hidden="true">${esc(nm[0])}</i>`}<b>${esc(nm)}</b><small>${esc(q.d||'')}</small><em>${on?'✓ Added':'+ Add'}</em></button>`; }).join('')+'</div>'
       +(list.length>2?'<p class="gnote" style="margin:0">Swipe sideways to see all '+list.length+'.</p>':'')
       +(all.length>1&&!d.places.length?'<p style="margin:10px 0 0"><button type="button" class="glink" data-wsuggest>Use our suggested day</button></p>':'')
       +`<div class="gown"><input class="gin" id="gOwn${k}" data-wown="${k}" maxlength="60" placeholder="Somewhere else? Type the place" aria-label="Another place you want to see" autocomplete="off"><button type="button" class="glink" data-wownadd="${k}">+ Add</button></div>`;
-    const picks=gSeason(d,k).filter(s=>!d.places.includes(s.name_en));
+    const picks=gSeason(d,k).filter(s=>!d.places.includes(s.name_en)&&!all.some(p=>p.replace(/ \(.*\)$/,'')===s.name_en));
     if(picks.length) h+='<div class="season"><b>In season around '+gDate(k)+'</b>'+picks.map(s=>{ const t=(s.en||'').split(' — '), n=t[0]===s.name_en&&t[1]?t[1][0].toUpperCase()+t[1].slice(1):t[0]; return `<button type="button" data-wadd="${esc(s.name_en)}"><span>${esc(s.name_en)}<small>${esc(n)}</small></span><em>+ Add</em></button>`; }).join('')+'<small>Usual dates. Flowers and events can shift by a week or two, so we check before your trip.</small></div>';
     if(near.length) h+='<p class="gnote"><b>Seoul on the way back?</b> Fine if time allows, at the same price:</p><div class="chipz">'+near.map(p=>`<button type="button" data-wadd="${esc(p)}">${p}</button>`).join('')+'</div>';
     if(d.places.length>max) h+=`<p class="gwarn">That is a lot for one day. About ${max} places fit here. Send it anyway and we tell you what fits.</p>`;
     h+=`<p class="gq">Pick-up time</p><select class="gin" data-wgo="${k}" aria-label="Pick-up time">${d.air?`<option value="" ${startOf(d)==='flight arrival'?'selected':''}>When my flight or train arrives</option>`:''}${startsOf(d).map(x=>`<option ${startOf(d)===x?'selected':''}>${x}</option>`).join('')}</select>`
-      +`<label class="chk" style="margin-top:14px"><input type="checkbox" data-wair ${d.air?'checked':''}>I arrive or leave on this day. Pick us up or drop us at the airport or station, with our bags.</label>`
+      +(gMove(k)?'':`<label class="chk" style="margin-top:14px"><input type="checkbox" data-wair ${d.air?'checked':''}>I arrive or leave on this day. Pick us up or drop us at the airport or station, with our bags.</label>`)
       +(d.air?flight:'')+(d.air&&d.region==='seoul'&&chosen()!=='staria'?'<p class="gnote">Landing at the airport? '+BUSPARK+'</p>':'')+hotel+(it&&it.tip?`<p class="gnote">${it.tip}</p>`:'');
   }
   return h+'</div>';
@@ -364,7 +386,7 @@ function gCalendar(){
   if(!S.start) h+='<p class="gnote"><button type="button" class="glink" data-wcal="none">I do not know my dates yet</button></p>';
   $('gCal').innerHTML=h;
 }
-function gOK(){ if(W.step===0) return W.regions.length>0&&!!chosen(); if(W.step===1) return W.days.every(d=>d.kind)&&S.days.length>0; return true; }
+function gOK(){ if(W.step===0) return W.regions.length>0&&!!chosen(); if(W.step===1) return S.days.length>0; return true; }
 function gRender(){
   const last=G_STEPS.length-1;
   $('gH').textContent=G_STEPS[W.step]; $('gbar').innerHTML=G_STEPS.map((_,i)=>`<i class="${i<=W.step?'on':''}"></i>`).join('');
@@ -376,15 +398,19 @@ function gRender(){
   $('gReg').innerHTML=Object.keys(REGION).map(g=>gPill('data-wregion',g,W.regions.includes(g),REGION[g])).join('');
   gVehicles();
   if(W.step===1&&!gRender.soft) $('gDays').innerHTML=W.days.map((d,k)=>{ const open=k===W.open||W.days.length===1, it=d.kind==='air'||d.kind==='tour'?gItem(d):null;
-      return `<div class="gday ${open?'open':''}" data-day="${k}"><button type="button" data-wopen="${k}" aria-expanded="${open}"><span><b>${gDate(k)}</b>${d.kind==='none'?'No car this day':it?(d.kind==='tour'?gTitleOf(d):it.label)+(d.svc==='charter'&&d.air?' + airport':''):'Choose what you need'}</span><em>${it?gAmt(d):''}</em></button>${open?gEditor(d,k):''}</div>`; }).join('');
+      const T=gRides(k).map(r=>r.name).concat(it?[(d.kind==='tour'?gTitleOf(d):it.label)+(d.svc==='charter'&&d.air?' + airport or station':'')]:[]), sum=gDaySum(k);
+      return `<div class="gday ${open?'open':''}" data-day="${k}"><button type="button" data-wopen="${k}" aria-expanded="${open}"><span><b>${gDate(k)}</b>${T.length?T.map(esc).join('<br>'):d.kind==='none'?'No car this day':(W.regions.length>1?REGION[d.region]+' · ':'')+'nothing chosen yet'}</span><em ${sum?'':'class="gnew"'}>${sum||(d.kind==='none'?'':'+ Add')}</em></button>${open?gEditor(d,k):''}</div>`; }).join('');
   gRender.soft=false;
   gService();
   document.querySelectorAll('[data-wback]').forEach(b=>b.hidden=W.step===0);
   document.querySelectorAll('[data-wnext]').forEach(b=>{ b.disabled=!gOK(); b.hidden=W.step===last; b.textContent=W.step===last-1?'See my plan':'Next'; });
   $('wa2').hidden=W.step!==last;
-  const miss=W.step===1?W.days.findIndex(d=>!d.kind):-1; if(miss>=0) $('barInfo').textContent='Choose what you need on '+gDate(miss);
+  const got=W.days.filter((d,k)=>d.kind==='none'||gEntries(k).length).length, n=W.days.length, free=W.days.map((d,k)=>gEntries(k).length?'':gDate(k)).filter(Boolean);
+  if(S.days.length&&!$('barInfo').style.color) $('barInfo').textContent=W.step===1&&got<n?got+' of '+n+' days chosen':pax()+' people · '+n+' day'+(n>1?'s':'')+(chosen()?' · '+VEH.find(v=>v.id===chosen()).name:'');
+  $('gNoCar').textContent=n>1&&free.length?'No car on '+free.join(', ')+'.':'';
   if(W.step>0&&!$('gResume').hidden){ $('gResume').hidden=true; gReady=true; }
-  if(!S.days.length){ const v=chosen()||'staria', g=W.regions[0]||'seoul', a=DEST[g][0].p[v]; $('barTotal').textContent=a==null?'Price on request':'From '+rm(a); $('barInfo').textContent=VEH.find(x=>x.id===v).name+' · '+REGION[g]+' day'; }
+  if(!S.days.length&&W.step>0){ $('barTotal').textContent='RM 0'; $('barInfo').textContent='The total goes up as you choose'; }
+  else if(!S.days.length){ const v=chosen()||'staria', g=W.regions[0]||'seoul', a=DEST[g][0].p[v]; $('barTotal').textContent=a==null?'Price on request':'From '+rm(a); $('barInfo').textContent=VEH.find(x=>x.id===v).name+' · '+REGION[g]+' day'; }
 }
 const kBase = render;
 render = function(){ kBase(); gLines(); gRender(); };
@@ -409,10 +435,12 @@ document.addEventListener('click',e=>{
   else if(b.hasAttribute('data-wnext')){ if(!gOK()) return; if(W.cal.picking){ W.cal.picking=false; W.cal.open=false; } W.step=Math.min(G_STEPS.length-1,W.step+1); if(W.step===1) gShape(); gGo(); return gTop(); }
   else if(b.hasAttribute('data-wback')){ W.step=Math.max(0,W.step-1); gGo(); return gTop(); }
   else if(D.wopen!=null&&D.wopen!==''){ if(W.days.length>1) W.open=W.open===+D.wopen?-1:+D.wopen; }
-  else if(D.wkind){ const g=d.region, keep={place:d.place,flight:D.wkind==='air'?d.flight:''}; Object.assign(d,D.wkind==='none'?{kind:'none'}:gNewDay(D.wkind,g),keep,{touched:true}); }
-  else if(D.wreg){ Object.assign(d,gNewDay(d.kind,D.wreg),{touched:true}); }
+  else if(D.wkind){ const g=d.region, keep={place:d.place,flight:D.wkind==='air'||gMove(k)?d.flight:'',mvBy:d.mvBy,mvFrom:d.mvFrom,mvTo:d.mvTo}; if(d.mvTo&&D.wkind==='tour') keep.air=true; else if(d.air&&gMove(k)) keep.mvTo=true; Object.assign(d,D.wkind==='none'?{kind:'none'}:gNewDay(D.wkind,g,D.wkind==='air'&&k>0&&k===W.days.length-1?(ROUTES[g].find(x=>/^Leaving/.test(x.label))||ROUTES[g][0]).id:undefined),keep,{touched:true}); }
+  else if(D.wreg){ const kd=d.kind; Object.assign(d,gNewDay(kd==='air'?'air':'tour',D.wreg),{kind:kd,touched:true,mvFrom:false,mvTo:false}); }
   else if(D.wref||D.wpart){ const [r,pi]=(D.wpart||D.wref).split(','); if(D.wpart||d.ref!==r) d.part=+(pi||0); d.ref=r; d.touched=true; if(d.kind==='tour'){ d.custom=true; d.more=false; const ok=new Set([...(gPart(d).places||[]),...d.mine,...gNear(d),...gSeason(d,k).map(s=>s.name_en)]); d.places=d.places.filter(p=>ok.has(p)); } }
   else if(D.wcustom){ d.custom=D.wcustom==='1'; }
+  else if(D.wby){ d.mvBy=D.wby; d.touched=true; }
+  else if(D.wmv){ d.touched=true; if(D.wmv==='from') d.mvFrom=!d.mvFrom; else if(D.wmv==='to') d.mvTo=!d.mvTo; else { d.air=!d.air; } }
   else if('wcat' in D){ d.cat=D.wcat; }
   else if(D.wresume){ $('gResume').hidden=true; gReady=true; if(D.wresume==='1'&&gLoad(gSaved.p)){ $('gName').value=gSaved.n||''; if(gSaved.t){ $('gTitle').value=gSaved.t; $('gTTxt').textContent=gSaved.t; } $('gMsg').value=gSaved.m||''; gGo(); return gTop(); } try{ localStorage.removeItem('arbaCarPlan'); }catch(e){} return; }
   else if(b.hasAttribute('data-wcopy')){ return gCopy(b); }
@@ -468,14 +496,14 @@ const G_R = {seoul:'s',busan:'b',jeju:'j'}, G_RR = {s:'seoul',b:'busan',j:'jeju'
 const gEnc = s => encodeURIComponent(s).replace(/[!'()*~]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
 function gPack(){ const K=Object.keys(window.PLACES||{});
   return ['1',(S.start||'').replace(/-/g,''),S.party.a,S.party.c,S.party.i,S.vehicle||'auto',S.staria||'',S.driver,G_LUG.map(k=>S.lug[k]||0).join('.').replace(/(\.0)+$/,'')].join(',')+';'
-    +W.days.map(d=>d.kind==='air'||d.kind==='tour'?[d.kind[0],G_R[d.region],d.ref,d.part||0,d.air?1:0,d.van?1:0,gEnc(d.stn||''),(d.go||'').replace(':',''),gEnc(d.place||''),gEnc(d.flight||''),d.places.length?'p'+d.places.map(p=>{ const i=K.indexOf(p); return i<0?'x'+gEnc(p):i; }).join('!'):''].join(',').replace(/(,0?)+$/,''):'n'+(G_R[d.region]||'s')).join(';')+';z'; }
+    +W.days.map((d,k)=>[({air:'a',tour:'t',none:'n'})[d.kind]||'u',G_R[d.region],d.kind==='air'||d.kind==='tour'?d.ref:'',d.part||0,d.air?1:0,d.van?1:0,gEnc(d.stn||''),(d.go||'').replace(':',''),gEnc(d.place||''),gEnc(d.flight||''),d.places.length?'p'+d.places.map(p=>{ const i=K.indexOf(p); return i<0?'x'+gEnc(p):i; }).join('!'):'', gMove(k)&&(d.mvFrom||d.mvTo)?'m'+gBy(d,gMove(k))[0]+(d.mvFrom?1:0)+(d.mvTo?1:0):''].join(',').replace(/(,0?)+$/,'')).join(';')+';z'; }
 function gLoad(str){ try{
   const K=Object.keys(window.PLACES||{}), A=decodeURIComponent(str).split(';'), H=A[0].split(','); if(H[0]!=='1'||A[A.length-1]!=='z') return false;
-  const days=A.slice(1,-1).map(x=>{ if(x[0]==='n') return Object.assign(gNewDay('tour',G_RR[x[1]]||'seoul'),{kind:'none',touched:true});
-    const F=x.split(','), kind=F[0]==='a'?'air':'tour', g=G_RR[F[1]], ref=F[2]; if(!g||!(kind==='air'?ROUTES:DEST)[g].some(q=>q.id===ref)) throw 0;
-    const d=gNewDay(kind,g,ref), mine=[]; d.part=+F[3]||0; for(let i=4;i<11;i++) F[i]=F[i]||''; if(G_PARTS[ref]&&!G_PARTS[ref][d.part]) d.part=0;
+  const days=A.slice(1,-1).map(x=>{ if(/^n[sbj]?$/.test(x)) return Object.assign(gNewDay('tour',G_RR[x[1]]||'seoul'),{kind:'none',touched:true});
+    const F=x.split(','), kind=({a:'air',t:'tour',n:'none'})[F[0]]||'', g=G_RR[F[1]]; if(!g) throw 0; const ref=F[2]||DEST[g][0].id; if(!(kind==='air'?ROUTES:DEST)[g].some(q=>q.id===ref)) throw 0;
+    const d=Object.assign(gNewDay(kind==='air'?'air':'tour',g,ref),{kind}), mine=[]; d.part=+F[3]||0; for(let i=4;i<12;i++) F[i]=F[i]||''; if(G_PARTS[ref]&&!G_PARTS[ref][d.part]) d.part=0;
     return Object.assign(d,{air:F[4]==='1',van:F[5]==='1',stn:decodeURIComponent(F[6]||''),go:F[7]?F[7].slice(0,2)+':'+F[7].slice(2):'',place:decodeURIComponent(F[8]||''),flight:decodeURIComponent(F[9]||''),
-      places:(F[10]?F[10].slice(1).split('!'):[]).map(p=>{ if(p[0]==='x'){ const t=decodeURIComponent(p.slice(1)).replace(/[|>₩\n]/g,' ').slice(0,60); mine.push(t); return t; } return K[+p]; }).filter(Boolean),mine,touched:true,custom:true}); });
+      places:(F[10]?F[10].slice(1).split('!'):[]).map(p=>{ if(p[0]==='x'){ const t=decodeURIComponent(p.slice(1)).replace(/[|>₩\n]/g,' ').slice(0,60); mine.push(t); return t; } return K[+p]; }).filter(Boolean),mine,touched:!!kind||!!F[11],custom:true,mvBy:F[11][1]==='f'?'fly':'ktx',mvFrom:F[11][2]==='1',mvTo:F[11][3]==='1'}); });
   if(!days.length||days.length>14) return false;
   const P=[H[2],H[3],H[4]].map(n=>Math.max(0,Math.min(60,+n||0))), lug=(H[8]||'').split('.');
   S.start=/^\d{8}$/.test(H[1])?H[1].slice(0,4)+'-'+H[1].slice(4,6)+'-'+H[1].slice(6):''; S.party={a:P[0],c:P[1],i:P[2]};
@@ -493,7 +521,7 @@ function gShort(){
   const L=['Hi Jordan, this is my Korea car plan.','',(nm?'*'+$('gTitle').value+' '+nm+'*\n':'')+gWho().join(' · ')];
   if(S.start) L.push(gDay(0)+(n>1?' to '+gDay(n-1):'')+' '+gIso(n-1).slice(0,4)+(n>1?' · '+n+' days':''));
   L.push('');
-  W.days.forEach((d,k)=>{ if(d.kind!=='air'&&d.kind!=='tour') return; L.push((S.start?gDay(k):'Day '+(k+1))+': '+(d.kind==='tour'?gTitleOf(d):gItem(d).label)+(d.kind==='tour'&&d.air?' + airport':'')+(d.van?' + luggage van':'')); });
+  W.days.forEach((D,k)=>gEntries(k).forEach(d=>L.push((S.start?gDay(k):'Day '+(k+1))+': '+(d.name||(d.kind==='tour'?gTitleOf(d):gItem(d).label))+(d.kind==='tour'&&d.air?' + airport or station':'')+(d.van?' + luggage van':''))));
   L.push('','*Total '+rm(t.sum)+'* ('+won(t.sum)+')'+(t.open?' + '+t.open+' on request':''));
   if(msg) L.push('Note: '+msg);
   L.push('','My full plan:',gLink());
@@ -505,9 +533,9 @@ function gCopy(b){ const u=gLink(), done=()=>{ const t=b.textContent; b.textCont
   (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(done).catch(()=>{ const i=document.createElement('input'); i.value=u; document.body.appendChild(i); i.select(); try{ document.execCommand('copy'); done(); }catch(e){ prompt('Copy this link',u); } i.remove(); }); }
 function gPrintPlan(){
   const t=tripTotal(chosen()), nm=$('gName').value.trim(), msg=$('gMsg').value.trim(), P=S.party, n=W.days.length;
-  const rows=W.days.map((d,k)=>{ if(d.kind!=='air'&&d.kind!=='tour') return ''; const r=price(d,chosen()), tour=d.kind==='tour';
+  const rows=S.days.map(d=>{ const k=d.off, r=price(d,chosen()), tour=d.kind==='tour';
     const more=[tour&&d.places.length?d.places.map(p=>p.replace(/ \(.*\)$/,'')).join(', '):'', tour?'Pick-up '+startOf(d):'', d.place?'Hotel: '+d.place:'', d.flight?'Flight or train: '+d.flight:''].filter(Boolean);
-    return `<tr><td>${S.start?gDate(k):'Day '+(k+1)}</td><td><b>${esc(tour?gTitleOf(d):gItem(d).label)}${tour&&d.air?' + airport or station':''}${d.van?' + luggage van':''}</b>${more.length?'<br><small>'+more.map(esc).join('<br>')+'</small>':''}</td><td>${r.amt==null?'On request':rm(r.amt)}</td></tr>`; }).join('');
+    return `<tr><td>${S.start?gDate(k):'Day '+(k+1)}</td><td><b>${esc(d.name||(tour?gTitleOf(d):gItem(d).label))}${tour&&d.air?' + airport or station':''}${d.van?' + luggage van':''}</b>${more.length?'<br><small>'+more.map(esc).join('<br>')+'</small>':''}</td><td>${r.amt==null?'On request':rm(r.amt)}</td></tr>`; }).join('');
   $('gPrint').innerHTML=`<h1>Korea private car plan</h1><p>ARBA Travel Korea · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</p>`
     +`<p>${nm?'<b>'+esc($('gTitle').value+' '+nm)+'</b> · ':''}${gWho().map(esc).join(' · ')} <small>(${P.a} adults, ${P.c} children, ${P.i} infants)</small>${S.start?'<br>'+gDate(0)+(n>1?' to '+gDate(n-1):'')+' '+gIso(n-1).slice(0,4):''}</p>`
     +`<table>${rows}<tr class="tot"><td>Total</td><td>${t.open?t.open+' part on request':''}</td><td>${rm(t.sum)}<br><small>${won(t.sum)}</small></td></tr></table>`
