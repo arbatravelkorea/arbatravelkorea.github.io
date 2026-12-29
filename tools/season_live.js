@@ -11,6 +11,8 @@ const URLS = {
   vivaldi: 'https://www.sonohotelsresorts.com/skiboard/info',
   vivaldiDay: 'https://www.sonohotelsresorts.com/skiboard/status',
   yongpyong: 'https://www.yongpyong.co.kr/kor/skiNboard/slope/openStatusBoard.do',
+  hwacheon2: 'https://www.narafestival.com/01_icenara/',
+  hwacheon3: 'https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=96732',
   hwacheon: 'https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?fstvlCntntsId=02a1c2ab-bce7-404a-9c8f-4eb4ac69acb3&cntntsNm='+encodeURIComponent('얼음나라화천산천어축제')
 };
 
@@ -40,9 +42,9 @@ function yongpyongOpen(text, today) {
   return o > 0;
 }
 function festDates(text) {
-  if (!/산천어/.test(text)) throw Error('산천어축제 페이지가 아님: ' + text.replace(/\s+/g, ' ').slice(0, 70));
+  if (!/산천어|Sancheoneo/i.test(text)) throw Error('산천어축제 페이지가 아님: ' + text.replace(/\s+/g, ' ').slice(0, 70));
   const at = text.search(/날짜\s*20\d\d/); const r = range(at >= 0 ? text.slice(at, at + 60) : text); if (!r) throw Error('축제 기간을 못 읽음');
-  const n = days(r.from, r.to); if (n < 5 || n > 60) throw Error('축제 기간 길이가 이상함 ' + r.from + '~' + r.to);
+  const n = days(r.from, r.to); if (n < 5 || n > 60 || !/-(12|01|02)-/.test(r.from)) throw Error('축제 기간이 이상함 ' + r.from + '~' + r.to);
   return r;
 }
 // 읽은 값 → 새 LIVE. got 의 값이 Error 면 그 항목은 손대지 않는다.
@@ -71,7 +73,7 @@ async function main() {
   const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), live = read(F);
   const old = fs.existsSync(SF) ? JSON.parse(fs.readFileSync(SF, 'utf8')) : {checked: '2000-01-01', read: {}};
   const b = await require('playwright').chromium.launch(), got = {}, st = {checked: today, read: {}};
-  const PARSE = {vivaldi: vivaldiSeason, vivaldiDay: t => vivaldiDay(t, today), yongpyong: t => yongpyongOpen(t, today), hwacheon: festDates};
+  const PARSE = {vivaldi: vivaldiSeason, vivaldiDay: t => vivaldiDay(t, today), yongpyong: t => yongpyongOpen(t, today), hwacheon: festDates, hwacheon2: festDates, hwacheon3: festDates};
   for (const k of Object.keys(URLS)) {
     for (let i = 0; i < 3; i++) {
       const p = await b.newPage({locale: 'ko-KR', timezoneId: 'Asia/Seoul'});
@@ -84,15 +86,16 @@ async function main() {
     st.read[k] = bad ? {ok: was.ok || null, failingSince: was.failingSince || today, why: got[k].message} : {ok: today, value: got[k]};
     console.log(k, bad ? '못 읽음: ' + got[k].message : JSON.stringify(got[k]));
   }
+  for (const k of ['hwacheon2', 'hwacheon3']) { if (got.hwacheon instanceof Error && !(got[k] instanceof Error)) { got.hwacheon = got[k]; st.read.hwacheon = {ok: today, value: got[k], from: k}; } delete got[k]; delete st.read[k]; }
   await b.close();
   const next = apply(live, got, today), core = x => JSON.stringify([x.ski, x.fest]), changed = core(next) !== core(live);
-  const flip = Object.keys(URLS).some(k => !!st.read[k].failingSince !== !!(old.read[k] || {}).failingSince || !old.read[k] || st.read[k].why !== old.read[k].why);
+  const flip = Object.keys(st.read).some(k => !!st.read[k].failingSince !== !!(old.read[k] || {}).failingSince || !old.read[k] || st.read[k].why !== old.read[k].why);
   if (changed) console.log('바뀜', core(live), '→', core(next));
   if (changed || flip || days(old.checked, today) >= 7) {
     if (Object.values(st.read).some(v => !v.failingSince)) next.checked = today;
     fs.writeFileSync(F, write(next)); fs.writeFileSync(SF, JSON.stringify(st, null, 2) + '\n');
   } else console.log('바뀐 것 없음');
-  const late = Object.keys(URLS).filter(k => st.read[k].failingSince && days(st.read[k].failingSince, today) % 7 === 3);
+  const late = Object.keys(st.read).filter(k => st.read[k].failingSince && days(st.read[k].failingSince, today) % 7 === 3);
   fs.writeFileSync(process.env.LATE_FILE || '/dev/null', late.join(' '));   // 사흘째 못 읽으면 실행을 실패로 표시한다
 }
 module.exports = {range, vivaldiSeason, vivaldiDay, yongpyongOpen, festDates, apply, write, read};
