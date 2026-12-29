@@ -27,25 +27,34 @@ function figure(q,i,dark){
   [-1,1].forEach(s=>box(q,-4,14,s*19-4,13,32,8,top,4));
   ball(q,8,68,0,11.5,skin); ball(q,11,70.5,0,12,mat('#2E2622',1,.95));
 }
-// 기사 표시: 노란 모자 + 머리 위 'Driver' 이름표 (손님과 헷갈리지 않게)
-const tags={};
-function tag(g,text,bg,fg){
-  if(!tags[text]){ const c=document.createElement('canvas'); c.width=256; c.height=96; const x=c.getContext('2d');
-    x.fillStyle=bg; x.beginPath(); x.roundRect?x.roundRect(4,4,248,88,44):x.rect(4,4,248,88); x.fill();
-    x.fillStyle=fg; x.font='700 52px system-ui,-apple-system,Segoe UI,Roboto,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,128,50);
-    tags[text]=new CanvasTexture(c); if('colorSpace' in tags[text]) tags[text].colorSpace='srgb'; }
-  const sp=new Sprite(new SpriteMaterial({map:tags[text],depthTest:false,transparent:true})); sp.scale.set(64,24,1); sp.position.set(6,112,0); sp.renderOrder=20; g.add(sp);
+// 기사 표시: 노란 모자 + 머리 위 이름표 (손님과 헷갈리지 않게). 이름표는 글자 길이에 맞춘다.
+// 말풍선: 한국어 기사는 "안녕하세요!", 영어 드라이빙 가이드와 동승 가이드는 "Hello!" (12/29 20:40 MOON)
+const tags={}, FONT='700 52px system-ui,-apple-system,"Segoe UI",Roboto,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+function tag(g,text,bg,fg,say){
+  const key=text+'|'+bg+'|'+(say?1:0);
+  if(!tags[key]){ const c=document.createElement('canvas'); let x=c.getContext('2d'); x.font=FONT;
+    const w=Math.max(say?150:200,Math.ceil(x.measureText(text).width)+(say?56:76)), h=say?124:96; c.width=w; c.height=h; x=c.getContext('2d');
+    const body=()=>{ x.beginPath(); x.roundRect?x.roundRect(5,5,w-10,86,say?30:43):x.rect(5,5,w-10,86); };
+    if(say){ x.lineJoin='round'; x.lineWidth=6; x.strokeStyle='#1B1B1B'; x.fillStyle=bg; body(); x.stroke();
+      x.beginPath(); x.moveTo(44,86); x.lineTo(36,118); x.lineTo(80,86); x.closePath(); x.stroke(); x.fill(); body(); x.fill(); }
+    else { x.fillStyle=bg; body(); x.fill(); }
+    x.fillStyle=fg; x.font=FONT; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,w/2,50);
+    const t=new CanvasTexture(c); if('colorSpace' in t) t.colorSpace='srgb'; tags[key]={t,w,h}; }
+  const T=tags[key], sp=new Sprite(new SpriteMaterial({map:T.t,depthTest:false,transparent:true})); const k=say?3.1:4; sp.scale.set(T.w/k,T.h/k,1);
+  if(say){ sp.center.set(36/T.w,6/T.h); sp.position.set(10,128,0); sp.renderOrder=21; } else { sp.position.set(6,112,0); sp.renderOrder=20; }
+  g.add(sp);
 }
+let drvEn=false;
 function driverMark(g){
   const y=mat('#F5C518',1,.6);
   box(g,-3,78,-12,26,7,24,y,3); box(g,-13,78,-10,12,3,20,y,1);
-  tag(g,'Driver','#F5C518','#111');
+  tag(g,drvEn?'English driver':'Driver','#F5C518','#111'); tag(g,drvEn?'Hello!':'안녕하세요!','#FFFFFF','#1B1B1B',true);
 }
 function person(P,x,z,y,kind,i){
   const g=new Group(); g.position.set(x,y+32,z); P.add(g);
   if(kind==='i'){ const q=new Group(); q.position.set(0,2,0); q.scale.setScalar(.5);   // no baby seat: we do not provide one (12/29 MOON)
     g.add(q); figure(q,i); }
-  else { g.scale.setScalar(kind==='c'?.74:1); figure(g,i,kind==='d'); if(kind==='d') driverMark(g); if(kind==='g') tag(g,'Guide','#BE1E2D','#FFFFFF'); }
+  else { g.scale.setScalar(kind==='c'?.74:1); figure(g,i,kind==='d'); if(kind==='d') driverMark(g); if(kind==='g'){ tag(g,'Guide','#BE1E2D','#FFFFFF'); tag(g,'Hello!','#FFFFFF','#1B1B1B',true); } }
 }
 
 // ---------- 가방 ----------
@@ -107,7 +116,7 @@ export const stats=()=>stat;
 export function setOutside(v){ outside=v; draw(); }
 
 function build(o){
-  if(G) S.remove(G); G=new Group(); S.add(G);
+  if(G) S.remove(G); G=new Group(); S.add(G); drvEn=o.drv==='en';
   // 한국 차는 운전석이 왼쪽(+z), 타는 문이 오른쪽(-z). pack.js 좌표는 반대로 적혀 있어 여기서 뒤집는다
   const fz=([x,z])=>[x,-z], v={...CAR[o.v]}; v.seats=v.seats.map(fz); v.driver=fz(v.driver); if(v.off) v.off=v.off.map(fz);
   const W=v.W, z0=-W/2, fl=v.deck||0, base=v.base, f=base+fl, sp=split(o.lug,o.cap,o.units,o.all);
@@ -160,6 +169,7 @@ function build(o){
   const endX=out.length?x+row+30:v.L;
   view.t.set(endX/2,v.deck?120:90,0);
   const zz=out.length?165:W/2+14, top=Math.max(...SHELL[v.sh].top.map(p=>p[1])); view.pts=[0,endX].flatMap(X=>[0,X===endX&&out.length?80:top].flatMap(Y=>[-zz,zz].map(Z=>new Vector3(X,Y,Z))));
+  const say=f+32+128+42; [v.driver,...(o.guide?[[v.driver[0],-v.driver[1]]]:[])].forEach(([x,z])=>[-70,70].forEach(a=>[-70,70].forEach(b=>view.pts.push(new Vector3(x+a,say,z+b)))));   // 말풍선까지 화면에 들어오게
 }
 function draw(){
   if(!R||!view.pts) return; paint(); const w=el.clientWidth,h=el.clientHeight; if(!w||!h) return; R.setSize(w,h,false); cam.aspect=w/h;
