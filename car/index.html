@@ -643,7 +643,7 @@ function renderRide(view,views){
   $('simTitle').textContent='Airport or station ride: '+rideTxt(R); $('simWho').textContent=(cars.length>1?view.label+': ':'')+what(car)+' · driver in the yellow cap';
   $('simView').setAttribute('aria-label',view.label+' with '+what(car));
   const more=cars.length>1?cars.map(x=>x.label+': '+what(x.car)).join('. ')+'.':'';
-  const why=extra>0?` Your bags need ${extra===1?'one more van':extra+' more vans'}, and the price above already counts ${extra===1?'it':'them'}.`:'';
+  const why=extra>0?` Your bags need ${extra===1?'one more van':extra+' more vans'}, and your total already counts ${extra===1?'it':'them'}.`:'';
   const E=$('simVerdict'); E.className='verdict '+(T?'good':'');
   E.innerHTML=!T?`${rideTxt(R)} for ${ppl(p)}. Add your bags below to see them inside.${more?'<small>'+more+'</small>':''}`:`${T===1?'Your bag fits':'All '+T+' bags fit'} in ${R.n===1?'1 van':rideTxt(R)}.<small>${more}${why}</small>`;
   $('simOpts').innerHTML=''; $('simType').hidden=true; bagRows(true);
