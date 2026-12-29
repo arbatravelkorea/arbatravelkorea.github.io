@@ -12,6 +12,7 @@ export const CAR={
   staria11:{sh:'staria',L:525,W:200,wheels:[98,424],base:46,deck:0,driver:[165,-60],
     seats:[[165,60],...col(0,255,van),[340,-60],[340,60]],off:[[165,0]],
     rear:{x:[-60,0,60],up:430,fold:402},foldTo:6,cargo:{x:432,d:66,w:160,h:128}},   // 앞 3열에 6명이 앉으므로 6명까지 4열을 접는다 (12/28 MOON)
+  stariaL:{sh:'staria',L:525,W:200,wheels:[98,424],base:46,deck:0,driver:[165,-60],seats:[],cargo:{x:215,d:285,w:160,h:128}},   // 짐만 싣는 콜밴: 가방 15개 (12/29)
   solati:{sh:'solati',L:620,W:204,wheels:[100,467],base:62,deck:0,driver:[155,-66],
     seats:[[232,-66],[232,-22],[309,-66],[309,-22],[309,66],[386,-66],[386,-22],[386,66],...col(0,463,sol),[155,66]],off:[[232,22]],
     rearUnits:10,frontBags:2,cargo:{x:512,d:88,w:176,h:140}},

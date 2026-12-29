@@ -122,6 +122,7 @@ CSS += r"""
 .svc ul{list-style:none;margin:8px 0 0;padding:0}.svc li{padding-left:22px;position:relative}.svc li::before{position:absolute;left:0;font-weight:800}
 .svc li.y::before{content:"✓";color:var(--good)}.svc li.n::before{content:"✕";color:var(--muted)}.svc li.n{color:var(--muted)}.svc li.i::before{content:"•";color:var(--muted)}
 .gline{width:100%;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:99px;padding:13px;font-weight:700;font-size:15px;cursor:pointer}
+.gacts .gwide{grid-column:1/-1;flex:1 0 100%}
 .svc[disabled]{opacity:.45;cursor:default}
 .gwarn{font-size:13px;color:var(--warn);margin:8px 0 0}
 """
@@ -175,7 +176,7 @@ BODY = r"""<div class="ribbon">Head office preview · step-by-step booking, tria
     <textarea class="gin" id="gMsg" rows="2" style="font-family:inherit" placeholder="Allergies, someone who cannot walk far, a place you must see"></textarea>
     <div class="paid" id="paid"></div>
     <a id="wa" href="#" hidden></a>
-    <div class="gacts"><button type="button" class="gline" data-wcopy>Copy my plan link</button><button type="button" class="gline" data-wprint>Save as PDF</button></div>
+    <div class="gacts"><button type="button" class="gline gwide" data-wshare>Share my plan as a picture</button><button type="button" class="gline" data-wcopy>Copy my plan link</button><button type="button" class="gline" data-wprint>Save as PDF</button></div>
     <p class="gnote">The green button opens WhatsApp with a short message and a link to this plan. Nothing is sent until you press send, and you pay nothing yet. Your plan is also kept on this phone: open this page again to change it. We answer in Bahasa Melayu or English.</p>
     <div class="faq"><details><summary>What else should I know?</summary><ul id="terms"></ul></details></div>
   </div>
@@ -310,7 +311,7 @@ function gEditor(d,k){
   const flight=`<p class="gq">Flight or train <small>Number and time. A late flight costs nothing extra.</small></p><input class="gin" data-wflight="${k}" value="${esc(d.flight)}" placeholder="MH66, lands 06:30" aria-label="Flight or train number and time">`;
   if(d.kind==='air'){
     const it=gItem(d), n=pax(), R=ride(d.ref), bp=meetTxt(d,R), A=x=>{ const r=price({region:d.region,svc:'transfer',ref:x.id},chosen()); return r.amt==null?'On request':rm(r.amt); };
-    h+=`<p class="gq">Which ride? <small>One way. ${n<=5&&!R.v?'One van takes up to 5 people and their bags':'For '+n+' people: '+rideTxt(R)}.${n>10?' Add your bags below: if they do not fit, a luggage van is added.':''}</small></p><div class="pills col">`+ROUTES[d.region].map(x=>gPill('data-wref',x.id,d.ref===x.id,x.label,A(x))).join('')+'</div>'+flight+hotel
+    h+=`<p class="gq">Which ride? <small>One way. ${R.n===1?'One van takes up to 5 people and their bags':'For '+n+' people'+(bagN(eq())?' and your bags':'')+': '+rideTxt(R)}. Add your bags below: if they do not fit, a van for the bags is added.</small></p><div class="pills col">`+ROUTES[d.region].map(x=>gPill('data-wref',x.id,d.ref===x.id,x.label,A(x))).join('')+'</div>'+flight+hotel
       +`<p class="gnote">${bp||it.sign||it.tip||'Your driver meets you at the hotel entrance or the arrival gate.'} Fuel, tolls and parking are paid. The price is the same at night.</p>`;
   } else {
     const G=gGroups(d.region), gi=Math.max(0,G.findIndex(q=>q.items.some(x=>x.id===d.ref))), mine=G[gi], it=gItem(d), I=gPart(d), many2=G.length>1;
@@ -334,7 +335,6 @@ function gEditor(d,k){
       +(all.length>6&&cats.length>1?'<div class="cats" role="group" aria-label="Kind of place">'+[['','All '+all.length]].concat(Object.keys(G_CAT).filter(c=>cats.includes(c)).map(c=>[c,G_CAT[c]])).map(([c,t])=>`<button type="button" data-wcat="${c}" aria-pressed="${cat===c}">${t}</button>`).join('')+'</div>':'')
       +`<div class="pcs" data-keep="pc${k}">`+list.map(p=>{ const q=PL[p]||{}, on=d.places.includes(p), nm=p.replace(/ \(.*\)$/,''); return `<button type="button" class="pc" data-wtog="${esc(p)}" aria-pressed="${on}">${q.u?`<img src="${q.u}" alt="" loading="lazy" width="150" height="94" onerror="gRetry(this)">`:`<i aria-hidden="true">${esc(nm[0])}</i>`}<b>${esc(nm)}</b><small>${esc(q.d||'')}</small><em>${on?'✓ Added':'+ Add'}</em></button>`; }).join('')+'</div>'
       +(list.length>2?'<p class="gnote" style="margin:0">Swipe sideways to see all '+list.length+'.</p>':'')
-      +(all.length>1&&!d.places.length?'<p style="margin:10px 0 0"><button type="button" class="glink" data-wsuggest>Use our suggested day</button></p>':'')
       +`<div class="gown"><input class="gin" id="gOwn${k}" data-wown="${k}" maxlength="60" placeholder="Somewhere else? Type the place" aria-label="Another place you want to see" autocomplete="off"><button type="button" class="glink" data-wownadd="${k}">+ Add</button></div>`;
     const picks=gSeason(d,k).filter(s=>!d.places.includes(s.name_en)&&!all.some(p=>p.replace(/ \(.*\)$/,'')===s.name_en));
     if(picks.length) h+='<div class="season"><b>In season around '+gDate(k)+'</b>'+picks.map(s=>{ const t=(s.en||'').split(' — '), n=t[0]===s.name_en&&t[1]?t[1][0].toUpperCase()+t[1].slice(1):t[0]; return `<button type="button" data-wadd="${esc(s.name_en)}"><span>${esc(s.name_en)}<small>${esc(n)}</small></span><em>+ Add</em></button>`; }).join('')+'<small>Usual dates. Flowers and events can shift by a week or two, so we check before your trip.</small></div>';
@@ -444,6 +444,7 @@ document.addEventListener('click',e=>{
   else if('wcat' in D){ d.cat=D.wcat; }
   else if(D.wresume){ $('gResume').hidden=true; gReady=true; if(D.wresume==='1'&&gLoad(gSaved.p)){ $('gName').value=gSaved.n||''; if(gSaved.t){ $('gTitle').value=gSaved.t; $('gTTxt').textContent=gSaved.t; } $('gMsg').value=gSaved.m||''; gGo(); return gTop(); } try{ localStorage.removeItem('arbaCarPlan'); }catch(e){} return; }
   else if(b.hasAttribute('data-wcopy')){ return gCopy(b); }
+  else if(b.hasAttribute('data-wshare')){ return gShare(b); }
   else if(b.hasAttribute('data-wprint')){ return gPrintPlan(); }
   else if(D.wtog){ const i=d.places.indexOf(D.wtog); i<0?d.places.push(D.wtog):d.places.splice(i,1); d.custom=true; }
   else if(D.wownadd!=null&&D.wownadd!==''){ gOwn(+D.wownadd); }
@@ -451,7 +452,6 @@ document.addEventListener('click',e=>{
   else if(D.wtitle){ $('gTitle').value=D.wtitle; $('gTTxt').textContent=D.wtitle; gTitles(false); $('gTBtn').focus(); links(); return; }
   else if(D.wadd){ if(!d.places.includes(D.wadd)) d.places.push(D.wadd); d.custom=true; }
   else if(D.wdel!=null&&D.wdel!==''){ d.places.splice(+D.wdel,1); }
-  else if(b.hasAttribute('data-wsuggest')){ d.places=gPlaces(gPart(d),k).slice(0,d.ref==='seoul'?4:3); }
   else if(D.wen){ S.driver=D.wen; }
   else if(D.wpick!=null&&D.wpick!==''){ const s=W.sug[+D.wpick]; d.place=s; W.days.forEach(x=>{ if(x!==d&&x.region===d.region&&!x.place) x.place=s; }); }
   else return;
@@ -529,8 +529,35 @@ function gShort(){
 }
 const gLinks0 = links;
 links = function(){ gLinks0(); const u='https://wa.me/'+WA+'?text='+encodeURIComponent(gShort()); $('wa').href=u; $('wa2').href=u; gSave(); };
-function gCopy(b){ const u=gLink(), done=()=>{ const t=b.textContent; b.textContent='Link copied'; setTimeout(()=>b.textContent=t,2000); };
-  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(done).catch(()=>{ const i=document.createElement('input'); i.value=u; document.body.appendChild(i); i.select(); try{ document.execCommand('copy'); done(); }catch(e){ prompt('Copy this link',u); } i.remove(); }); }
+// The preview card of a link is the same for everybody (the page has no server), so the copied text carries the name, dates and price above the link (12/29 10:37 MOON)
+const gWhen = () => { const n=W.days.length; return S.start?gDay(0)+(n>1?' to '+gDay(n-1):'')+' '+gIso(n-1).slice(0,4):n+(n>1?' days':' day'); };
+const gName = () => { const nm=$('gName').value.trim(); return nm?$('gTitle').value+' '+nm:''; };
+const gTotal = () => { const t=tripTotal(chosen()); return rm(t.sum)+(t.open?' + '+t.open+' on request':''); };
+const gHead = () => [(gName()?gName()+' · ':'')+'Korea car plan',gWhen()+' · '+pax()+(pax()===1?' person':' people'),'Total '+gTotal()].join('\n');
+const gFlash = (b,x) => { const t=b.dataset.t=b.dataset.t||b.textContent; b.textContent=x; setTimeout(()=>b.textContent=t,2500); };
+function gCopy(b){ const u=gHead()+'\n'+gLink(), done=()=>gFlash(b,'Copied');
+  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(done).catch(()=>{ const i=document.createElement('textarea'); i.value=u; document.body.appendChild(i); i.select(); try{ document.execCommand('copy'); done(); }catch(e){ prompt('Copy this',u); } i.remove(); }); }
+// ----- The plan as a picture: made on the guest's phone, sent with the phone's own share menu
+const gLogo = new Image(); gLogo.src='/img/arba-logo.png';
+function gCard(){
+  const cv=document.createElement('canvas'), W0=1080, F='"Be Vietnam Pro",system-ui,sans-serif', x=cv.getContext('2d'), M=72;
+  const rows=[]; W.days.forEach((D,k)=>gEntries(k).forEach(d=>rows.push([S.start?gDay(k):'Day '+(k+1),d.name||(d.kind==='tour'?gTitleOf(d):gItem(d).label)]))); const show=rows.length>9?rows.slice(0,8):rows, H=700+show.length*62+(rows.length>9?62:0);
+  cv.width=W0; cv.height=H; x.fillStyle='#fff'; x.fillRect(0,0,W0,H); x.fillStyle='#F7C518'; x.beginPath(); x.arc(W0-40,10,190,0,7); x.fill(); x.fillStyle='#BE1E2D'; x.fillRect(0,H-16,W0,16);
+  const T=(t,X,Y,size,w,c,max)=>{ x.fillStyle=c; let z=size; do{ x.font=w+' '+z+'px '+F; }while(max&&x.measureText(t).width>max&&--z>size*.6); if(max&&x.measureText(t).width>max){ while(t.length>4&&x.measureText(t+'…').width>max) t=t.slice(0,-1); t+='…'; } x.fillText(t,X,Y); };
+  if(gLogo.naturalWidth) x.drawImage(gLogo,M,56,210,210*gLogo.naturalHeight/gLogo.naturalWidth);
+  T('Korea private car plan',M,220,32,600,'#62646A'); T(gName()||'My Korea trip',M,300,72,800,'#1B1B1B',W0-2*M); T(gWhen(),M,366,44,700,'#BE1E2D',W0-2*M); T(gWho().join(' · '),M,420,30,500,'#62646A',W0-2*M);
+  const line=y=>{ x.fillStyle='#E4E2DE'; x.fillRect(M,y,W0-2*M,3); }; line(456); let y=516;
+  show.forEach(r=>{ T(r[0],M,y,30,700,'#1B1B1B',150); T(r[1],M+170,y,30,500,'#1B1B1B',W0-2*M-170); y+=62; }); if(rows.length>9){ T('and '+(rows.length-8)+' more',M+170,y,30,500,'#62646A'); y+=62; }
+  line(y-24); T('Total',M,y+56,40,700,'#1B1B1B'); x.textAlign='right'; T(gTotal(),W0-M,y+60,64,800,'#1B1B1B',W0-2*M-160); x.textAlign='left'; T('A plan, not a booking yet. We confirm it on WhatsApp.',M,y+122,26,500,'#62646A');
+  return cv;
+}
+async function gShare(b){
+  try{ await Promise.all([500,600,700,800].map(w=>document.fonts.load(w+' 30px "Be Vietnam Pro"'))); }catch(e){}
+  const blob=await new Promise(r=>gCard().toBlob(r,'image/png')); if(!blob) return gFlash(b,'Could not make the picture');
+  const f=new File([blob],'arba-korea-plan.png',{type:'image/png'}), text=gHead()+'\n'+gLink();
+  if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],text}); }catch(e){ if(e.name!=='AbortError') gFlash(b,'Sharing did not open. Try again'); } return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=f.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); gFlash(b,'Picture saved');
+}
 function gPrintPlan(){
   const t=tripTotal(chosen()), nm=$('gName').value.trim(), msg=$('gMsg').value.trim(), P=S.party, n=W.days.length;
   const rows=S.days.map(d=>{ const k=d.off, r=price(d,chosen()), tour=d.kind==='tour';
