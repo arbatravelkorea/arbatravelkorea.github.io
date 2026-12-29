@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Place photos and authors · ARBA Travel</title>
 <style>body{font:14px/1.4 system-ui,sans-serif;margin:16px;color:#1b1b1b}h1{font-size:20px}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#eee;display:block}small{color:#666}a{color:inherit}</style></head>
-<body><h1>Place photos and authors</h1><main id="m"></main><script src="places.js?v=1"></script><script>
+<body><h1>Place photos and authors</h1><main id="m"></main><script src="places.js?v=2"></script><script>
 document.getElementById('m').innerHTML=Object.entries(PLACES).filter(([,q])=>q.u).map(([n,q])=>`<div><img src="${q.u}" alt=""><b>${n}</b><br><small><a href="${q.p}">${q.by}</a>, ${q.lic}</small></div>`).join('');
 </script></body></html>

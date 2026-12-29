@@ -275,8 +275,24 @@ select.gin{appearance:none;-webkit-appearance:none;padding-right:30px;background
 .gtbtn{display:flex;justify-content:space-between;align-items:center;gap:6px;border:0;border-bottom:1.5px solid var(--line);background:none;color:var(--ink);font-size:16px;padding:12px 2px;cursor:pointer;text-align:left}.gtbtn[aria-expanded=true]{border-color:var(--ink)}.gtbtn svg{color:var(--muted);transition:transform .15s}.gtbtn[aria-expanded=true] svg{transform:rotate(180deg)}
 .gtpop{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px 14px;margin-top:10px}.gtpop p{font-size:13px;color:var(--muted);margin:8px 0}.gtpop p:first-child{margin-top:0}.gtpop div{display:flex;flex-wrap:wrap;gap:8px}
 .gtpop button{border:1.5px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:500;min-height:42px;padding:8px 15px;cursor:pointer}.gtpop button[aria-selected=true]{border:2px solid var(--ink);font-weight:700}
-.pcs{display:grid;gap:8px}.pc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:8px;cursor:pointer}.pc[aria-pressed=true]{border:2px solid var(--ink);padding:7.5px}
-.pc img{flex:none;width:84px;height:63px;object-fit:cover;border-radius:9px;background:var(--soft)}.pc span{flex:1;min-width:0;padding-left:4px}.pc b{display:block;font-size:15px;line-height:1.3}.pc small{display:block;font-size:13px;color:var(--muted);line-height:1.4;margin-top:2px}.pc em{flex:none;font-style:normal;font-weight:700;font-size:14px;color:var(--red);padding-right:6px}.pc[aria-pressed=true] em{color:var(--good)}
+.cats{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer}.cats button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pcs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -6px;padding:2px 6px 10px;-webkit-overflow-scrolling:touch}
+.pc{flex:none;width:150px;scroll-snap-align:start;display:flex;flex-direction:column;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:0;overflow:hidden;cursor:pointer}
+.pc[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pc img,.pc>i{display:block;width:100%;height:94px;object-fit:cover;background:var(--soft)}.pc>i{display:grid;place-items:center;font-style:normal;font-size:26px;font-weight:800;color:var(--line)}
+.pc b{display:block;font-size:14px;line-height:1.25;padding:8px 10px 0}
+.pc small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;color:var(--muted);line-height:1.35;padding:3px 10px 0;min-height:49px}
+.pc em{font-style:normal;font-weight:700;font-size:13px;color:var(--red);padding:6px 10px 10px;margin-top:auto}.pc[aria-pressed=true] em{color:var(--good)}
+.gback{border:0;background:none;color:var(--muted);font-weight:600;font-size:14px;padding:0 0 10px;cursor:pointer}
+.gresume{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 16px;font-size:14px}.gresume span{flex:1 1 180px}.gresume button{white-space:nowrap}
+.gacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.gacts .gline{padding:12px 8px;font-size:14px}
+.gday{scroll-margin-top:8px}
+#gPrint{display:none}
+@media print{body>*:not(#gPrint){display:none!important}body{background:#fff}
+#gPrint{display:block;width:100%;max-width:none;box-sizing:border-box;font:11pt/1.45 system-ui,sans-serif;color:#000;padding:0}#gPrint h1{font-size:18pt;margin:0 0 2pt}#gPrint h2{font-size:12pt;margin:14pt 0 4pt}#gPrint p{margin:0 0 6pt}
+#gPrint table{width:100%;border-collapse:collapse;margin-top:8pt}#gPrint td{border-top:.5pt solid #999;padding:6pt 4pt;vertical-align:top}#gPrint td:first-child{white-space:nowrap;width:20%}#gPrint td:last-child{text-align:right;white-space:nowrap;width:18%}
+#gPrint small{color:#444}#gPrint ul{margin:0;padding-left:14pt}#gPrint .tot td{font-weight:700;border-top:1pt solid #000}#gPrint .cols{display:grid;grid-template-columns:1fr 1fr;gap:16pt}}
 .gown{display:flex;align-items:center;gap:12px;margin-top:8px}.gown .gin{flex:1}.gown .glink{flex:none;padding:10px 4px;text-decoration:none;font-weight:700}
 .gopen{font-size:13px;color:var(--good);margin:8px 0 0;font-weight:600}.season>small{font-size:12px;color:var(--muted);line-height:1.45}.pl[disabled]{opacity:.5;cursor:default}
 #lines{width:100%;border-collapse:collapse;font-size:15px}#lines td{padding:12px 0;border-top:1px solid var(--line);vertical-align:top;line-height:1.45}#lines td:last-child{text-align:right;white-space:nowrap;padding-left:14px;font-weight:600;font-variant-numeric:tabular-nums}#lines td span{font-size:13px;color:var(--muted);font-weight:400}#lines .total td{border-top:2px solid var(--ink);font-weight:700;font-size:17px}
@@ -324,6 +340,8 @@ select.gin{appearance:none;-webkit-appearance:none;padding-right:30px;background
 </header>
 
 <section class="gcard" id="gcard" aria-labelledby="gH">
+  <div class="gresume" id="gResume" hidden><span>You have a plan saved on this phone.</span><button type="button" class="glink" data-wresume="1">Open my plan</button><button type="button" class="glink" data-wresume="0">Start new</button></div>
+  <button type="button" class="gback" data-wback hidden>‹ Back</button>
   <h2 id="gH"></h2>
   <div class="gbar" id="gbar" aria-hidden="true"></div>
 
@@ -356,20 +374,20 @@ select.gin{appearance:none;-webkit-appearance:none;padding-right:30px;background
   </div>
 
   <div data-step="2" hidden>
+    <table id="lines"></table>
+    <p class="gnote" style="margin-top:10px">Not right yet? Tap Back, change it, and come back here.</p>
     <p class="gq">Your name</p>
     <div class="gtitle"><button type="button" class="gtbtn" id="gTBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Title"><span id="gTTxt">Puan</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button><input type="hidden" id="gTitle" value="Puan"><input class="gin" id="gName" placeholder="Alia" autocomplete="name" aria-label="Your name"></div>
     <div class="gtpop" id="gTPop" role="listbox" aria-label="Title" hidden><p>Everyday</p><div><button type="button" role="option" data-wtitle="Puan">Puan</button><button type="button" role="option" data-wtitle="Encik">Encik</button><button type="button" role="option" data-wtitle="Cik">Cik</button><button type="button" role="option" data-wtitle="Tuan">Tuan</button><button type="button" role="option" data-wtitle="Mr">Mr</button><button type="button" role="option" data-wtitle="Mrs">Mrs</button><button type="button" role="option" data-wtitle="Ms">Ms</button></div><p>Haji and academic</p><div><button type="button" role="option" data-wtitle="Haji">Haji</button><button type="button" role="option" data-wtitle="Hajah">Hajah</button><button type="button" role="option" data-wtitle="Dr.">Dr.</button><button type="button" role="option" data-wtitle="Prof.">Prof.</button></div><p>Honours</p><div><button type="button" role="option" data-wtitle="Dato'">Dato'</button><button type="button" role="option" data-wtitle="Datuk">Datuk</button><button type="button" role="option" data-wtitle="Datin">Datin</button><button type="button" role="option" data-wtitle="Dato' Sri">Dato' Sri</button><button type="button" role="option" data-wtitle="Datuk Seri">Datuk Seri</button><button type="button" role="option" data-wtitle="Datin Seri">Datin Seri</button><button type="button" role="option" data-wtitle="Tan Sri">Tan Sri</button><button type="button" role="option" data-wtitle="Puan Sri">Puan Sri</button></div></div>
     <p class="gq">Anything we should know? <small>You can leave this empty.</small></p>
     <textarea class="gin" id="gMsg" rows="2" style="font-family:inherit" placeholder="Allergies, someone who cannot walk far, a place you must see"></textarea>
-    <p class="gq">Your plan</p>
-    <table id="lines"></table>
     <div class="paid" id="paid"></div>
-    <a class="gwa" id="wa" target="_blank" rel="noopener" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z"/></svg>Send to Jordan on WhatsApp</a>
-    <p class="gnote">This opens WhatsApp with your plan written out. Nothing is sent until you press send, and you pay nothing yet. We answer in Bahasa Melayu or English.</p>
+    <a id="wa" href="#" hidden></a>
+    <div class="gacts"><button type="button" class="gline" data-wcopy>Copy my plan link</button><button type="button" class="gline" data-wprint>Save as PDF</button></div>
+    <p class="gnote">The green button opens WhatsApp with a short message and a link to this plan. Nothing is sent until you press send, and you pay nothing yet. Your plan is also kept on this phone: open this page again to change it. We answer in Bahasa Melayu or English.</p>
     <div class="faq"><details><summary>What else should I know?</summary><ul id="terms"></ul></details></div>
   </div>
 
-  <div class="gfoot"><button type="button" class="back" data-wback>Back</button><button type="button" class="gnext" data-wnext>Next</button></div>
   <p class="gstepno" id="gNo"></p>
 </section>
 
@@ -379,10 +397,11 @@ select.gin{appearance:none;-webkit-appearance:none;padding-right:30px;background
 <p class="credits">Vehicle photos are examples of the model. Colour and year may differ. Photos, cropped: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hyundai_Staria_Lounge_US4_Creamy_White_%281%29.jpg">Staria by Damian B Oh</a>, <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hyundai_SOLATI_Front-Side.jpg">Solati by Ki hoon</a>, <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:2023_Hyundai_County_1.jpg">County by Benespit</a>, <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Hyundai_Universe_Space_Luxury_Front_Side.jpg">Universe coach by Ki hoon</a>, <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Places: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Front_view_of_the_Imperial_Throne_Hall_Geunjeongjeon_at_Gyeongbokgung_Palace_with_blue_sky_in_Seoul.jpg">Gyeongbokgung by Basile Morin</a>, <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Nami_island_winter.jpg">Nami Island by Nami Island</a> (both CC BY-SA 4.0), <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_road.jpg">Seongsan Ilchulbong by Yoo Chung</a> (CC BY-SA 3.0), <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Incheon_International_Airport_Terminal_1_Arrival_3.jpg">Incheon Airport by ノボホショコロトソ</a> (CC BY 4.0), Gamcheon by Bernard Gagnon.</p>
 <details class="pcred"><summary>Place photos and authors</summary><p id="gCred"></p></details>
 </div>
-<div class="bar"><div><p><strong id="barTotal"></strong><span id="barInfo"></span></p><button type="button" class="gnext" id="gBarNext" data-wnext>Next</button><a id="wa2" target="_blank" rel="noopener" href="#" hidden>WhatsApp</a></div></div>
+<div class="bar"><div><p><strong id="barTotal"></strong><span id="barInfo"></span></p><button type="button" class="gnext" id="gBarNext" data-wnext>Next</button><a id="wa2" target="_blank" rel="noopener" href="#" hidden>Send on WhatsApp</a></div></div>
+<div id="gPrint"></div>
 <script src="/season/spots.js"></script>
 <script src="/season/live.js?v=1"></script>
-<script src="/car/places.js?v=1"></script>
+<script src="/car/places.js?v=2"></script>
 <script>
 // ---------- Prices: KRW per vehicle, all included (driver lunch, tolls, parking, 10% VAT). Head-office preview: supplier cost, no margin. Edit here. ----------
 const FX = 316.85;         // KRW per MYR, 22 Dec 2026
@@ -536,11 +555,11 @@ const INFO = {
     plan:[['08:00','Seoul hotel pick-up'],['12:00','Lunch and prayer on the way'],['15:00','Arrive in Busan, one sight if time allows'],['18:00','Busan hotel']]},
   busan:{lead:'Ten hours around Busan: hillside villages, temples by the sea and beaches.',places:['Gamcheon Culture Village','Haeundae','Haedong Yonggungsa Temple','Jagalchi Market','Blueline Park','Gwangalli'],
     plan:[['09:00','Hotel pick-up'],['09:40','Gamcheon Culture Village'],['12:00','Halal lunch, prayer at the Busan mosque'],['14:00','Haedong Yonggungsa Temple'],['16:00','Blueline Park and Haeundae'],['19:00','Back at your hotel']]},
-  jeju:{lead:'Jeju city and the north coast, close to the airport.',places:['Yongduam Rock','Dongmun Market','Iho Tewoo beach','Mysterious Road','Hamdeok beach'],
+  jeju:{lead:'Jeju city and the north coast, close to the airport. Good for an arrival or departure day.',places:['Yongduam Rock','Yongyeon Pond','Dongmun Market','Iho Tewoo beach','Saryeoni Forest Trail','Hamdeok beach','Aewol cafe street','Mysterious Road'],
     plan:[['09:00','Hotel pick-up'],['09:30','Yongduam Rock and the coast road'],['12:00','Halal lunch, prayer'],['14:00','Hamdeok beach'],['16:30','Dongmun Market'],['19:00','Back at your hotel']]},
-  jejue:{lead:'The east of Jeju: the sunrise peak, folk village and the coast.',places:['Seongsan Ilchulbong','Seopjikoji','Seongeup Folk Village','Udo ferry port','Gimnyeong beach'],
+  jejue:{lead:'The east of Jeju: the sunrise peak, folk village and the coast.',places:['Seongsan Ilchulbong','Seopjikoji','Aqua Planet Jeju','Seongeup Folk Village','Sea-view cafe near Seopjikoji','Udo ferry port','Woljeongri beach cafes','Gimnyeong beach','Bijarim Forest','Sangumburi Crater'],
     plan:[['08:30','Hotel pick-up'],['10:00','Seongeup Folk Village'],['11:30','Seongsan Ilchulbong'],['13:00','Halal lunch, prayer'],['15:00','Seopjikoji'],['18:30','Back at your hotel']]},
-  jejus:{lead:'The south of Jeju: waterfalls, cliffs and tangerine farms.',places:['Cheonjeyeon Falls','Jungmun','Seogwipo Olle Market','Tangerine picking (Nov to Feb)'],
+  jejus:{lead:'The south and west of Jeju: tea fields, gardens, waterfalls and sea cliffs.',places:['Osulloc Tea Museum','Camellia Hill','Yongmeori Coast','Cheonjeyeon Falls','Jusangjeolli Cliff','Sanbangsan','Jungmun','Jeongbang Falls','Seogwipo Olle Market','Saebyeol Oreum','Hyeopjae beach','Tangerine picking (Nov to Feb)'],
     plan:[['08:30','Hotel pick-up'],['10:00','Cheonjeyeon Falls'],['12:00','Halal lunch in Jungmun, prayer'],['14:00','Tangerine farm or the coast'],['16:00','Seogwipo Olle Market'],['18:30','Back at your hotel']]}};
 const IMG = {seoul:TRIPS[0].img,seoulh:TRIPS[0].img,icn:TRIPS[1].img,icnd:TRIPS[1].img,gmp:TRIPS[1].img,gmpd:TRIPS[1].img,nami:TRIPS[2].img,jeju:TRIPS[3].img,jejue:TRIPS[3].img,jejus:TRIPS[3].img,busan:TRIPS[4].img};
 const item = ([g,svc,ref]) => (svc==='transfer'?ROUTES[g]:DEST[g]).find(x=>x.id===ref);
@@ -882,7 +901,7 @@ window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data??{});
 
 // ---------- Step-by-step booking, 3 steps. Prices and the WhatsApp message come from the script above. ----------
-const G_STEPS = ['Your trip','Your days','Send your plan'];
+const G_STEPS = ['Your trip','Your days','Your plan'];
 // Hotel search: our partner hotels first, then free place search (Photon, OpenStreetMap data) inside the chosen region only
 const G_BOX = {seoul:'126.60,37.35,127.25,37.75', busan:'128.75,34.95,129.35,35.40', jeju:'126.10,33.15,127.00,33.60'};
 const G_AT = {seoul:[37.56,126.98], busan:[35.16,129.06], jeju:[33.50,126.53]};
@@ -919,6 +938,9 @@ const gShown = (p,k) => !p.fest||gFest(p.fest,k);                      // a fest
 const gShut = (p,k) => p.ski&&gSki(p.ski,k).st==='no';                 // a ski part stays in the list but cannot be picked
 const gPlaces = (I,k) => (I.places||[]).filter(p=>gInMonths(p,k)&&!((I.skiPlace||{})[p]&&gSki(I.skiPlace[p],k).st==='no'));
 const gPart = d => { const P=G_PARTS[d.ref]; return P?P[d.part||0]:Object.assign({t:(gItem(d)||{}).label,z:G_Z[d.ref]},INFO[d.ref]||{}); };
+const G_NAME = {jeju:'Jeju city · north coast', jejue:'East Jeju', jejus:'South · West Jeju'};   // shown names; the message keeps the rate-table names
+const G_CAT = {sight:'Sights', nature:'Nature', fun:'Family', cafe:'Cafes', shop:'Markets'};
+const gTitleOf = d => G_PARTS[d.ref]?gPart(d).t:(G_NAME[d.ref]||gItem(d).label);
 const W = {step:0, mode:'one', n:3, regions:['seoul'], days:[], open:0, sug:null, cal:{open:true, picking:false, nodate:false, ym:null}};
 const gNewDay = (kind,g,ref) => ({kind, region:g, svc:kind==='air'?'transfer':'charter', ref:ref||(kind==='air'?ROUTES[g][0].id:DEST[g][0].id), air:false, van:false, place:'', flight:'', go:'', stn:'', places:[], mine:[], more:false, custom:false});
 function gShape(){
@@ -938,7 +960,7 @@ function gSync(){ W.days.forEach((d,k)=>{ if(d.kind!=='tour'||!G_PARTS[d.ref]) r
 const gIso = k => { const t=new Date(S.start+'T00:00:00'); t.setDate(t.getDate()+k); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); };
 const gDate = k => S.start ? new Date(gIso(k)+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : 'Day '+(k+1);
 dayLabel = function(i){ const d=S.days[i], k=d&&d.off!=null?d.off:i; return 'Day '+(i+1)+(S.start?' · '+gDate(k):''); };
-const gLines = () => { let i=0; $('lines').querySelectorAll('tr:not(.total)').forEach(tr=>{ const d=S.days[i++]; if(!d||d.svc!=='charter') return; const sp=tr.querySelector('span'); if(sp) sp.innerHTML=esc(G_PARTS[d.ref]?gPart(d).t:gItem(d).label)+(d.air?' · airport or station':'')+(d.van?' · luggage van':'')+(d.places.length?'<br>'+esc(d.places.join(' > ')):''); }); };
+const gLines = () => { let i=0; $('lines').querySelectorAll('tr:not(.total)').forEach(tr=>{ const d=S.days[i++]; if(!d) return; const r=price(d,chosen()), td=tr.querySelectorAll('td'); if(td.length>1){ td[td.length-1].textContent=r.amt==null?'On request':rm(r.amt); if(S.start&&td[0].firstChild&&td[0].firstChild.nodeType===3) td[0].firstChild.textContent=gDate(d.off); } if(d.svc!=='charter') return; const sp=tr.querySelector('span'); if(sp) sp.innerHTML=esc(gTitleOf(d))+(d.air?' · airport or station':'')+(d.van?' · luggage van':'')+(d.places.length?'<br>'+esc(d.places.join(' > ')):''); }); };
 const gBase = summary;
 summary = function(){
   const L=gBase().split('\n'); let i=0;
@@ -976,20 +998,24 @@ function gEditor(d,k){
     const G=gGroups(d.region), gi=Math.max(0,G.findIndex(q=>q.items.some(x=>x.id===d.ref))), mine=G[gi], it=gItem(d), I=gPart(d), many2=G.length>1;
     const parts=q=>q.items.flatMap(x=>(G_PARTS[x.id]||[{t:x.label,s:x.label}]).map((p,i)=>Object.assign({ref:x.id,i},p))).filter(p=>gShown(p,k)), amt=q=>q.amt==null?'On request':rm(q.amt);
     const name=q=>parts(q).filter(p=>!gShut(p,k)).map(p=>p.s||p.t).join(' · ')||parts(q).map(p=>p.s||p.t).join(' · ');
-    if(!d.custom||!many2){
+    const one=!many2&&parts(mine).length>1;
+    if(one){
+      h+='<p class="gq">Which area? <small>Same price for each area: '+amt(mine)+' for the whole vehicle, 10 hours. One area a day.</small></p><div class="pills col">'+parts(mine).map(p=>`<button type="button" class="pl zn" data-wpart="${p.ref},${p.i}" aria-pressed="${d.ref===p.ref&&(d.part||0)===p.i}"><span><b>${G_NAME[p.ref]||p.t}</b>${((INFO[p.ref]||{}).places||[]).slice(0,4).map(x=>x.replace(/ \(.*\)$/,'')).join(' · ')}</span></button>`).join('')+'</div>';
+    } else if(!d.custom||!many2){
       h+='<p class="gq">Which zone? <small>One price per zone for the whole vehicle'+(it&&it.half?', 5 hours':', 10 hours')+'.</small></p><div class="pills col">'+G.map((q,i)=>{ const P=parts(q), o=P.find(p=>!gShut(p,k)), t=o||P[0];
         return `<button type="button" class="pl zn" data-wpart="${t.ref},${t.i}" aria-pressed="${i===gi}" ${o?'':'disabled'}><span><b>Zone ${String.fromCharCode(65+i)}</b>${name(q)}</span><small>${o?amt(q):'Closed on your date'}</small></button>`; }).join('')+'</div>';
     } else h+=`<p class="gq">Your zone</p><div class="zone1"><span>Zone ${String.fromCharCode(65+gi)} · ${name(mine)}<small>${amt(mine)} for the whole vehicle</small></span><button type="button" class="glink" data-wcustom="0">Change zone</button></div>`;
-    const PP=parts(mine); if(PP.length>1) h+='<p class="gq">Where exactly? <small>Same price. Each one is a full day.</small></p><div class="pills">'+PP.map(p=>`<button type="button" class="pl" data-wpart="${p.ref},${p.i}" aria-pressed="${d.ref===p.ref&&(d.part||0)===p.i}" ${gShut(p,k)?'disabled':''}>${p.t}${gShut(p,k)?'<small>Closed on your date</small>':p.fest?'<small>'+gFmt(LIVE.fest[p.fest].from)+' to '+gFmt(LIVE.fest[p.fest].to)+'</small>':''}</button>`).join('')+'</div>';
+    const PP=parts(mine); if(PP.length>1&&!one) h+='<p class="gq">Where exactly? <small>Same price. Each one is a full day.</small></p><div class="pills">'+PP.map(p=>`<button type="button" class="pl" data-wpart="${p.ref},${p.i}" aria-pressed="${d.ref===p.ref&&(d.part||0)===p.i}" ${gShut(p,k)?'disabled':''}>${p.t}${gShut(p,k)?'<small>Closed on your date</small>':p.fest?'<small>'+gFmt(LIVE.fest[p.fest].from)+' to '+gFmt(LIVE.fest[p.fest].to)+'</small>':''}</button>`).join('')+'</div>';
     const ski=I.ski||Object.values(I.skiPlace||{})[0], sk=ski&&gSki(ski,k);
     h+=`<p class="gnote">${I.lead||''}${I.tip?' '+I.tip:''} <button type="button" class="glink" data-open="${[d.region,'charter',d.ref].join(',')}">Prices by vehicle and an example day</button></p>`
       +(sk?`<p class="${sk.st==='yes'?'gopen':'gwarn'}">${ski==='yongpyong'?'Yongpyong ski resort: ':''}${sk.txt}</p>`:'');
     // Places with a photo and one line. Tap to add (12/29 07:42 MOON)
-    const all=gPlaces(I,k), max=d.ref==='seoul'||d.ref==='seoulh'?4:3, list=d.more?all:all.slice(0,6), own=all.filter(p=>!d.places.includes(p)), near=gNear(d).filter(p=>!d.places.includes(p));
-    h+='<p class="gq">Places you want to see <small>Tap to add. You can skip this, and we plan the day with you on WhatsApp.</small></p>'
+    const all=gPlaces(I,k), max=d.ref==='seoul'||d.ref==='seoulh'?4:3, PL=window.PLACES||{}, cats=[...new Set(all.map(p=>(PL[p]||{}).c).filter(Boolean))], cat=all.length>8&&cats.includes(d.cat)?d.cat:'', list=cat?all.filter(p=>(PL[p]||{}).c===cat):all, own=all.filter(p=>!d.places.includes(p)), near=gNear(d).filter(p=>!d.places.includes(p));
+    h+='<p class="gq">Places you want to see <small>Tap the ones you like. You can skip this and plan the day with us on WhatsApp.</small></p>'
       +(d.places.length?`<ol class="plist" data-k="${k}">`+d.places.map((p,i)=>`<li data-p="${esc(p)}"><button type="button" data-grip aria-label="Move ${esc(p)}">≡</button><i>${i+1}</i><span>${esc(p)}</span><button type="button" data-wdel="${i}" aria-label="Remove ${esc(p)}">×</button></li>`).join('')+'</ol>'+(d.places.length>1?'<p class="gnote" style="margin:0 0 10px">Drag ≡ to change the order.</p>':''):'')
-      +'<div class="pcs">'+list.map(p=>{ const q=(window.PLACES||{})[p]||{}, on=d.places.includes(p); return `<button type="button" class="pc" data-wtog="${esc(p)}" aria-pressed="${on}">${q.u?`<img src="${q.u}" alt="" loading="lazy" width="96" height="72" onerror="gRetry(this)">`:''}<span><b>${esc(p.replace(/ \(.*\)$/,''))}</b><small>${esc(q.d||'')}</small></span><em>${on?'Added':'+ Add'}</em></button>`; }).join('')+'</div>'
-      +(all.length>6&&!d.more?`<p style="margin:10px 0 0"><button type="button" class="glink" data-wmore>Show all ${all.length} places</button></p>`:'')
+      +(all.length>8&&cats.length>1?'<div class="cats" role="group" aria-label="Kind of place">'+[['','All '+all.length]].concat(Object.keys(G_CAT).filter(c=>cats.includes(c)).map(c=>[c,G_CAT[c]])).map(([c,t])=>`<button type="button" data-wcat="${c}" aria-pressed="${cat===c}">${t}</button>`).join('')+'</div>':'')
+      +`<div class="pcs" data-keep="pc${k}">`+list.map(p=>{ const q=PL[p]||{}, on=d.places.includes(p), nm=p.replace(/ \(.*\)$/,''); return `<button type="button" class="pc" data-wtog="${esc(p)}" aria-pressed="${on}">${q.u?`<img src="${q.u}" alt="" loading="lazy" width="150" height="94" onerror="gRetry(this)">`:`<i aria-hidden="true">${esc(nm[0])}</i>`}<b>${esc(nm)}</b><small>${esc(q.d||'')}</small><em>${on?'✓ Added':'+ Add'}</em></button>`; }).join('')+'</div>'
+      +(list.length>2?'<p class="gnote" style="margin:0">Swipe sideways to see all '+list.length+'.</p>':'')
       +(all.length>1&&!d.places.length?'<p style="margin:10px 0 0"><button type="button" class="glink" data-wsuggest>Use our suggested day</button></p>':'')
       +`<div class="gown"><input class="gin" id="gOwn${k}" data-wown="${k}" maxlength="60" placeholder="Somewhere else? Type the place" aria-label="Another place you want to see" autocomplete="off"><button type="button" class="glink" data-wownadd="${k}">+ Add</button></div>`;
     const picks=gSeason(d,k).filter(s=>!d.places.includes(s.name_en));
@@ -1054,17 +1080,27 @@ function gRender(){
   $('gReg').innerHTML=Object.keys(REGION).map(g=>gPill('data-wregion',g,W.regions.includes(g),REGION[g])).join('');
   gVehicles();
   if(W.step===1&&!gRender.soft) $('gDays').innerHTML=W.days.map((d,k)=>{ const open=k===W.open||W.days.length===1, it=d.kind==='air'||d.kind==='tour'?gItem(d):null;
-      return `<div class="gday ${open?'open':''}" data-day="${k}"><button type="button" data-wopen="${k}" aria-expanded="${open}"><span><b>${gDate(k)}</b>${d.kind==='none'?'No car this day':it?(d.kind==='tour'&&G_PARTS[d.ref]?gPart(d).t:it.label)+(d.svc==='charter'&&d.air?' + airport':''):'Choose what you need'}</span><em>${it?gAmt(d):''}</em></button>${open?gEditor(d,k):''}</div>`; }).join('');
+      return `<div class="gday ${open?'open':''}" data-day="${k}"><button type="button" data-wopen="${k}" aria-expanded="${open}"><span><b>${gDate(k)}</b>${d.kind==='none'?'No car this day':it?(d.kind==='tour'?gTitleOf(d):it.label)+(d.svc==='charter'&&d.air?' + airport':''):'Choose what you need'}</span><em>${it?gAmt(d):''}</em></button>${open?gEditor(d,k):''}</div>`; }).join('');
   gRender.soft=false;
   gService();
-  document.querySelectorAll('[data-wback]').forEach(b=>b.disabled=W.step===0);
+  document.querySelectorAll('[data-wback]').forEach(b=>b.hidden=W.step===0);
   document.querySelectorAll('[data-wnext]').forEach(b=>{ b.disabled=!gOK(); b.hidden=W.step===last; b.textContent=W.step===last-1?'See my plan':'Next'; });
   $('wa2').hidden=W.step!==last;
+  const miss=W.step===1?W.days.findIndex(d=>!d.kind):-1; if(miss>=0) $('barInfo').textContent='Choose what you need on '+gDate(miss);
+  if(W.step>0&&!$('gResume').hidden){ $('gResume').hidden=true; gReady=true; }
   if(!S.days.length){ const v=chosen()||'staria', g=W.regions[0]||'seoul', a=DEST[g][0].p[v]; $('barTotal').textContent=a==null?'Price on request':'From '+rm(a); $('barInfo').textContent=VEH.find(x=>x.id===v).name+' · '+REGION[g]+' day'; }
 }
 const kBase = render;
 render = function(){ kBase(); gLines(); gRender(); };
 const gGo = () => { gSync(); norm(); render(); };
+// After a tap the page is drawn again. Keep what was tapped under the finger; put a day that was opened at the top.
+const gKey = b => { const a=[...b.attributes].find(x=>x.name.startsWith('data-w')), box=b.closest('[data-day]'); return a?(box?`[data-day="${box.dataset.day}"] `:'')+`[${a.name}="${a.value.replace(/["\\]/g,'\\$&')}"]`:''; };
+const gKeep = () => { const o={}; document.querySelectorAll('[data-keep]').forEach(el=>o[el.dataset.keep]=el.scrollLeft); return o; };
+function gSettle(el0,key,y0,keep,opened){
+  document.querySelectorAll('[data-keep]').forEach(el=>{ if(keep[el.dataset.keep]) el.scrollLeft=keep[el.dataset.keep]; });
+  if(opened!=null){ const el=document.querySelector(`.gday[data-day="${opened}"]`); if(el) window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-8); return; }
+  const el=el0.isConnected?el0:key&&document.querySelector(key); if(el) window.scrollBy(0,el.getBoundingClientRect().top-y0);
+}
 const gTop = () => $('gcard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||b.disabled) return; const D=b.dataset, box=b.closest('[data-day]'), k=box?+box.dataset.day:W.open, d=W.days[k];
@@ -1081,8 +1117,11 @@ document.addEventListener('click',e=>{
   else if(D.wreg){ Object.assign(d,gNewDay(d.kind,D.wreg),{touched:true}); }
   else if(D.wref||D.wpart){ const [r,pi]=(D.wpart||D.wref).split(','); if(D.wpart||d.ref!==r) d.part=+(pi||0); d.ref=r; d.touched=true; if(d.kind==='tour'){ d.custom=true; d.more=false; const ok=new Set([...(gPart(d).places||[]),...d.mine,...gNear(d),...gSeason(d,k).map(s=>s.name_en)]); d.places=d.places.filter(p=>ok.has(p)); } }
   else if(D.wcustom){ d.custom=D.wcustom==='1'; }
+  else if('wcat' in D){ d.cat=D.wcat; }
+  else if(D.wresume){ $('gResume').hidden=true; gReady=true; if(D.wresume==='1'&&gLoad(gSaved.p)){ $('gName').value=gSaved.n||''; if(gSaved.t){ $('gTitle').value=gSaved.t; $('gTTxt').textContent=gSaved.t; } $('gMsg').value=gSaved.m||''; gGo(); return gTop(); } try{ localStorage.removeItem('arbaCarPlan'); }catch(e){} return; }
+  else if(b.hasAttribute('data-wcopy')){ return gCopy(b); }
+  else if(b.hasAttribute('data-wprint')){ return gPrintPlan(); }
   else if(D.wtog){ const i=d.places.indexOf(D.wtog); i<0?d.places.push(D.wtog):d.places.splice(i,1); d.custom=true; }
-  else if(b.hasAttribute('data-wmore')){ d.more=true; }
   else if(D.wownadd!=null&&D.wownadd!==''){ gOwn(+D.wownadd); }
   else if(b.id==='gTBtn'){ gTitles(b.getAttribute('aria-expanded')!=='true'); return; }
   else if(D.wtitle){ $('gTitle').value=D.wtitle; $('gTTxt').textContent=D.wtitle; gTitles(false); $('gTBtn').focus(); links(); return; }
@@ -1092,10 +1131,11 @@ document.addEventListener('click',e=>{
   else if(D.wen){ S.driver=D.wen; }
   else if(D.wpick!=null&&D.wpick!==''){ const s=W.sug[+D.wpick]; d.place=s; W.days.forEach(x=>{ if(x!==d&&x.region===d.region&&!x.place) x.place=s; }); }
   else return;
-  gGo();
+  const key=gKey(b), y0=b.getBoundingClientRect().top, keep=gKeep(), opened=D.wopen!=null&&D.wopen!==''&&W.open===+D.wopen?W.open:D.wn&&+D.wn>0?W.open:null;
+  gGo(); gSettle(b,key,y0,keep,opened);
 });
 document.addEventListener('change',e=>{ const el=e.target, box=el.closest('[data-day]'); if(!box) return; const d=W.days[+box.dataset.day];
-  if(el.hasAttribute('data-wair')){ d.air=el.checked; if(!d.air) d.flight=''; gGo(); }
+  if(el.hasAttribute('data-wair')){ d.air=el.checked; if(!d.air) d.flight=''; const key=gKey(el), y0=el.getBoundingClientRect().top, keep=gKeep(); gGo(); gSettle(el,key,y0,keep,null); }
   else if(el.dataset.wgo!=null){ d.go=el.value; gRender.soft=true; gGo(); } });
 // A place the guest types. Characters that divide the WhatsApp message are taken out.
 function gOwn(k){ const d=W.days[k], v=$('gOwn'+k).value.replace(/[|>₩\n]/g,' ').replace(/\s+/g,' ').trim().slice(0,60); if(!v) return; if(!d.places.includes(v)) d.places.push(v); if(!d.mine.includes(v)) d.mine.push(v); d.custom=true; }
@@ -1103,7 +1143,7 @@ function gTitles(open){ $('gTPop').hidden=!open; $('gTBtn').setAttribute('aria-e
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.wown!=null){ e.preventDefault(); gOwn(+e.target.dataset.wown); gGo(); } if(e.key==='Escape'&&!$('gTPop').hidden){ gTitles(false); $('gTBtn').focus(); } });
 $('gCred').innerHTML=Object.entries(window.PLACES||{}).filter(([,q])=>q.u).map(([n,q])=>`<a target="_blank" rel="noopener" href="${q.p}">${esc(n)}</a> by ${esc(q.by)} (${q.lic})`).join(', ')+'. Photos are cropped.';
 // Commons slows down when many photos load at once: try twice more, then show the words alone.
-function gRetry(im){ const n=+(im.dataset.n||0); if(n>=2) return im.remove(); im.dataset.n=n+1; const u=im.src; setTimeout(()=>{ im.removeAttribute('src'); im.src=u; },1500*(n+1)); }
+function gRetry(im){ const n=+(im.dataset.n||0); if(n>=2){ const i=document.createElement('i'); i.textContent=(im.nextElementSibling||{}).textContent?im.nextElementSibling.textContent[0]:''; return im.replaceWith(i); } im.dataset.n=n+1; const u=im.src; setTimeout(()=>{ im.removeAttribute('src'); im.src=u; },1500*(n+1)); }
 let gTimer=0, gSeq=0;
 document.addEventListener('input',e=>{ const el=e.target;
   if(el.id==='gName'||el.id==='gMsg'||el.id==='gTitle') return links();
@@ -1125,7 +1165,66 @@ document.addEventListener('pointerdown',e=>{ const h=e.target.closest&&e.target.
 document.addEventListener('pointermove',e=>{ if(!gDrag) return; for(const s of gDrag.ul.children){ if(s===gDrag.li) continue; const r=s.getBoundingClientRect(); if(e.clientY>r.top&&e.clientY<r.bottom){ gDrag.ul.insertBefore(gDrag.li,e.clientY<r.top+r.height/2?s:s.nextSibling); break; } } });
 const gDrop=()=>{ if(!gDrag) return; W.days[+gDrag.ul.dataset.k].places=[...gDrag.ul.children].map(x=>x.dataset.p); gDrag=null; gGo(); };
 document.addEventListener('pointerup',gDrop); document.addEventListener('pointercancel',gDrop);
-S.days=[]; gShape(); norm(); render();
+
+// ----- The plan as a short link. Places are written as their number in car/places.js (new places go at the end of that file).
+// The link is kept after '#', so it is not sent to the web server. Names and notes are not in it.
+const G_R = {seoul:'s',busan:'b',jeju:'j'}, G_RR = {s:'seoul',b:'busan',j:'jeju'}, G_LUG = ['l','m','c','s','w','sl','sm','sc'];
+const gEnc = s => encodeURIComponent(s).replace(/[!'()*~]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+function gPack(){ const K=Object.keys(window.PLACES||{});
+  return ['1',(S.start||'').replace(/-/g,''),S.party.a,S.party.c,S.party.i,S.vehicle||'auto',S.staria||'',S.driver,G_LUG.map(k=>S.lug[k]||0).join('.').replace(/(\.0)+$/,'')].join(',')+';'
+    +W.days.map(d=>d.kind==='air'||d.kind==='tour'?[d.kind[0],G_R[d.region],d.ref,d.part||0,d.air?1:0,d.van?1:0,gEnc(d.stn||''),(d.go||'').replace(':',''),gEnc(d.place||''),gEnc(d.flight||''),d.places.length?'p'+d.places.map(p=>{ const i=K.indexOf(p); return i<0?'x'+gEnc(p):i; }).join('!'):''].join(',').replace(/(,0?)+$/,''):'n'+(G_R[d.region]||'s')).join(';')+';z'; }
+function gLoad(str){ try{
+  const K=Object.keys(window.PLACES||{}), A=decodeURIComponent(str).split(';'), H=A[0].split(','); if(H[0]!=='1'||A[A.length-1]!=='z') return false;
+  const days=A.slice(1,-1).map(x=>{ if(x[0]==='n') return Object.assign(gNewDay('tour',G_RR[x[1]]||'seoul'),{kind:'none',touched:true});
+    const F=x.split(','), kind=F[0]==='a'?'air':'tour', g=G_RR[F[1]], ref=F[2]; if(!g||!(kind==='air'?ROUTES:DEST)[g].some(q=>q.id===ref)) throw 0;
+    const d=gNewDay(kind,g,ref), mine=[]; d.part=+F[3]||0; for(let i=4;i<11;i++) F[i]=F[i]||''; if(G_PARTS[ref]&&!G_PARTS[ref][d.part]) d.part=0;
+    return Object.assign(d,{air:F[4]==='1',van:F[5]==='1',stn:decodeURIComponent(F[6]||''),go:F[7]?F[7].slice(0,2)+':'+F[7].slice(2):'',place:decodeURIComponent(F[8]||''),flight:decodeURIComponent(F[9]||''),
+      places:(F[10]?F[10].slice(1).split('!'):[]).map(p=>{ if(p[0]==='x'){ const t=decodeURIComponent(p.slice(1)).replace(/[|>₩\n]/g,' ').slice(0,60); mine.push(t); return t; } return K[+p]; }).filter(Boolean),mine,touched:true,custom:true}); });
+  if(!days.length||days.length>14) return false;
+  const P=[H[2],H[3],H[4]].map(n=>Math.max(0,Math.min(60,+n||0))), lug=(H[8]||'').split('.');
+  S.start=/^\d{8}$/.test(H[1])?H[1].slice(0,4)+'-'+H[1].slice(4,6)+'-'+H[1].slice(6):''; S.party={a:P[0],c:P[1],i:P[2]};
+  S.vehicle=VEH.some(v=>v.id===H[5])?H[5]:'auto'; if(H[6]) S.staria=H[6]; S.driver=H[7]==='en'?'en':'kr'; G_LUG.forEach((k,i)=>S.lug[k]=Math.max(0,Math.min(60,+lug[i]||0)));
+  W.days=days; W.n=days.length; W.mode=days.length>1?'range':'one'; W.regions=Object.keys(REGION).filter(g=>days.some(d=>d.region===g)); W.open=0; W.step=2;
+  Object.assign(W.cal,{open:false,picking:false,nodate:!S.start}); gSync(); return true; }catch(e){ return false; } }
+const gLink = () => location.origin+location.pathname+'#p='+gPack();
+let gReady=false, gSaved=null;
+function gSave(){ if(!gReady||!S.days.length) return; try{ localStorage.setItem('arbaCarPlan',JSON.stringify({p:gPack(),n:$('gName').value,t:$('gTitle').value,m:$('gMsg').value,at:Date.now()})); }catch(e){} }
+// ----- WhatsApp: a short message a person can read, with the link to the whole plan
+const gDay = k => new Date(gIso(k)+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const gWho = () => { const cur=chosen(); return [pax()+' people', cur?VEH.find(v=>v.id===cur).name:'vehicle to be advised', S.driver==='kr'?'Korean-speaking driver':onboard(cur)?'English-speaking guide':'English-speaking driver-guide']; };
+function gShort(){
+  const t=tripTotal(chosen()), nm=$('gName').value.trim(), msg=$('gMsg').value.trim().replace(/\s+/g,' '), n=W.days.length;
+  const L=['Hi Jordan, this is my Korea car plan.','',(nm?'*'+$('gTitle').value+' '+nm+'*\n':'')+gWho().join(' · ')];
+  if(S.start) L.push(gDay(0)+(n>1?' to '+gDay(n-1):'')+' '+gIso(n-1).slice(0,4)+(n>1?' · '+n+' days':''));
+  L.push('');
+  W.days.forEach((d,k)=>{ if(d.kind!=='air'&&d.kind!=='tour') return; L.push((S.start?gDay(k):'Day '+(k+1))+': '+(d.kind==='tour'?gTitleOf(d):gItem(d).label)+(d.kind==='tour'&&d.air?' + airport':'')+(d.van?' + luggage van':'')); });
+  L.push('','*Total '+rm(t.sum)+'* ('+won(t.sum)+')'+(t.open?' + '+t.open+' on request':''));
+  if(msg) L.push('Note: '+msg);
+  L.push('','My full plan:',gLink());
+  return L.join('\n');
+}
+const gLinks0 = links;
+links = function(){ gLinks0(); const u='https://wa.me/'+WA+'?text='+encodeURIComponent(gShort()); $('wa').href=u; $('wa2').href=u; gSave(); };
+function gCopy(b){ const u=gLink(), done=()=>{ const t=b.textContent; b.textContent='Link copied'; setTimeout(()=>b.textContent=t,2000); };
+  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(done).catch(()=>{ const i=document.createElement('input'); i.value=u; document.body.appendChild(i); i.select(); try{ document.execCommand('copy'); done(); }catch(e){ prompt('Copy this link',u); } i.remove(); }); }
+function gPrintPlan(){
+  const t=tripTotal(chosen()), nm=$('gName').value.trim(), msg=$('gMsg').value.trim(), P=S.party, n=W.days.length;
+  const rows=W.days.map((d,k)=>{ if(d.kind!=='air'&&d.kind!=='tour') return ''; const r=price(d,chosen()), tour=d.kind==='tour';
+    const more=[tour&&d.places.length?d.places.map(p=>p.replace(/ \(.*\)$/,'')).join(', '):'', tour?'Pick-up '+startOf(d):'', d.place?'Hotel: '+d.place:'', d.flight?'Flight or train: '+d.flight:''].filter(Boolean);
+    return `<tr><td>${S.start?gDate(k):'Day '+(k+1)}</td><td><b>${esc(tour?gTitleOf(d):gItem(d).label)}${tour&&d.air?' + airport or station':''}${d.van?' + luggage van':''}</b>${more.length?'<br><small>'+more.map(esc).join('<br>')+'</small>':''}</td><td>${r.amt==null?'On request':rm(r.amt)}</td></tr>`; }).join('');
+  $('gPrint').innerHTML=`<h1>Korea private car plan</h1><p>ARBA Travel Korea · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</p>`
+    +`<p>${nm?'<b>'+esc($('gTitle').value+' '+nm)+'</b> · ':''}${gWho().map(esc).join(' · ')} <small>(${P.a} adults, ${P.c} children, ${P.i} infants)</small>${S.start?'<br>'+gDate(0)+(n>1?' to '+gDate(n-1):'')+' '+gIso(n-1).slice(0,4):''}</p>`
+    +`<table>${rows}<tr class="tot"><td>Total</td><td>${t.open?t.open+' part on request':''}</td><td>${rm(t.sum)}<br><small>${won(t.sum)}</small></td></tr></table>`
+    +(msg?'<p style="margin-top:8pt">Note: '+esc(msg)+'</p>':'')+'<div class="cols">'+$('paid').innerHTML.replace(/<h3>/g,'<div><h2>').replace(/<\/ul>/g,'</ul></div>').replace(/<\/h3>/g,'</h2>')+'</div>'
+    +`<p style="margin-top:12pt"><small>${esc($('fine').textContent)} This is your plan, not a booking yet. We confirm the price and the vehicle on WhatsApp.<br>Open or change this plan: ${esc(gLink())}</small></p>`;
+  window.print();
+}
+S.days=[]; gShape();
+const gHash=(location.hash.match(/[#&]p=([^&]+)/)||[])[1];
+try{ gSaved=JSON.parse(localStorage.getItem('arbaCarPlan')||'null'); }catch(e){}
+if(gHash&&gLoad(gHash)){ history.replaceState(null,'',location.pathname+location.search); gReady=true; }
+else if(gSaved&&gSaved.p&&Date.now()-gSaved.at<30*864e5) $('gResume').hidden=false; else gReady=true;
+norm(); render();
 </script>
 </body>
 </html>

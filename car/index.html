@@ -462,11 +462,11 @@ const INFO = {
     plan:[['08:00','Seoul hotel pick-up'],['12:00','Lunch and prayer on the way'],['15:00','Arrive in Busan, one sight if time allows'],['18:00','Busan hotel']]},
   busan:{lead:'Ten hours around Busan: hillside villages, temples by the sea and beaches.',places:['Gamcheon Culture Village','Haeundae','Haedong Yonggungsa Temple','Jagalchi Market','Blueline Park','Gwangalli'],
     plan:[['09:00','Hotel pick-up'],['09:40','Gamcheon Culture Village'],['12:00','Halal lunch, prayer at the Busan mosque'],['14:00','Haedong Yonggungsa Temple'],['16:00','Blueline Park and Haeundae'],['19:00','Back at your hotel']]},
-  jeju:{lead:'Jeju city and the north coast, close to the airport.',places:['Yongduam Rock','Dongmun Market','Iho Tewoo beach','Mysterious Road','Hamdeok beach'],
+  jeju:{lead:'Jeju city and the north coast, close to the airport. Good for an arrival or departure day.',places:['Yongduam Rock','Yongyeon Pond','Dongmun Market','Iho Tewoo beach','Saryeoni Forest Trail','Hamdeok beach','Aewol cafe street','Mysterious Road'],
     plan:[['09:00','Hotel pick-up'],['09:30','Yongduam Rock and the coast road'],['12:00','Halal lunch, prayer'],['14:00','Hamdeok beach'],['16:30','Dongmun Market'],['19:00','Back at your hotel']]},
-  jejue:{lead:'The east of Jeju: the sunrise peak, folk village and the coast.',places:['Seongsan Ilchulbong','Seopjikoji','Seongeup Folk Village','Udo ferry port','Gimnyeong beach'],
+  jejue:{lead:'The east of Jeju: the sunrise peak, folk village and the coast.',places:['Seongsan Ilchulbong','Seopjikoji','Aqua Planet Jeju','Seongeup Folk Village','Sea-view cafe near Seopjikoji','Udo ferry port','Woljeongri beach cafes','Gimnyeong beach','Bijarim Forest','Sangumburi Crater'],
     plan:[['08:30','Hotel pick-up'],['10:00','Seongeup Folk Village'],['11:30','Seongsan Ilchulbong'],['13:00','Halal lunch, prayer'],['15:00','Seopjikoji'],['18:30','Back at your hotel']]},
-  jejus:{lead:'The south of Jeju: waterfalls, cliffs and tangerine farms.',places:['Cheonjeyeon Falls','Jungmun','Seogwipo Olle Market','Tangerine picking (Nov to Feb)'],
+  jejus:{lead:'The south and west of Jeju: tea fields, gardens, waterfalls and sea cliffs.',places:['Osulloc Tea Museum','Camellia Hill','Yongmeori Coast','Cheonjeyeon Falls','Jusangjeolli Cliff','Sanbangsan','Jungmun','Jeongbang Falls','Seogwipo Olle Market','Saebyeol Oreum','Hyeopjae beach','Tangerine picking (Nov to Feb)'],
     plan:[['08:30','Hotel pick-up'],['10:00','Cheonjeyeon Falls'],['12:00','Halal lunch in Jungmun, prayer'],['14:00','Tangerine farm or the coast'],['16:00','Seogwipo Olle Market'],['18:30','Back at your hotel']]}};
 const IMG = {seoul:TRIPS[0].img,seoulh:TRIPS[0].img,icn:TRIPS[1].img,icnd:TRIPS[1].img,gmp:TRIPS[1].img,gmpd:TRIPS[1].img,nami:TRIPS[2].img,jeju:TRIPS[3].img,jejue:TRIPS[3].img,jejus:TRIPS[3].img,busan:TRIPS[4].img};
 const item = ([g,svc,ref]) => (svc==='transfer'?ROUTES[g]:DEST[g]).find(x=>x.id===ref);
