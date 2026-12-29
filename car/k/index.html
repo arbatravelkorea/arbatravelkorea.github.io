@@ -889,7 +889,7 @@ function render(){
   // A name sign: on the one-way rides that have one (big vehicles at Incheon meet at the bus parking instead), and when a Staria picks the group up on arrival in Seoul or Busan.
   // Solati, County and coach have no name sign (12/29 01:34 MOON). Jeju is not promised until the Jeju supplier confirms it: the Jeju one-way ride has no sign either
   const meet=T1.some(d=>{ const R=ride(d.ref); return listOf(d).find(x=>x.id===d.ref).sign&&R&&!R.v; })||(cur==='staria'&&AD.some(d=>arrives(d)&&d.region!=='jeju'));
-  const IN=[...(tour?[vn+(en&&!ob?'':' with driver')+', '+dy(n1)+(half?'':', 10 hours a day')]:[]), ...(tour&&en?['Licensed English-speaking '+(ob?'guide':'driver-guide')]:[]),
+  const IN=[...(tour?[vn+(en&&!ob?'':' with driver')+', '+dy(n1)+(half?'':n1>1?', 10 hours a day':', 10 hours')]:[]), ...(tour&&en?['Licensed English-speaking '+(ob?'guide':'driver-guide')]:[]),
     ...(rides?[rides>1?rides+' '+hubT+' transfers, one way each':cap1(hubT)+' transfer, one way']:[]),
     ...(AD.length?[cap1(hubOf(AD))+' '+(picks&&drops?'pick-up and drop-off':picks?'pick-up':'drop-off')+' by your car for the day']:[]),
     ...(vans?['Luggage van for the bags that do not fit']:[]), ...(meet?['Your driver meets you on arrival with your name on a sign']:[]),
