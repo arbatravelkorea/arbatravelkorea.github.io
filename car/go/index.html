@@ -1224,7 +1224,7 @@ function gEditor(d,k){
     // Big vehicles have no name sign: we tell the group on WhatsApp where the driver waits (12/29 01:34 MOON)
     const meet=bp||it.tip||(R&&R.v?'We tell you on WhatsApp where your driver waits.':rail?'Arriving by train? Your driver meets you on the platform with your name on a sign.':it.sign?(/⇄/.test(it.label)?'Arriving? ':'')+'Your driver waits at arrivals with your name on a sign.':'Your driver meets you at the airport, or at your hotel entrance.');
     h+=`<p class="gq">Which transfer? <small>One way, for ${n===1?'1 person':'your group of '+n}.</small></p><div class="pills col">`+ROUTES[d.region].map(x=>gPill('data-wref',x.id,d.ref===x.id,x.label,A(x))).join('')+'</div>'
-      +(me.van?lugRow(lugWhy(n)+' <button type="button" class="glink" data-wbags>Enter my bags</button>',RM(rmN(me.van)),R.n?R.lug:R.bags):'')
+      +(me.van?lugRow(lugWhy(n)+' <button type="button" class="glink" data-wbags>'+(bagN(eq())?'See how they fit':'Enter my bags')+'</button>',RM(rmN(me.van)),R.n?R.lug:R.bags):'')
       +fl(rail,'Number and time.',rail?'KTX 021, arrives 10:42':out?'MH67, departs 23:10':'MH66, lands 06:30')+hotel
       +`<p class="gnote">${meet} The price is the same at night${LATE.has(it.id)?', and a late flight costs nothing extra':''}.</p>`;
   } else {
