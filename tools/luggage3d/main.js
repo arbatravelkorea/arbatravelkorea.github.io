@@ -97,8 +97,7 @@ function shell(P,v,W){
   for(let i=s.glassFrom;i<s.glassTo;i++) glass(quad(T[i],T[i+1],W/2-15,1.2));
   glass(quad(s.rear[0],s.rear[1],W/2-17,1.4));
   // 바퀴
-  v.wheels.forEach(x=>{ cyl(P,x,36,0,40,W-34,mat('#15161A',1,.9),'z');
-    [-1,1].forEach(q=>{ cyl(P,x,35,q*(W/2-12),36,24,mat('#1D1E21',1,.95),'z',40); cyl(P,x,35,q*(W/2-1.5),23,4,mat('#C9CCD1',1,.3,.8),'z'); cyl(P,x,35,q*(W/2),7,5,mat('#55595F',1,.4,.6),'z',16); }); });
+  v.wheels.forEach(x=>{ [-1,1].forEach(q=>{ cyl(P,x,36,q*(W/2-30),40,26,mat('#15161A',1,.9),'z'); cyl(P,x,35,q*(W/2-12),36,24,mat('#1D1E21',1,.95),'z',40); cyl(P,x,35,q*(W/2-1.5),23,4,mat('#C9CCD1',1,.3,.8),'z'); cyl(P,x,35,q*(W/2),7,5,mat('#55595F',1,.4,.6),'z',16); }); });
 }
 function paint(){
   bodyMat.opacity=outside?1:.13; bodyMat.depthWrite=outside; glassMat.opacity=outside?.94:.05; edgeMat.opacity=outside?0:.42; edgeMat.visible=!outside; doorMat.opacity=outside?.55:.7;

@@ -1,0 +1,8 @@
+// Cloudflare 카드 서버 설정. 깃허브에 올리면 Cloudflare가 스스로 다시 올린다 (card/README.md)
+{
+  "name": "arba-plan",
+  "main": "card/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "rules": [{ "type": "Data", "globs": ["**/*.bin"], "fallthrough": true }]
+}

@@ -117,6 +117,7 @@ button,select,input{font:inherit;color:inherit}
 .sim .row .lab{display:flex;align-items:center;gap:10px}.sim .row .lab i{width:14px;height:14px;border-radius:4px;flex:none}.sim .row{padding:5px 0}
 .sim p{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .sim .type{margin:8px 0 0}.sim .type small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.lugrow{display:flex;justify-content:space-between;align-items:center;gap:12px;border:2px solid var(--ink);border-radius:14px;padding:11px 14px;margin:12px 0 0;font-size:15px}.lugrow b small{display:block;font-weight:500;font-size:13px;color:var(--muted);line-height:1.4}.lugrow em{font-style:normal;font-weight:700;white-space:nowrap;color:var(--red)}
 .pick{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:2px;background:var(--soft)}
 .pick button{border:0;background:none;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
 .pick button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}.pick button:disabled{opacity:.45;cursor:default}
@@ -167,7 +168,7 @@ button.opt:hover{border-color:var(--ink)}.opt.on{border-color:var(--good);cursor
 .btn{display:block;text-align:center;text-decoration:none;border-radius:99px;padding:15px;font-weight:700;border:1.5px solid transparent;cursor:pointer}
 .btn.pri{background:var(--yellow);color:var(--yellow-ink)}
 .btn.sec{background:none;color:var(--ink);border-color:var(--line)}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 20px;box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+.bar{position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 20px;box-shadow:0 -6px 20px rgba(0,0,0,.06)}
 .bar div{max-width:600px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .bar p{margin:0;min-width:0}
 .bar strong{display:block;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -330,6 +331,7 @@ select.gin{appearance:none;-webkit-appearance:none;padding-right:30px;background
 .gline{width:100%;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:99px;padding:13px;font-weight:700;font-size:15px;cursor:pointer}
 .gacts .gwide{grid-column:1/-1;flex:1 0 100%}
 .svc[disabled]{opacity:.45;cursor:default}
+.sim .view{position:relative}
 .gwarn{font-size:13px;color:var(--warn);margin:8px 0 0}
 </style>
 <div class="ribbon">Head office preview · step-by-step booking, trial · cost prices, margin not added yet</div>
@@ -362,14 +364,14 @@ select.gin{appearance:none;-webkit-appearance:none;padding-right:30px;background
     <div id="gDays"></div>
     <p class="gnote" id="gMore"></p>
     <div class="genq" id="gEn" hidden></div>
-    <details class="bagbox" id="bagbox" style="margin-top:18px"><summary id="bagSum">Will my bags fit?</summary>
+    <details class="bagbox" id="bagbox" style="margin-top:18px" open><summary id="bagSum">How many bags?</summary>
       <div id="luggage">
       <div class="sim" id="sim" hidden>
-        <h3 id="simTitle"></h3><div class="who" id="simWho"></div><div class="type" id="simType" hidden></div>
-        <div class="view" id="simView" role="img"></div>
+        <div class="rows" id="simBags"></div>
         <div class="verdict" id="simVerdict" aria-live="polite"></div>
         <div id="simOpts"></div>
-        <div class="rows" id="simBags"></div>
+        <h3 id="simTitle" style="margin-top:18px"></h3><div class="who" id="simWho"></div><div class="type" id="simType" hidden></div>
+        <div class="view" id="simView" role="img"></div>
         <p id="simFoot"></p>
       </div></div>
     </details>
@@ -386,7 +388,7 @@ select.gin{appearance:none;-webkit-appearance:none;padding-right:30px;background
     <div class="paid" id="paid"></div>
     <a id="wa" href="#" hidden></a>
     <div class="gacts"><button type="button" class="gline gwide" data-wshare>Share my plan as a picture</button><button type="button" class="gline" data-wcopy>Copy my plan link</button><button type="button" class="gline" data-wprint>Save as PDF</button></div>
-    <p class="gnote">The green button opens WhatsApp with a short message and a link to this plan. Nothing is sent until you press send, and you pay nothing yet. Your plan is also kept on this phone: open this page again to change it. We answer in Bahasa Melayu or English.</p>
+    <p class="gnote">Nothing is booked or paid yet. We confirm on WhatsApp in Bahasa Melayu or English.</p>
     <div class="faq"><details><summary>What else should I know?</summary><ul id="terms"></ul></details></div>
   </div>
 
@@ -448,8 +450,8 @@ function vanCount(v){
 const BIG = {icn:{solati:250000,county:250000,bus:440000}, icnd:{solati:250000,county:250000,bus:440000}, cju:{solati:110000,county:110000}};
 function bagVans(v,p){ const c=cap0(v,p), U=unitsOf(v), E=eq(); let used=0,out=0; ['l','m','c','s'].forEach(k=>{ for(let i=0;i<E[k];i++){ if(used+U[k]<=c+1e-9) used+=U[k]; else out+=BUS_UNITS[k]; } }); return Math.ceil(out/VAN_BAGS-1e-9); }
 // Which vehicle: the one the guest picked, or the cheapest that takes the people and bags. The coach is considered from 16 people (12/29 01:34 MOON).
-// Call vans on a one-way ride, up to 10 people (12/29 10:37 MOON: the Staria ignored the bags). One van up to 5 people, two from 6; one more when the bags do not fit.
-// A van with people takes what cap0 says; a van with bags only takes 15. The bot does the same sum in atk/car.py ride_vans.
+// Call vans on a one-way ride, up to 10 people. A Staria takes up to 8 people; bags that do not fit go in a luggage van, 15 to a van, shown and charged as its own line (12/29 11:03 MOON).
+// Bags not entered yet: from 6 people a luggage van is counted, because so many people leave no room. The bot does the same sum in atk/car.py ride_vans.
 const KB = ['l','m','c','s'], bagN = L => L.l+L.m+L.c+L.s*.25;
 function fillVan(size,left,small){   // what goes in next to `size` people; the larger of two ways to load
   const c=cap0('staria',size,false), A={l:0,m:0,c:0,s:0}; let u=0;
@@ -459,13 +461,12 @@ function fillVan(size,left,small){   // what goes in next to `size` people; the 
   return KB.reduce((t,k)=>t+B[k]*UNITS[k],0)>u ? {load:B,all:true} : {load:A};
 }
 function loadVans(p,E=eq()){
-  const base=p<=5?1:2, ks=n=>[...new Set([base,1,...Array.from({length:n},(_,i)=>i+1)])].filter(k=>k<=n&&k<=p&&Math.ceil(p/k)<=8);
-  for(let n=base;;n++) for(const k of ks(n)) for(const small of [false,true]){
-    const left={...E}, cars=[];
+  const k=Math.ceil(p/8); let best=null;
+  for(const small of [false,true]){ const left={...E}, cars=[];
     for(let i=0;i<k;i++){ const size=Math.floor(p/k)+(i<p%k?1:0), f=fillVan(size,left,small); KB.forEach(x=>left[x]-=f.load[x]); cars.push({v:'staria9',size,...f}); }
-    if(bagN(left)>VAN_BAGS*(n-k)+1e-9) continue;
-    return [...cars,...bagCars(left,n-k)];
-  }
+    const n=Math.ceil(bagN(left)/VAN_BAGS-1e-9); if(!best||n<best.n) best={n,cars,left}; }
+  if(!bagN(E)&&p>5&&k===1) best.n=1;
+  return [...best.cars,...bagCars(best.left,best.n)];
 }
 function bagCars(left,n){ const out=[]; for(let i=0;i<n;i++){ const load={l:0,m:0,c:0,s:0}; let u=0; KB.forEach(k=>{ const w=k==='s'?.25:1; while(left[k]>0&&u+w<=VAN_BAGS+1e-9){ load[k]++; left[k]--; u+=w; } }); out.push({v:'stariaL',size:0,load,all:true}); } return out; }
 // Every vehicle of a one-way ride with its people and bags, for the drawing
@@ -480,14 +481,14 @@ function rideCars(R,p){
 function ride(id,p=pax()){
   const B=BIG[id]||{}, r=Object.values(ROUTES).flat().find(x=>x.id===id)||{}, v=S.vehicle;
   if(v!=='auto'&&v!=='staria'&&p<=VEH.find(x=>x.id===v).max&&(p>10||B[v]!=null)) return {v,bags:bagVans(v,p)};
-  if(p<=10) return {n:loadVans(p).length}; if(p>42) return null;
+  if(p<=10) { const V=loadVans(p); return {n:V.length,lug:V.filter(c=>!c.size).length}; } if(p>42) return null;
   const cost=c=>B[c.v]==null?1e12+c.bags:B[c.v]+(r.more||r.rate)*c.bags;
   return (p<=13?['solati','county']:p<=15?['county']:p<=18?['county','bus']:['bus']).map(v=>({v,bags:bagVans(v,p)})).sort((a,b)=>cost(a)-cost(b))[0];
 }
 // Big vehicles cannot wait near the arrival gate (12/29 01:34 MOON)
-const BUSPARK = 'A vehicle this size cannot wait at the arrival gate. When you come out, message us on WhatsApp and we guide you to your driver at the tour bus parking, usually by Gate 1 or Gate 12.';
+const BUSPARK = 'Big vehicles cannot wait at the gate. We guide you on WhatsApp to the tour bus parking, usually by Gate 1 or 12.';
 const meetTxt = (d,R) => R&&R.v&&(d.ref==='icn') ? BUSPARK : '';
-const rideTxt = R => !R?'more than one vehicle':R.n?(R.n>1?R.n+' vans':'1 van'):VEH.find(x=>x.id===R.v).name+(R.bags?' + '+R.bags+' luggage van'+(R.bags>1?'s':''):'');
+const rideTxt = R => { if(!R) return 'more than one vehicle'; const n=R.n?R.lug:R.bags, m=R.n?R.n-R.lug:1; return (R.v?VEH.find(x=>x.id===R.v).name:m+(m>1?' vans':' van'))+(n?' + '+(n>1?n+' luggage vans':'luggage van'):''); };
 // One-way transfers by call van
 const ROUTES = {
   // Arriving: the van fare + 11,000 for the driver to park and wait at the gate with a name sign. One sign per booking, so further vans cost the fare alone, `more` (12/28 18:12 MOON). Leaving: the fare alone.
@@ -612,7 +613,7 @@ function sheet(key){
     <details><summary>Are tickets and meals included?</summary><p>No. Entrance tickets and your meals are paid by you. We send our halal restaurant list for your route.</p></details></div>`;
   } else {
     h+=`<p class="lead">A private van between ${g==='seoul'?'the airport or station and your Seoul hotel':g==='busan'?'the airport or station and your Busan hotel':'Jeju Airport and your hotel in Jeju city'}. One way.</p>
-    <h3>Price</h3><table><tr><td>1 to 5 people<small>1 van</small></td><td>${both(it.rate)}</td></tr><tr><td>6 to 10 people<small>2 vans</small></td><td>${both(it.rate+(it.more||it.rate))}</td></tr>${BIG[it.id]?`<tr><td>11 to 18 people<small>Solati or County, by people and bags</small></td><td>${both(BIG[it.id].solati)}</td></tr>${BIG[it.id].bus?`<tr><td>19 to 42 people<small>45-seat coach</small></td><td>${both(BIG[it.id].bus)}</td></tr>`:''}`:''}</table>${BIG[it.id]?'<p class="lead" style="font-size:13px">If your bags do not fit, a luggage van is added to the price.</p>':'<p class="lead" style="font-size:13px">More than 10 people? We quote it on WhatsApp.</p>'}
+    <h3>Price</h3><table><tr><td>1 to 5 people<small>1 van</small></td><td>${both(it.rate)}</td></tr><tr><td>6 to 10 people<small>With a luggage van, or 2 vans</small></td><td>${both(it.rate+(it.more||it.rate))}</td></tr>${BIG[it.id]?`<tr><td>11 to 18 people<small>Solati or County, by people and bags</small></td><td>${both(BIG[it.id].solati)}</td></tr>${BIG[it.id].bus?`<tr><td>19 to 42 people<small>45-seat coach</small></td><td>${both(BIG[it.id].bus)}</td></tr>`:''}`:''}</table>${BIG[it.id]?'<p class="lead" style="font-size:13px">If your bags do not fit, a luggage van is added to the price.</p>':'<p class="lead" style="font-size:13px">More than 10 people? We quote it on WhatsApp.</p>'}
     <h3>How it works</h3><ol>${(it.sign?[['1','Give us your flight or train number.'],['2',it.sign+(BIG[ref]&&ref==='icn'?' With 11 people or more: '+BUSPARK:'')],['3','The driver helps with your bags and takes you to your hotel.']]:[['1','Tell us your hotel and pick-up time.'],['2','Your driver waits at the hotel entrance.'],['3','The driver helps with your bags and takes you to the airport or station.']]).map(([t,x])=>`<li><b>${t}</b>${x}</li>`).join('')}</ol>
     <h3>Included</h3><ul class="tags"><li>Fuel</li><li>Tolls</li><li>Parking</li><li>10% tax</li>${it.sign?'<li>Name sign</li>':''}<li>Same price at night</li>${LATE.has(ref)?'<li>Late flight, no fee</li>':''}</ul><p class="lead" style="font-size:13px">Nothing to pay the driver.</p>`;
   }
@@ -663,8 +664,8 @@ const chosen = () => S.vehicle==='auto' ? recommended() : S.vehicle;
 function price(d,v){
   if(d.svc==='transfer'){
     const r=ROUTES[d.region].find(x=>x.id===d.ref); const R=ride(r.id); if(!R) return {amt:null,why:'Group too large for one vehicle'};
-    if(R.n) return {amt:r.rate+(r.more||r.rate)*(R.n-1)};
-    const b=(BIG[r.id]||{})[R.v]; return b==null?{amt:null,why:'We quote this ride on WhatsApp'}:{amt:b+(r.more||r.rate)*R.bags};
+    if(R.n) return {amt:r.rate+(r.more||r.rate)*(R.n-1),van:(r.more||r.rate)*R.lug};
+    const b=(BIG[r.id]||{})[R.v]; return b==null?{amt:null,why:'We quote this ride on WhatsApp'}:{amt:b+(r.more||r.rate)*R.bags,van:(r.more||r.rate)*R.bags};
   }
   const t=DEST[d.region].find(x=>x.id===d.ref);
   if(!v) return {amt:null,why:'Group too large for one vehicle'};
@@ -712,42 +713,43 @@ function lugOptions(cur,d){
   const i=VEH.findIndex(v=>v.id===cur), alt=VEH.find((v,j)=>j>i&&p>=v.min&&p<=maxOf(v)&&fit(v.id).k==='good'&&totalNoVan(v.id).open===0);
   const altSum=alt?totalNoVan(alt.id).sum:0, tot=n=>base.open?'':`<small>Total ${won(n)}</small>`, cheap=alt&&!base.open?(altSum<base.sum+vanAmt?'alt':altSum>base.sum+vanAmt?'van':''):'';
   const tag=k=>cheap===k?'<span class="tag">Lower price</span>':'';
-  const altCard=alt?`<button type="button" class="opt" data-act="switch" data-v="${alt.id}"><span><b>Switch to ${alt.name}${tag('alt')}</b><small>All your bags ride with you.</small></span><span class="amt">${base.open?won(altSum):(altSum>=base.sum?'+':'−')+won(Math.abs(altSum-base.sum))}${tot(altSum)}</span></button>`:'';
+  const altCard=alt?`<button type="button" class="opt" data-act="switch" data-v="${alt.id}"><span><b>Switch to ${alt.name}${tag('alt')}</b><small>All your bags ride with you.</small></span><span class="amt">${self.AUTOVAN?'Total '+rm(altSum):(base.open?won(altSum):(altSum>=base.sum?'+':'−')+won(Math.abs(altSum-base.sum)))+tot(altSum)}</span></button>`:'';
   if(stuck) return `<div class="opts"><p>${alt?'What to do':'Ask us on WhatsApp'}</p>${altCard}<div class="opt" style="cursor:default"><span><small>${alt?'':'Your bags need a bigger vehicle or a second one. Send us the plan and we will quote it. '}A luggage van runs only between the airport or station and a hotel in the same city, so it cannot be added on the Seoul to Busan day.</small></span></div></div>`;
+  if(!off&&self.AUTOVAN) return lugRow('Your bags do not fit in the same vehicle'+per+'.',vanAmt,vc)+(alt?`<div class="opts" style="margin-top:10px"><p>Or</p>${altCard}</div>`:'');
   if(!off) return `<div class="opts"><div class="opt on"><span><b>${vc>1?vc+' luggage vans':'Luggage van'} added</b><small>${vanTxt}${per}.</small><button type="button" class="lnk" data-act="van-off">Remove</button></span><span class="amt">+${won(vanAmt)}${tot(base.sum+vanAmt)}</span></div></div>`;
   return `<div class="opts"><p>${alt?'Choose one':'What to do'}</p><button type="button" class="opt" data-act="van-on"><span><b>Add ${vc>1?vc+' luggage vans':'a luggage van'}${tag('van')}</b><small>${vanTxt}${per}.</small></span><span class="amt">+${won(vanAmt)}${tot(base.sum+vanAmt)}</span></button>${altCard}</div>`;
 }
 function simData(v){
   const p=pax(), on=hasLug(), lug=carries()?S.lug:LUG0, c=cap(v,p), all=on&&altFit(v,p), UNITS=unitsOf(v);
-  let used=0,out=0,total=0; ['w','l','sl','m','sm','c','sc','s'].forEach(k=>{ for(let i=0;i<lug[k];i++){ total++; if(all||used+UNITS[k]<=c+1e-9) used+=UNITS[k]; else out++; } });
-  return {v:v==='staria'?(is11(p)?'staria11':'staria9'):v,pax:p,party:{...S.party},lug:{...lug},cap:c,all,units:UNITS,used,out,total,on,guide:onboard(v)};
+  let used=0,out=0,total=0; const inn={...LUG0}; ['w','l','sl','m','sm','c','sc','s'].forEach(k=>{ for(let i=0;i<lug[k];i++){ total++; if(all||used+UNITS[k]<=c+1e-9){ used+=UNITS[k]; inn[k]++; } else out++; } });
+  return {inn,v:v==='staria'?(is11(p)?'staria11':'staria9'):v,pax:p,party:{...S.party},lug:{...lug},cap:c,all,units:UNITS,used,out,total,on,guide:onboard(v)};
 }
 // What can be drawn: the touring day with bags, each vehicle of the one-way ride, the seats on a touring day
 function simViews(cur){
   const t=S.days.find(d=>d.svc==='transfer'), R=t&&ride(t.ref), out=[]; if(carries()||!R) out.push({id:'day',label:carries()?'Touring day with bags':'Seats'});
-  if(R){ const cars=rideCars(R,pax()), one=cars.length===1; let b=0; cars.forEach((car,i)=>out.push({id:'r'+i,car,R,label:car.v==='stariaL'?(cars.filter(c=>c.v==='stariaL').length>1?'Bag van '+(++b):'Bag van'):R.n?(one?'Airport or station ride':'Van '+(i+1)):VEH.find(v=>v.id===R.v).name})); }
-  if(R&&!carries()&&S.days.some(d=>d.svc==='charter')) out.push({id:'day',label:'Touring day'});
+  if(R){ const cars=rideCars(R,pax()), one=cars.length===1; let b=0; cars.forEach((car,i)=>out.push({id:'r'+i,car,R,label:car.v==='stariaL'?(cars.filter(c=>c.v==='stariaL').length>1?'Luggage van '+(++b):'Luggage van'):R.n?(R.n-R.lug>1?'Van '+(i+1):'Your van'):VEH.find(v=>v.id===R.v).name})); }
   return out;
 }
 const bagRow=([b,l,s,c])=>`<div class="row"><span class="lab"><i style="background:${c}"></i><span>${l}<small>${s}</small></span></span>${steps('lug',b,l)}</div>`;
 const bagRows=on=>{ $('simBags').innerHTML=on?BAGS.slice(0,4).map(bagRow).join('')+`<details class="more" id="moreBags" ${moreOpen||BAGS.slice(4).some(x=>S.lug[x[0]])?'open':''}><summary>Stroller or wheelchair?</summary>${BAGS.slice(4).map(bagRow).join('')}</details>`:''; };
+const lugRow = (why,amt,n) => `<div class="lugrow"><b>✓ ${n>1?n+' luggage vans':'Luggage van'}<small>${why}</small></b><em>+${rm(amt)}</em></div>`;
+const lugWhy = p => bagN(eq()) ? 'Your bags do not fit in the same van.' : p+' people leave no room for bags. Few bags? Enter them and we take this off.';
 function renderRide(view,views){
-  const {car,R}=view, cars=views.filter(x=>x.car), p=pax(), T=Object.values(S.lug).reduce((a,b)=>a+b,0), base=R.n?(p<=5?1:2):1, extra=cars.length-base, ppl=n=>n+' '+(n===1?'person':'people'), bg=n=>n+' '+(n===1?'bag':'bags');
-  const inside=c=>Object.values(c.lug).reduce((a,b)=>a+b,0), what=c=>c.size?ppl(c.size)+(T?' and '+(inside(c)?bg(inside(c)):'no bags'):''):bg(inside(c))+', no people';
-  $('bagSum').textContent='Will my bags fit? Check if you like';
-  $('simTitle').textContent='Airport or station ride: '+rideTxt(R); $('simWho').textContent=(cars.length>1?view.label+': ':'')+what(car)+' · driver in the yellow cap';
+  const {car,R}=view, cars=views.filter(x=>x.car), p=pax(), T=Object.values(S.lug).reduce((a,b)=>a+b,0), n=R.n?R.lug:R.bags, ppl=n=>n+' '+(n===1?'person':'people'), bg=n=>n+' '+(n===1?'bag':'bags');
+  const inside=c=>Object.values(c.lug).reduce((a,b)=>a+b,0), what=c=>[c.size?ppl(c.size):'',inside(c)||!c.size&&T?bg(inside(c)):''].filter(Boolean).join(', ');
+  const T1=S.days.filter(d=>d.svc==='transfer'), amt=T1.reduce((t,d)=>t+(price(d,chosen()).van||0),0);
+  $('bagSum').textContent='How many bags?';
+  $('simTitle').textContent='Airport or station ride: '+rideTxt(R); $('simWho').textContent=(cars.length>1?view.label+': ':'')+(what(car)||'for your bags');
   $('simView').setAttribute('aria-label',view.label+' with '+what(car));
-  const more=cars.length>1?cars.map(x=>x.label+': '+what(x.car)).join('. ')+'.':'';
-  const why=extra>0?` Your bags need ${extra===1?'one more van':extra+' more vans'}, and your total already counts ${extra===1?'it':'them'}.`:'';
-  const E=$('simVerdict'); E.className='verdict '+(T?'good':'');
-  E.innerHTML=!T?`${rideTxt(R)} for ${ppl(p)}. Add your bags below to see them inside.${more?'<small>'+more+'</small>':''}`:`${T===1?'Your bag fits':'All '+T+' bags fit'} in ${R.n===1?'1 van':rideTxt(R)}.<small>${more}${why}</small>`;
-  $('simOpts').innerHTML=''; $('simType').hidden=true; bagRows(true);
-  $('simFoot').textContent='Swipe to turn the vehicle. Drawing for guidance, based on usual sizes. Electric wheelchair or mobility scooter? Tell us on WhatsApp first.';
+  const E=$('simVerdict'); E.className='verdict '+(n?'':T?'good':'');
+  E.innerHTML=n?(T?`You need ${n>1?n+' luggage vans':'a luggage van'}.<small>${cars.map(x=>x.label+': '+what(x.car)).join('. ')}.</small>`:'Enter your bags and we check them.'):T?(T===1?'Your bag fits.':'All '+T+' bags fit.'):'Enter your bags to see if they fit.';
+  $('simOpts').innerHTML=n&&amt?lugRow(lugWhy(p)+(T1.length>1?' For your '+T1.length+' rides.':''),amt,n):''; $('simType').hidden=true; bagRows(true);
+  $('simFoot').textContent='A guide only, based on usual sizes. Electric wheelchair? Tell us on WhatsApp.';
   draw3d({v:car.v,pax:car.size,party:car.party,lug:car.lug,cap:car.size?cap0(car.v==='staria9'?'staria':car.v,car.size,false):VAN_BAGS,all:!!car.all,units:unitsOf(R.v||'staria'),guide:false});
 }
 function renderSim(cur){
   $('sim').hidden=!cur; if(!cur) return;
-  $('bagSum').textContent=hasLug()?'Will my bags fit? Check if you like':'See your seats';
+  $('bagSum').textContent=hasLug()?'How many bags?':'See your seats';
   const views=simViews(cur), view=views.find(x=>x.id===simV)||views[0]; simV=view.id;
   if(!$('simViews')) $('simType').insertAdjacentHTML('beforebegin','<div class="type" id="simViews"></div>');
   $('simViews').hidden=views.length<2; $('simViews').innerHTML=views.length<2?'':'<div class="pick" role="group" aria-label="Which vehicle">'+views.map(x=>`<button type="button" data-simv="${x.id}" aria-pressed="${x===view}">${x.label}</button>`).join('')+'</div>';
@@ -773,13 +775,13 @@ function renderSim(cur){
   if(cur==='staria'){ const el=is11(p), n11=!el&&d.on&&d.out>0&&(altFit('staria',p,true)||need('staria')<=cap('staria',p,true));
     T.innerHTML=`<div class="pick" role="group" aria-label="Staria type"><button type="button" data-staria="9" aria-pressed="${!el}" ${p===9?'disabled':''}>9-seat</button><button type="button" data-staria="11" aria-pressed="${el}">11-seat</button></div><small>${p===9?'Nine people always get the 11-seat.':el?'Up to 6 people, the fourth row folds for your bags. 11-seat vans are few, so we check that one is free before you pay.':n11?'<b>The 11-seat takes all these bags.</b> 11-seat vans are few, so we check that one is free before you pay.':'Tap to see each layout. 11-seat vans are few, so ask for one only if you need it.'}</small>`; }
   $('simFoot').textContent='Swipe to turn the vehicle. Drawing for guidance, based on usual sizes.'+(d.on?' Electric wheelchair or mobility scooter? Tell us on WhatsApp first.':'');
-  const {used,out,total,on,...o}=d; draw3d(o);
+  const {used,out,total,on,inn,...o}=d; if(vanAll) o.lug=inn; draw3d(o);
 }
 function draw3d(o){
   if(sim3d) return sim3d.update(o);
   if(simAsk) return; simAsk=true;
   new IntersectionObserver((e,ob)=>{ if(!e.some(x=>x.isIntersecting)) return; ob.disconnect();
-    import('./luggage3d.js?v=1229e').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
+    import('./luggage3d.js?v=1229f').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
   },{rootMargin:'300px'}).observe($('simView'));
 }
 
@@ -875,15 +877,13 @@ function render(){
   const tour=S.days.some(d=>d.svc==='charter'), meet=S.days.some(d=>d.svc==='transfer'?listOf(d).find(x=>x.id===d.ref).sign&&!meetTxt(d,ride(d.ref)):d.air&&!(d.region==='seoul'&&cur!=='staria')), night=(cur==='staria'||cur==='solati')&&S.driver==='kr';
   // Included and not included, in the style of the package pages on arbatravel.com (12/29 07:42 MOON)
   const D1=S.days.filter(d=>d.svc==='charter'), n1=D1.length, dy=n=>n+' day'+(n>1?'s':''), half=S.days.some(isHalf), en=S.driver==='en', ob=onboard(cur), vn=cur?VEH.find(v=>v.id===cur).name:'Vehicle', rides=S.days.length-n1, airD=D1.filter(d=>d.air).length, vans=S.days.filter(d=>d.van).length;
-  const IN=[...(tour?[vn+(en&&!ob?', driven by your guide':' with driver')+', '+dy(n1)+(half?'':', up to 10 hours a day')]:[]),
-    ...(tour&&en?[ob?'English-speaking licensed tour guide on board, '+dy(n1):'English-speaking licensed driver-guide, '+dy(n1)]:[]),
-    ...(rides?['One-way airport or station ride'+(rides>1?', '+rides+' rides':'')+'. Same price at night'+(S.days.some(d=>LATE.has(d.ref))?', no fee for a late flight':'')]:[]),
-    ...(airD?['Airport or station pick-up or drop-off on '+dy(airD)+' of touring']:[]), ...(vans?['Luggage van']:[]), ...(meet?['Name sign when you arrive']:[]),
-    'Fuel, tolls and parking', '10% tax', ...(tour?[ob&&en?'Meals of the driver and the guide':'Meal of the driver']:[]), 'Halal restaurant list and WhatsApp help in Bahasa Melayu and English'];
-  const OUT=[...(tour?['Extra hours after '+(half?'the booked hours':'10 hours')+': '+((S.driver==='kr'&&cur==='staria')?'₩20,000':'₩30,000')+' an hour, paid to the driver in cash. The day ends by 20:00 at the latest','Entrance tickets and activities','Your meals','Drinking water']:['Your meals and drinking water']),
-    ...(tour&&!en?['English-speaking guide (you can add one)']:[]), ...(tour?['Driver hotel when you stay overnight outside Seoul: ₩100,000 a night']:[]), 'Your hotel, flights and travel insurance', 'Child car seat (not available)'];
+  const IN=[...(tour?[vn+(en&&!ob?'':' and driver')+', '+dy(n1)+(half?'':', 10 hours a day')]:[]), ...(tour&&en?['Licensed English-speaking '+(ob?'guide':'driver-guide')]:[]),
+    ...(rides?[rides>1?rides+' airport or station rides':'Airport or station ride']:[]), ...(airD?['Airport or station pick-up or drop-off']:[]), ...(vans||S.days.some(d=>d.svc==='transfer'&&price(d,cur).van)?['Luggage van']:[]), ...(meet?['Name sign at arrivals']:[]),
+    'Fuel, tolls, parking and tax', 'Halal restaurant list, WhatsApp help'];
+  const OUT=[...(tour?['Tickets and meals','Extra time: '+((S.driver==='kr'&&cur==='staria')?'₩20,000':'₩30,000')+' an hour, cash to the driver','Driver hotel if you stay outside Seoul: ₩100,000 a night']:['Meals']), 'Hotels, flights, insurance', 'Child car seat (not available)'];
   $('paid').innerHTML='<h3>Included</h3><ul class="y">'+IN.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>Not included</h3><ul class="n">'+OUT.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
   $('terms').innerHTML = [
+    ...(tour?['The day ends by 20:00 at the latest.']:[]), ...(rides?['One-way rides cost the same at night, and a late flight costs nothing extra.']:[]),
     'We send the halal and Muslim-friendly restaurant list on WhatsApp after payment, once your driver is assigned. We plan prayer time and prayer places into your day.',
     ...(tour&&onboard(cur)?['Your guide is a second person beside the driver. The guide walks with you at every sight, explains Korea and its history in English, interprets between you and the driver, and calls the driver so you get on and off at the right place.']:[]),
     ...(tour&&S.driver==='en'&&!onboard(cur)?['Your guide walks with you at the sights. At Myeongdong, Hongdae, Seongsu, Bukchon, Ikseon-dong Hanok Village and N Seoul Tower, the guide explains in the car, drops you off and picks you up.']:[]),
@@ -964,6 +964,7 @@ window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude
 const G_STEPS = ['Your trip','Your days','Your plan'];
 // Hotel search: our partner hotels first, then free place search (Photon, OpenStreetMap data) inside the chosen region only
 const G_BOX = {seoul:'126.60,37.35,127.25,37.75', busan:'128.75,34.95,129.35,35.40', jeju:'126.10,33.15,127.00,33.60'};
+self.AUTOVAN = true;   // bags that do not fit add the luggage van and its price by themselves (12/29 11:03 MOON)
 const G_AT = {seoul:[37.56,126.98], busan:[35.16,129.06], jeju:[33.50,126.53]};
 const G_HOTELS = {seoul:['Travelodge Myeongdong Namsan','Travelodge Myeongdong Euljiro','Migliore Hotel Seoul Myeongdong','Hotel The Designers Cheongnyangni','Hamilton Hotel Itaewon'], busan:[], jeju:['Ramada Jeju City Hotel']};
 // Zones in /season/spots.js that lie on each day route (same table as /trip/)
@@ -1000,7 +1001,13 @@ const gPlaces = (I,k) => (I.places||[]).filter(p=>gInMonths(p,k)&&!((I.skiPlace|
 const gPart = d => { const P=G_PARTS[d.ref]; return P?P[d.part||0]:Object.assign({t:(gItem(d)||{}).label,z:G_Z[d.ref]},INFO[d.ref]||{}); };
 const G_NAME = {jeju:'Jeju city · north coast', jejue:'East Jeju', jejus:'South · West Jeju'};   // shown names; the message keeps the rate-table names
 const G_CAT = {sight:'Sights', nature:'Nature', fun:'Family', cafe:'Cafes', shop:'Markets'};
-const gTitleOf = d => G_PARTS[d.ref]?gPart(d).t:(G_NAME[d.ref]||gItem(d).label);
+const gClean = p => p.replace(/ \(.*\)$/,'');
+const gZoneOf = d => gGroups(d.region).find(q=>q.items.some(x=>x.id===d.ref))||{items:[gItem(d)]};
+const gParts = (q,k) => q.items.flatMap(x=>(G_PARTS[x.id]||[{t:x.label,s:x.label,places:(INFO[x.id]||{}).places}]).map((p,i)=>Object.assign({ref:x.id,i},p))).filter(p=>gShown(p,k));
+// The zone only sets the price, so an open day is named after its zone until places are picked (12/29 11:03 MOON)
+const gTitleOf = d => { if(!G_PARTS[d.ref]) return G_NAME[d.ref]||gItem(d).label; if(d.places.length) return d.places.slice(0,d.places.length>4?3:4).map(gClean).join(' · ')+(d.places.length>4?' + '+(d.places.length-3)+' more':'');
+  const P=gParts(gZoneOf(d),d.off||0); return P.length>1?P.slice(0,2).map(p=>p.s.split(' · ')[0]).join(', ')+' or nearby':gPart(d).t; };
+const gSub = d => G_PARTS[d.ref]&&d.places.length<5?[]:d.places;
 const W = {step:0, mode:'one', n:3, regions:['seoul'], days:[], open:0, sug:null, cal:{open:true, picking:false, nodate:false, ym:null}};
 const gNewDay = (kind,g,ref) => ({kind, region:g, svc:kind==='air'?'transfer':'charter', ref:ref||(kind==='air'?ROUTES[g][0].id:DEST[g][0].id), air:false, van:false, place:'', flight:'', go:'', stn:'', places:[], mine:[], more:false, custom:false});
 function gShape(){
@@ -1024,15 +1031,16 @@ function gRides(k){ const d=W.days[k], from=gMove(k); if(!from) return []; const
 const gEntries = k => gRides(k).concat(['air','tour'].includes(W.days[k].kind)?[W.days[k]]:[]);
 const gDaySum = k => { let sum=0, open=0; const E=gEntries(k); E.forEach(d=>{ const r=price(d,chosen()); r.amt==null?open++:sum+=r.amt; }); return !E.length?'':open===E.length?'On request':rm(sum)+(open?' +':''); };
 function gSync(){ W.days.forEach((d,k)=>{ if(d.kind!=='tour'||!G_PARTS[d.ref]) return; const p=G_PARTS[d.ref][d.part||0]; if(gShown(p,k)&&!gShut(p,k)) { d.places=(d.places||[]).filter(x=>!(p.skiPlace&&p.skiPlace[x]&&gSki(p.skiPlace[x],k).st==='no')); return; } if(p.fest) d.part=0; else d.ref='alp',d.part=0; d.places=(d.places||[]).filter(x=>(d.mine||[]).includes(x)); });
-  W.days.forEach((d,k)=>{ d.off=k; d.svc=d.kind==='air'?'transfer':'charter'; if(d.svc==='transfer') d.air=false; if(!d.air||!vanOK(d)) d.van=false; }); W.days.forEach((d,k)=>{ if(!gMove(k)) d.mvFrom=d.mvTo=false; }); S.days=W.days.flatMap((d,k)=>gEntries(k)); }
+  W.days.forEach((d,k)=>{ d.off=k; d.svc=d.kind==='air'?'transfer':'charter'; if(d.svc==='transfer') d.air=false; if(!d.air||!vanOK(d)) d.van=false; }); W.days.forEach((d,k)=>{ if(!gMove(k)) d.mvFrom=d.mvTo=false; }); S.days=W.days.flatMap((d,k)=>gEntries(k));
+  const cur=chosen(), f=cur&&carries()?fit(cur):null, need=!!f&&f.k==='bad'&&f.n>0; W.days.forEach(d=>{ if(d.kind==='tour') d.van=need&&d.air&&vanOK(d); }); }
 const gIso = k => { const t=new Date(S.start+'T00:00:00'); t.setDate(t.getDate()+k); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); };
 const gDate = k => S.start ? new Date(gIso(k)+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : 'Day '+(k+1);
 dayLabel = function(i){ const d=S.days[i], k=d&&d.off!=null?d.off:i; return 'Day '+(k+1)+(S.start?' · '+gDate(k):''); };
-const gLines = () => { let i=0; $('lines').querySelectorAll('tr:not(.total)').forEach(tr=>{ const d=S.days[i++]; if(!d) return; const r=price(d,chosen()), td=tr.querySelectorAll('td'); if(td.length>1){ td[td.length-1].textContent=r.amt==null?'On request':rm(r.amt); if(S.start&&td[0].firstChild&&td[0].firstChild.nodeType===3) td[0].firstChild.textContent=gDate(d.off); } if(d.name){ const sp=tr.querySelector('span'); if(sp) sp.textContent=d.name; } if(d.svc!=='charter') return; const sp=tr.querySelector('span'); if(sp) sp.innerHTML=esc(gTitleOf(d))+(d.air?' · airport or station':'')+(d.van?' · luggage van':'')+(d.places.length?'<br>'+esc(d.places.join(' > ')):''); }); };
+const gLines = () => { let i=0; $('lines').querySelectorAll('tr:not(.total)').forEach(tr=>{ const d=S.days[i++]; if(!d) return; const r=price(d,chosen()), td=tr.querySelectorAll('td'); if(td.length>1){ td[td.length-1].textContent=r.amt==null?'On request':rm(r.amt); if(S.start&&td[0].firstChild&&td[0].firstChild.nodeType===3) td[0].firstChild.textContent=gDate(d.off); } if(d.name){ const sp=tr.querySelector('span'); if(sp) sp.textContent=d.name; } if(d.svc!=='charter'){ const q=tr.querySelector('span'); if(q&&r.van) q.innerHTML=esc(q.textContent)+'<br>incl. luggage van '+rm(r.van); return; } const sp=tr.querySelector('span'); if(sp) sp.innerHTML=esc(gTitleOf(d))+(d.air?' · airport or station':'')+(d.van?' · luggage van':'')+(gSub(d).length?'<br>'+esc(gSub(d).join(' > ')):''); }); };
 const gBase = summary;
 summary = function(){
   const L=gBase().split('\n'); let i=0;
-  const out=L.map(x=>{ if(!/^Day \d/.test(x)) return x; const d=S.days[i++]; if(!d||d.svc!=='charter') return x; const c=x.lastIndexOf(' - '); return x.slice(0,c)+((G_PARTS[d.ref]||[]).length>1?' | Area: '+gPart(d).t:'')+(d.places.length?' | Places: '+d.places.join(' > '):'')+x.slice(c); });
+  const out=L.map(x=>{ if(!/^Day \d/.test(x)) return x; const d=S.days[i++]; if(!d||d.svc!=='charter') return x; const c=x.lastIndexOf(' - '); return x.slice(0,c)+((G_PARTS[d.ref]||[]).length>1&&d.places.length?' | Area: '+gPart(d).t:'')+(d.places.length?' | Places: '+d.places.join(' > '):'')+x.slice(c); });
   const nm=$('gName').value.trim(), msg=$('gMsg').value.trim().replace(/\s+/g,' ');
   if(nm) out.push('Name: '+$('gTitle').value+' '+nm);
   if(msg) out.push('Note: '+msg);
@@ -1051,11 +1059,11 @@ const gInMonths = (p,k) => { const m=/\((\w{3})\w* to (\w{3})\w*\)/.exec(p); if(
 const gIn = (s,d) => { const m=d.slice(5); return s.dates?s.dates.some(w=>d>=w[0]&&d<=w[1]):(s.win||[]).some(w=>w[0]<=w[1]?(m>=w[0]&&m<=w[1]):(m>=w[0]||m<=w[1])); };
 const gSeason = (d,k) => !S.start||!window.SPOTS ? [] : SPOTS.filter(s=>s.r===G_CODE[d.region]&&[].concat(s.zone).some(z=>(gPart(d).z||[]).includes(z))&&s.name_en&&gIn(s,gIso(k))).slice(0,4);
 const gPill = (attr,val,on,txt,sub) => `<button type="button" class="pl" ${attr}="${val}" aria-pressed="${on}">${txt}${sub?`<small>${sub}</small>`:''}</button>`;
-const gFrom = (kind,g) => { const A=(kind==='air'?ROUTES[g]:DEST[g].filter(x=>!x.half)).map(x=>price({region:g,svc:kind==='air'?'transfer':'charter',ref:x.id,air:false,van:false},chosen()).amt).filter(x=>x!=null); return A.length?'from '+rm(Math.min(...A)):''; };
+const gFrom = (kind,g) => { const A=(kind==='air'?ROUTES[g]:DEST[g].filter(x=>!x.half)).map(x=>price({region:g,svc:kind==='air'?'transfer':'charter',ref:x.id,air:false,van:false},chosen())).filter(r=>r.amt!=null).map(r=>r.amt-(r.van||0)); return A.length?'from '+rm(Math.min(...A)):''; };
 function gMoveQ(d,k){
   const from=gMove(k); if(!from) return ''; const by=gBy(d,from), to=d.region, both=from!=='jeju'&&to!=='jeju', st=by==='ktx'?'station':'airport', amt=r=>{ const a=price(r,chosen()).amt; return a==null?'On request':'+'+rm(a); };
   const row=(attr,on,name,a)=>`<button type="button" class="pl" ${attr} aria-pressed="${on}"><span>${on?'✓ ':''}${name}</span><small>${a}</small></button>`;
-  let h=`<div class="gmove"><p class="gq">You move from ${REGION[from]} to ${REGION[to]}. Need a car to the ${st}? <small>Tap what you need, or leave it. We do not sell train or flight tickets, so please book those yourself.</small></p>`
+  let h=`<div class="gmove"><p class="gq">You move from ${REGION[from]} to ${REGION[to]}. Need a car to the ${st}? <small>Tap what you need. We do not sell tickets.</small></p>`
     +(both?'<div class="pills">'+gPill('data-wby','ktx',by==='ktx','By KTX train')+gPill('data-wby','fly',by==='fly','By flight')+'</div>':'')+'<div class="pills col" style="margin-top:10px">'
     +row('data-wmv="from"',!!d.mvFrom,G_LEAVE[from][by][1],amt(gRide(from,G_LEAVE[from][by],d,k)));
   if(d.kind==='tour'){ const x=price(Object.assign({},d,{air:true,van:false}),chosen()).amt, y=price(Object.assign({},d,{air:false,van:false}),chosen()).amt; h+=row('data-wmv="air"',!!d.air,G_COME[to][by][1].split(' → ')[0]+' pick-up by your car for the day',x==null||y==null?'On request':'+'+rm(x-y)); }
@@ -1069,42 +1077,41 @@ function gEditor(d,k){
   const where=R.length>1?'<p class="gq">Where are you?</p><div class="pills">'+R.map(g=>gPill('data-wreg',g,d.region===g,REGION[g])).join('')+'</div>':'';
   let h='<div class="ed">'+where+gMoveQ(d,k)+'<p class="gq">What do you need'+(gMove(k)?' in '+REGION[d.region]:'')+'?</p><div class="pills col">'+(gMove(k)&&d.kind!=='air'?'':gPill('data-wkind','air',d.kind==='air','Airport or station ride',gFrom('air',d.region)))+gPill('data-wkind','tour',d.kind==='tour','Car and driver for the day',gFrom('tour',d.region))+(many?gPill('data-wkind','none',d.kind==='none','No car this day'):'')+'</div>';
   if(d.kind!=='air'&&d.kind!=='tour') return h+'</div>';
-  const hotel=`<p class="gq">Your hotel in ${REGION[d.region]} <small>Type the name and pick it, or just type it. You can add it later.</small></p><div class="sug"><input class="gin" data-whotel="${k}" value="${esc(d.place)}" placeholder="Hotel name or address" autocomplete="off" aria-label="Hotel name or address"><ul id="gSug${k}" hidden></ul></div>`;
-  const flight=`<p class="gq">Flight or train <small>Number and time. A late flight costs nothing extra.</small></p><input class="gin" data-wflight="${k}" value="${esc(d.flight)}" placeholder="MH66, lands 06:30" aria-label="Flight or train number and time">`;
+  const hotel=`<p class="gq">Your hotel in ${REGION[d.region]} <small>You can add it later.</small></p><div class="sug"><input class="gin" data-whotel="${k}" value="${esc(d.place)}" placeholder="Hotel name or address" autocomplete="off" aria-label="Hotel name or address"><ul id="gSug${k}" hidden></ul></div>`;
+  const flight=`<p class="gq">Flight or train <small>Number and time</small></p><input class="gin" data-wflight="${k}" value="${esc(d.flight)}" placeholder="MH66, lands 06:30" aria-label="Flight or train number and time">`;
   if(d.kind==='air'){
-    const it=gItem(d), n=pax(), R=ride(d.ref), bp=meetTxt(d,R), A=x=>{ const r=price({region:d.region,svc:'transfer',ref:x.id},chosen()); return r.amt==null?'On request':rm(r.amt); };
-    h+=`<p class="gq">Which ride? <small>One way. ${R.n===1?'One van takes up to 5 people and their bags':'For '+n+' people'+(bagN(eq())?' and your bags':'')+': '+rideTxt(R)}. Add your bags below: if they do not fit, a van for the bags is added.</small></p><div class="pills col">`+ROUTES[d.region].map(x=>gPill('data-wref',x.id,d.ref===x.id,x.label,A(x))).join('')+'</div>'+flight+hotel
-      +`<p class="gnote">${bp||it.sign||it.tip||'Your driver meets you at the hotel entrance or the arrival gate.'} Fuel, tolls and parking are paid. The price is the same at night.</p>`;
+    const it=gItem(d), n=pax(), R=ride(d.ref), bp=meetTxt(d,R), P=x=>price({region:d.region,svc:'transfer',ref:x.id},chosen()), A=x=>{ const r=P(x); return r.amt==null?'On request':rm(r.amt-(r.van||0)); }, me=P(it);
+    h+=`<p class="gq">Which ride? <small>One way, for ${n} ${n===1?'person':'people'}.</small></p><div class="pills col">`+ROUTES[d.region].map(x=>gPill('data-wref',x.id,d.ref===x.id,x.label,A(x))).join('')+'</div>'
+      +(me.van?lugRow(lugWhy(n)+' <button type="button" class="glink" data-wbags>Bags</button>',me.van,R.n?R.lug:R.bags):'')+flight+hotel
+      +`<p class="gnote">${bp||(/^ktx/.test(it.id)?'Your driver meets you on the platform with your name on a sign.':it.sign?'Your driver waits at arrivals with your name on a sign.':'Pick-up at your hotel entrance or the airport.')} Same price at night${LATE.has(it.id)?' or if your flight is late':''}.</p>`;
   } else {
     const G=gGroups(d.region), gi=Math.max(0,G.findIndex(q=>q.items.some(x=>x.id===d.ref))), mine=G[gi], it=gItem(d), I=gPart(d), many2=G.length>1;
-    const parts=q=>q.items.flatMap(x=>(G_PARTS[x.id]||[{t:x.label,s:x.label}]).map((p,i)=>Object.assign({ref:x.id,i},p))).filter(p=>gShown(p,k)), amt=q=>q.amt==null?'On request':rm(q.amt);
-    const name=q=>parts(q).filter(p=>!gShut(p,k)).map(p=>p.s||p.t).join(' · ')||parts(q).map(p=>p.s||p.t).join(' · ');
-    const one=!many2&&parts(mine).length>1;
-    if(one){
-      h+='<p class="gq">Which area? <small>Same price for each area: '+amt(mine)+' for the whole vehicle, 10 hours. One area a day.</small></p><div class="pills col">'+parts(mine).map(p=>`<button type="button" class="pl zn" data-wpart="${p.ref},${p.i}" aria-pressed="${d.ref===p.ref&&(d.part||0)===p.i}"><span><b>${G_NAME[p.ref]||p.t}</b>${((INFO[p.ref]||{}).places||[]).slice(0,4).map(x=>x.replace(/ \(.*\)$/,'')).join(' · ')}</span></button>`).join('')+'</div>';
-    } else if(!d.custom||!many2){
-      h+='<p class="gq">Which zone? <small>One price per zone for the whole vehicle'+(it&&it.half?', 5 hours':', 10 hours')+'.</small></p><div class="pills col">'+G.map((q,i)=>{ const P=parts(q), o=P.find(p=>!gShut(p,k)), t=o||P[0];
+    const amt=q=>q.amt==null?'On request':rm(q.amt), open=q=>gParts(q,k).filter(p=>!gShut(p,k)), name=q=>(open(q).length?open(q):gParts(q,k)).map(p=>p.s||p.t).join(' · ');
+    const one=!many2&&gParts(mine,k).length>1;   // Jeju: one price, three areas
+    if(one) h+='<p class="gq">Which area? <small>'+amt(mine)+' for each. One area a day, 10 hours.</small></p><div class="pills col">'+gParts(mine,k).map(p=>`<button type="button" class="pl zn" data-wpart="${p.ref},${p.i}" aria-pressed="${d.ref===p.ref&&(d.part||0)===p.i}"><span><b>${G_NAME[p.ref]||p.t}</b></span></button>`).join('')+'</div>';
+    else if(!d.custom||!many2) h+='<p class="gq">Which zone? <small>The zone sets the price, for the whole vehicle and '+(it&&it.half?'5':'10')+' hours. You choose the places next.</small></p><div class="pills col">'+G.map((q,i)=>{ const o=open(q)[0], t=o||gParts(q,k)[0];
         return `<button type="button" class="pl zn" data-wpart="${t.ref},${t.i}" aria-pressed="${i===gi}" ${o?'':'disabled'}><span><b>Zone ${String.fromCharCode(65+i)}</b>${name(q)}</span><small>${o?amt(q):'Closed on your date'}</small></button>`; }).join('')+'</div>';
-    } else h+=`<p class="gq">Your zone</p><div class="zone1"><span>Zone ${String.fromCharCode(65+gi)} · ${name(mine)}<small>${amt(mine)} for the whole vehicle</small></span><button type="button" class="glink" data-wcustom="0">Change zone</button></div>`;
-    const PP=parts(mine); if(PP.length>1&&!one) h+='<p class="gq">Where exactly? <small>Same price. Each one is a full day.</small></p><div class="pills">'+PP.map(p=>`<button type="button" class="pl" data-wpart="${p.ref},${p.i}" aria-pressed="${d.ref===p.ref&&(d.part||0)===p.i}" ${gShut(p,k)?'disabled':''}>${p.t}${gShut(p,k)?'<small>Closed on your date</small>':p.fest?'<small>'+gFmt(LIVE.fest[p.fest].from)+' to '+gFmt(LIVE.fest[p.fest].to)+'</small>':''}</button>`).join('')+'</div>';
-    const ski=I.ski||Object.values(I.skiPlace||{})[0], sk=ski&&gSki(ski,k);
-    h+=`<p class="gnote">${I.lead||''}${I.tip?' '+I.tip:''} <button type="button" class="glink" data-open="${[d.region,'charter',d.ref].join(',')}">Prices by vehicle and an example day</button></p>`
-      +(sk?`<p class="${sk.st==='yes'?'gopen':'gwarn'}">${ski==='yongpyong'?'Yongpyong ski resort: ':''}${sk.txt}</p>`:'');
-    // Places with a photo and one line. Tap to add (12/29 07:42 MOON)
-    const all=gPlaces(I,k), max=d.ref==='seoul'||d.ref==='seoulh'?4:3, PL=window.PLACES||{}, cats=[...new Set(all.map(p=>(PL[p]||{}).c).filter(Boolean))], cat=all.length>6&&cats.includes(d.cat)?d.cat:'', list=cat?all.filter(p=>(PL[p]||{}).c===cat):all, own=all.filter(p=>!d.places.includes(p)), near=gNear(d).filter(p=>!d.places.includes(p));
-    h+='<p class="gq">Places you want to see <small>Tap the ones you like. You can skip this and plan the day with us on WhatsApp.</small></p>'
-      +(d.places.length?`<ol class="plist" data-k="${k}">`+d.places.map((p,i)=>`<li data-p="${esc(p)}"><button type="button" data-grip aria-label="Move ${esc(p)}">≡</button><i>${i+1}</i><span>${esc(p)}</span><button type="button" data-wdel="${i}" aria-label="Remove ${esc(p)}">×</button></li>`).join('')+'</ol>'+(d.places.length>1?'<p class="gnote" style="margin:0 0 10px">Drag ≡ to change the order.</p>':''):'')
-      +(all.length>6&&cats.length>1?'<div class="cats" role="group" aria-label="Kind of place">'+[['','All '+all.length]].concat(Object.keys(G_CAT).filter(c=>cats.includes(c)).map(c=>[c,G_CAT[c]])).map(([c,t])=>`<button type="button" data-wcat="${c}" aria-pressed="${cat===c}">${t}</button>`).join('')+'</div>':'')
-      +`<div class="pcs" data-keep="pc${k}">`+list.map(p=>{ const q=PL[p]||{}, on=d.places.includes(p), nm=p.replace(/ \(.*\)$/,''); return `<button type="button" class="pc" data-wtog="${esc(p)}" aria-pressed="${on}">${q.u?`<img src="${q.u}" alt="" loading="lazy" width="150" height="94" onerror="gRetry(this)">`:`<i aria-hidden="true">${esc(nm[0])}</i>`}<b>${esc(nm)}</b><small>${esc(q.d||'')}</small><em>${on?'✓ Added':'+ Add'}</em></button>`; }).join('')+'</div>'
-      +(list.length>2?'<p class="gnote" style="margin:0">Swipe sideways to see all '+list.length+'.</p>':'')
+    else h+=`<div class="zone1" style="margin-top:18px"><span>Zone ${String.fromCharCode(65+gi)} · ${amt(mine)}<small>${name(mine)}</small></span><button type="button" class="glink" data-wcustom="0">Change zone</button></div>`;
+    if((d.gone||[]).length) h+=`<p class="gwarn">Taken out, too far from here: <b>${d.gone.map(p=>esc(gClean(p))).join(', ')}</b>. <button type="button" class="glink" data-wput>Put back</button></p>`;
+    // One list for the whole zone. The tap on a place also tells which part of the zone the day goes to.
+    const PP=one?[I].map(p=>Object.assign({ref:d.ref,i:d.part||0},p)):open(mine), PL=window.PLACES||{}, pool=new Map(); PP.slice().sort((a,b)=>(b.ref===d.ref&&b.i===(d.part||0))-(a.ref===d.ref&&a.i===(d.part||0))).forEach(p=>gPlaces(p,k).forEach(x=>{ if(!pool.has(x)) pool.set(x,p); }));
+    const all=PP.flatMap(p=>gPlaces(p,k).filter(x=>pool.get(x)===p)), max=d.ref==='seoul'||d.ref==='seoulh'?4:3, multi=PP.length>1, near=gNear(d).filter(p=>!d.places.includes(p));
+    const cats=multi?PP.map((p,i)=>['p'+i,p.s||p.t]):Object.keys(G_CAT).filter(c=>all.some(p=>(PL[p]||{}).c===c)).map(c=>[c,G_CAT[c]]), cat=all.length>4&&cats.length>1&&cats.some(c=>c[0]===d.cat)?d.cat:'', list=!cat?all:multi?all.filter(x=>gPlaces(PP[+cat.slice(1)],k).includes(x)):all.filter(p=>(PL[p]||{}).c===cat);
+    const inPart=d.places.some(p=>(I.places||[]).includes(p)), ski=(inPart||!multi)&&(I.ski||Object.values(I.skiPlace||{})[0]), sk=ski&&gSki(ski,k);
+    h+=(all.length?'<p class="gq">What do you want to see? <small>Tap the ones you like, or decide later on WhatsApp.</small></p>':'<p class="gq">Stops on the way? <small>You can leave this empty.</small></p>')
+      +(d.places.length?`<ol class="plist" data-k="${k}">`+d.places.map((p,i)=>`<li data-p="${esc(p)}"><button type="button" data-grip aria-label="Move ${esc(p)}">≡</button><i>${i+1}</i><span>${esc(p)}</span><button type="button" data-wdel="${i}" aria-label="Remove ${esc(p)}">×</button></li>`).join('')+'</ol>':'')
+      +(sk?`<p class="${sk.st==='yes'?'gopen':'gwarn'}">${ski==='yongpyong'?'Yongpyong ski resort: ':''}${sk.txt}</p>`:'')
+      +(all.length>4&&cats.length>1?'<div class="cats" role="group" aria-label="Show">'+[['','All '+all.length]].concat(cats).map(([c,t])=>`<button type="button" data-wcat="${c}" aria-pressed="${cat===c}">${t}</button>`).join('')+'</div>':'')
+      +(all.length?`<div class="pcs" data-keep="pc${k}">`+list.map(p=>{ const q=PL[p]||{}, on=d.places.includes(p), nm=gClean(p), t=pool.get(p); return `<button type="button" class="pc" data-wtog="${esc(p)}" data-wto="${t.ref},${t.i}" aria-pressed="${on}">${q.u?`<img src="${q.u}" alt="" loading="lazy" width="150" height="94" onerror="gRetry(this)">`:`<i aria-hidden="true">${esc(nm[0])}</i>`}<b>${esc(nm)}</b><small>${esc(q.d||'')}</small><em>${on?'✓ Added':'+ Add'}</em></button>`; }).join('')+'</div>':'')
       +`<div class="gown"><input class="gin" id="gOwn${k}" data-wown="${k}" maxlength="60" placeholder="Somewhere else? Type the place" aria-label="Another place you want to see" autocomplete="off"><button type="button" class="glink" data-wownadd="${k}">+ Add</button></div>`;
     const picks=gSeason(d,k).filter(s=>!d.places.includes(s.name_en)&&!all.some(p=>p.replace(/ \(.*\)$/,'')===s.name_en));
-    if(picks.length) h+='<div class="season"><b>In season around '+gDate(k)+'</b>'+picks.map(s=>{ const t=(s.en||'').split(' — '), n=t[0]===s.name_en&&t[1]?t[1][0].toUpperCase()+t[1].slice(1):t[0]; return `<button type="button" data-wadd="${esc(s.name_en)}"><span>${esc(s.name_en)}<small>${esc(n)}</small></span><em>+ Add</em></button>`; }).join('')+'<small>Usual dates. Flowers and events can shift by a week or two, so we check before your trip.</small></div>';
-    if(near.length) h+='<p class="gnote"><b>Seoul on the way back?</b> Fine if time allows, at the same price:</p><div class="chipz">'+near.map(p=>`<button type="button" data-wadd="${esc(p)}">${p}</button>`).join('')+'</div>';
-    if(d.places.length>max) h+=`<p class="gwarn">That is a lot for one day. About ${max} places fit here. Send it anyway and we tell you what fits.</p>`;
+    if(picks.length) h+='<div class="season"><b>In season around '+gDate(k)+'</b>'+picks.map(s=>{ const t=(s.en||'').split(' — '), n=t[0]===s.name_en&&t[1]?t[1][0].toUpperCase()+t[1].slice(1):t[0]; return `<button type="button" data-wadd="${esc(s.name_en)}"><span>${esc(s.name_en)}<small>${esc(n)}</small></span><em>+ Add</em></button>`; }).join('')+'<small>Dates can shift. We check before your trip.</small></div>';
+    if(near.length) h+='<p class="gnote"><b>Seoul on the way back,</b> same price:</p><div class="chipz">'+near.map(p=>`<button type="button" data-wadd="${esc(p)}">${p}</button>`).join('')+'</div>';
+    if(d.places.length>max) h+=`<p class="gwarn">About ${max} places fit in one day. We check the time with you.</p>`;
     h+=`<p class="gq">Pick-up time</p><select class="gin" data-wgo="${k}" aria-label="Pick-up time">${d.air?`<option value="" ${startOf(d)==='flight arrival'?'selected':''}>When my flight or train arrives</option>`:''}${startsOf(d).map(x=>`<option ${startOf(d)===x?'selected':''}>${x}</option>`).join('')}</select>`
-      +(gMove(k)?'':`<label class="chk" style="margin-top:14px"><input type="checkbox" data-wair ${d.air?'checked':''}>I arrive or leave on this day. Pick us up or drop us at the airport or station, with our bags.</label>`)
-      +(d.air?flight:'')+(d.air&&d.region==='seoul'&&chosen()!=='staria'?'<p class="gnote">Landing at the airport? '+BUSPARK+'</p>':'')+hotel+(it&&it.tip?`<p class="gnote">${it.tip}</p>`:'');
+      +(gMove(k)?'':`<label class="chk" style="margin-top:14px"><input type="checkbox" data-wair ${d.air?'checked':''}>Airport or station pick-up or drop-off on this day, with bags</label>`)
+      +(d.air?flight:'')+(d.air&&d.region==='seoul'&&chosen()!=='staria'?'<p class="gnote">Landing at the airport? '+BUSPARK+'</p>':'')+hotel+(d.region==='jeju'?'<p class="gnote">Price is for a hotel in Jeju city.</p>':'')
+      +`<p class="gnote"><button type="button" class="glink" data-open="${[d.region,'charter',d.ref].join(',')}">Other vehicles and an example day</button></p>`;
   }
   return h+'</div>';
 }
@@ -1115,16 +1122,14 @@ function gService(){
   if(big) add=GUIDE*tours.length;
   else tours.forEach(d=>{ const z=gItem(d), full=d.ref==='seoulh'?DEST.seoul[0]:z; if(full.en==null){ no.push(z.label); return; } add+=full.en+(d.air?airEn(d):0)-(z.p.staria+(d.air?air(d,'staria'):0)); });
   const li=(c,t)=>`<li class="${c}">${t}</li>`, tooMany=big&&pax()>V.max-1, none=!big&&no.length===tours.length;
-  E.innerHTML='<p class="gq">Who do you need with the car? <small>Tap to compare. You can change it any time.</small></p><div class="svcs">'
+  E.innerHTML='<p class="gq">Who do you need with the car? </p><div class="svcs">'
     +`<button type="button" class="svc" data-wen="kr" aria-pressed="${S.driver==='kr'}"><b>Korean-speaking driver<small>In your price</small></b><ul>`
-      +li('y','Drives you door to door and waits at every stop')+li('y','At each sight you agree with the driver on the pick-up place and time')+li('y','We are with you on WhatsApp all day in Bahasa Melayu or English and pass messages to the driver')+li('y','Halal restaurant list and prayer places for your route')
-      +li('i','Knows only simple English words. You talk through a translation app or our WhatsApp')+li('n','Does not walk with you or explain the sights')+'</ul></button>'
+      +li('y','Drives, and waits at every stop')+li('y','Simple English. We translate on WhatsApp all day')+li('n','No guiding at the sights')+'</ul></button>'
     +`<button type="button" class="svc" data-wen="en" aria-pressed="${S.driver==='en'}" ${(tooMany||none)&&S.driver!=='en'?'disabled':''}><b>${big?'English-speaking guide on board':'English-speaking driver-guide'}<small>${none?'Not offered here':'+'+rm(add)}</small></b><ul>`
-      +(big?li('y','A licensed tour guide joins you, as well as the driver')+li('y','Tells you about Korea and its history in English, on the road and at the sights')+li('y','Walks with you at every sight')+li('y','Interprets between you and the driver on the spot')+li('y','Calls the driver, so you get on and off at the right place with less waiting')
-           :li('y','Your driver is a licensed tour guide who speaks English. One person, not an extra one')+li('y','Tells you about Korea and its history in English, on the road and at the sights')+li('y','Walks with you at the sights')+li('i','At Myeongdong, Hongdae, Seongsu, Bukchon, Ikseon-dong and N Seoul Tower parking is hard, so the guide explains in the car, drops you off and picks you up'))
-      +li('y','The same WhatsApp help, halal list and prayer places')+'</ul></button></div>'
-    +'<p class="gnote">'+(none?'':(S.driver==='en'?'Added to your price: ':'The English-speaking option adds ')+rm(add)+' ('+won(add)+') for '+days+'. ')+'Entrance tickets and meals are not included with either.'
-    +(!big&&tours.some(d=>d.ref==='seoulh')?' The English-speaking driver-guide is booked by the full day, so a half day becomes a full day.':'')+(no.length?' The English-speaking driver-guide is not offered for '+no.join(', ')+'. Ask us on WhatsApp.':'')+(tooMany?' Your group fills every seat, so there is no seat for a guide in this vehicle.':'')+'</p>';
+      +(big?li('y','A licensed guide joins your driver')+li('y','Explains and walks with you at every sight')
+           :li('y','A licensed guide who also drives')+li('y','Explains and walks with you at the sights')+li('i','Drop-off only where parking is hard, like Myeongdong'))+'</ul></button></div>'
+    +(none?'':'<p class="gnote">+'+rm(add)+' is for '+days+'.</p>')
+    +(!big&&tours.some(d=>d.ref==='seoulh')?'<p class="gnote">With the guide, a half day becomes a full day.</p>':'')+(no.length?'<p class="gnote">No guide for '+no.join(', ')+'. Ask us on WhatsApp.</p>':'')+(tooMany?'<p class="gnote">Your group fills every seat, so there is no seat for a guide.</p>':'');
 }
 function gVehicles(){
   const p=pax(), rec=recommended(), cur=chosen(), g=W.regions[0]||'seoul', z=DEST[g][0];
@@ -1175,7 +1180,7 @@ function gRender(){
   else if(!S.days.length){ const v=chosen()||'staria', g=W.regions[0]||'seoul', a=DEST[g][0].p[v]; $('barTotal').textContent=a==null?'Price on request':'From '+rm(a); $('barInfo').textContent=VEH.find(x=>x.id===v).name+' · '+REGION[g]+' day'; }
 }
 const kBase = render;
-render = function(){ kBase(); gLines(); gRender(); };
+render = function(){ kBase(); gLines(); gRender(); $('bagbox').hidden=!hasLug(); };
 const gGo = () => { gSync(); norm(); render(); };
 // After a tap the page is drawn again. Keep what was tapped under the finger; put a day that was opened at the top.
 const gKey = b => { const a=[...b.attributes].find(x=>x.name.startsWith('data-w')), box=b.closest('[data-day]'); return a?(box?`[data-day="${box.dataset.day}"] `:'')+`[${a.name}="${a.value.replace(/["\\]/g,'\\$&')}"]`:''; };
@@ -1186,6 +1191,13 @@ function gSettle(el0,key,y0,keep,opened){
   const el=el0.isConnected?el0:key&&document.querySelector(key); if(el) window.scrollBy(0,el.getBoundingClientRect().top-y0);
 }
 const gTop = () => $('gcard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+// Another zone, or another part of the same zone. Places that do not belong there are taken out and named, with one tap to put them back. A place typed by the guest stays inside its own zone (12/29 11:03 MOON).
+function gSetPart(d,k,ref,part){
+  const G=gGroups(d.region), z=r=>G.findIndex(q=>q.items.some(x=>x.id===r)), same=z(ref)===z(d.ref), solo=d.region==='jeju', old=d.places;
+  d.ref=ref; d.part=part; d.custom=true; if(!same) d.cat='';
+  const ok=new Set([...(gPart(d).places||[]),...(same&&!solo?d.mine:[]),...gNear(d),...gSeason(d,k).map(s=>s.name_en)]);
+  d.places=old.filter(p=>ok.has(p)); d.mine=d.mine.filter(p=>ok.has(p)); d.gone=old.filter(p=>!ok.has(p));
+}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||b.disabled) return; const D=b.dataset, box=b.closest('[data-day]'), k=box?+box.dataset.day:W.open, d=W.days[k];
   if(D.wmode){ W.mode=D.wmode; W.n=W.mode==='one'?1:Math.max(3,W.n); gShape(); }
@@ -1199,7 +1211,9 @@ document.addEventListener('click',e=>{
   else if(D.wopen!=null&&D.wopen!==''){ if(W.days.length>1) W.open=W.open===+D.wopen?-1:+D.wopen; }
   else if(D.wkind){ const g=d.region, keep={place:d.place,flight:D.wkind==='air'||gMove(k)?d.flight:'',mvBy:d.mvBy,mvFrom:d.mvFrom,mvTo:d.mvTo}; if(d.mvTo&&D.wkind==='tour') keep.air=true; else if(d.air&&gMove(k)) keep.mvTo=true; Object.assign(d,D.wkind==='none'?{kind:'none'}:gNewDay(D.wkind,g,D.wkind==='air'&&k>0&&k===W.days.length-1?(ROUTES[g].find(x=>/^Leaving/.test(x.label))||ROUTES[g][0]).id:undefined),keep,{touched:true}); }
   else if(D.wreg){ const kd=d.kind; Object.assign(d,gNewDay(kd==='air'?'air':'tour',D.wreg),{kind:kd,touched:true,mvFrom:false,mvTo:false}); }
-  else if(D.wref||D.wpart){ const [r,pi]=(D.wpart||D.wref).split(','); if(D.wpart||d.ref!==r) d.part=+(pi||0); d.ref=r; d.touched=true; if(d.kind==='tour'){ d.custom=true; d.more=false; const ok=new Set([...(gPart(d).places||[]),...d.mine,...gNear(d),...gSeason(d,k).map(s=>s.name_en)]); d.places=d.places.filter(p=>ok.has(p)); } }
+  else if(D.wref||D.wpart){ const [r,pi]=(D.wpart||D.wref).split(','); d.touched=true; if(d.kind==='tour') gSetPart(d,k,r,+(pi||0)); else d.ref=r; }
+  else if(b.hasAttribute('data-wput')){ d.gone.forEach(p=>{ if(!d.places.includes(p)) d.places.push(p); if(!d.mine.includes(p)) d.mine.push(p); }); d.gone=[]; }
+  else if(b.hasAttribute('data-wbags')){ $('bagbox').open=true; $('bagbox').scrollIntoView({block:'start'}); return; }
   else if(D.wcustom){ d.custom=D.wcustom==='1'; }
   else if(D.wby){ d.mvBy=D.wby; d.touched=true; }
   else if(D.wmv){ d.touched=true; if(D.wmv==='from') d.mvFrom=!d.mvFrom; else if(D.wmv==='to') d.mvTo=!d.mvTo; else { d.air=!d.air; } }
@@ -1208,7 +1222,7 @@ document.addEventListener('click',e=>{
   else if(b.hasAttribute('data-wcopy')){ return gCopy(b); }
   else if(b.hasAttribute('data-wshare')){ return gShare(b); }
   else if(b.hasAttribute('data-wprint')){ return gPrintPlan(); }
-  else if(D.wtog){ const i=d.places.indexOf(D.wtog); i<0?d.places.push(D.wtog):d.places.splice(i,1); d.custom=true; }
+  else if(D.wtog){ const i=d.places.indexOf(D.wtog); if(i>=0) d.places.splice(i,1); else { const [r,pi]=(D.wto||'').split(','); if(r&&(r!==d.ref||+pi!==(d.part||0))) gSetPart(d,k,r,+pi); else d.gone=[]; d.places.push(D.wtog); } d.custom=true; }
   else if(D.wownadd!=null&&D.wownadd!==''){ gOwn(+D.wownadd); }
   else if(b.id==='gTBtn'){ gTitles(b.getAttribute('aria-expanded')!=='true'); return; }
   else if(D.wtitle){ $('gTitle').value=D.wtitle; $('gTTxt').textContent=D.wtitle; gTitles(false); $('gTBtn').focus(); links(); return; }
@@ -1272,7 +1286,9 @@ function gLoad(str){ try{
   S.vehicle=VEH.some(v=>v.id===H[5])?H[5]:'auto'; if(H[6]) S.staria=H[6]; S.driver=H[7]==='en'?'en':'kr'; G_LUG.forEach((k,i)=>S.lug[k]=Math.max(0,Math.min(60,+lug[i]||0)));
   W.days=days; W.n=days.length; W.mode=days.length>1?'range':'one'; W.regions=Object.keys(REGION).filter(g=>days.some(d=>d.region===g)); W.open=0; W.step=2;
   Object.assign(W.cal,{open:false,picking:false,nodate:!S.start}); gSync(); return true; }catch(e){ return false; } }
-const gLink = () => location.origin+'/car/plan/#p='+gPack();   // its own preview card; the page there opens /car/go/ (12/29 10:50 MOON)
+// The link has its own preview card. CARD = address of the card server (card/), which writes the name, dates, people and total on the card. Empty: the fixed card at /car/plan/.
+const CARD = '';
+function gLink(){ const p='#p='+gPack(); if(!CARD) return location.origin+'/car/plan/'+p; const t=tripTotal(chosen()), q=new URLSearchParams(); if(gName()) q.set('n',gName()); q.set('d',gWhen()); q.set('w',pax()); if(t.sum) q.set('t',Math.round(t.sum/FX)); if(t.open) q.set('r','1'); return CARD+'/p?'+q+p; }
 let gReady=false, gSaved=null;
 function gSave(){ if(!gReady||!S.days.length) return; try{ localStorage.setItem('arbaCarPlan',JSON.stringify({p:gPack(),n:$('gName').value,t:$('gTitle').value,m:$('gMsg').value,at:Date.now()})); }catch(e){} }
 // ----- WhatsApp: a short message a person can read, with the link to the whole plan
@@ -1283,7 +1299,7 @@ function gShort(){
   const L=['Hi Jordan, this is my Korea car plan.','',(nm?'*'+$('gTitle').value+' '+nm+'*\n':'')+gWho().join(' · ')];
   if(S.start) L.push(gDay(0)+(n>1?' to '+gDay(n-1):'')+' '+gIso(n-1).slice(0,4)+(n>1?' · '+n+' days':''));
   L.push('');
-  W.days.forEach((D,k)=>gEntries(k).forEach(d=>L.push((S.start?gDay(k):'Day '+(k+1))+': '+(d.name||(d.kind==='tour'?gTitleOf(d):gItem(d).label))+(d.kind==='tour'&&d.air?' + airport or station':'')+(d.van?' + luggage van':''))));
+  W.days.forEach((D,k)=>gEntries(k).forEach(d=>L.push((S.start?gDay(k):'Day '+(k+1))+': '+(d.name||(d.kind==='tour'?gTitleOf(d):gItem(d).label))+(d.kind==='tour'&&d.air?' + airport or station':'')+(price(d,chosen()).van?' + luggage van':''))));
   L.push('','*Total '+rm(t.sum)+'* ('+won(t.sum)+')'+(t.open?' + '+t.open+' on request':''));
   if(msg) L.push('Note: '+msg);
   L.push('','My full plan:',gLink());
@@ -1323,8 +1339,8 @@ async function gShare(b){
 function gPrintPlan(){
   const t=tripTotal(chosen()), nm=$('gName').value.trim(), msg=$('gMsg').value.trim(), P=S.party, n=W.days.length;
   const rows=S.days.map(d=>{ const k=d.off, r=price(d,chosen()), tour=d.kind==='tour';
-    const more=[tour&&d.places.length?d.places.map(p=>p.replace(/ \(.*\)$/,'')).join(', '):'', tour?'Pick-up '+startOf(d):'', d.place?'Hotel: '+d.place:'', d.flight?'Flight or train: '+d.flight:''].filter(Boolean);
-    return `<tr><td>${S.start?gDate(k):'Day '+(k+1)}</td><td><b>${esc(d.name||(tour?gTitleOf(d):gItem(d).label))}${tour&&d.air?' + airport or station':''}${d.van?' + luggage van':''}</b>${more.length?'<br><small>'+more.map(esc).join('<br>')+'</small>':''}</td><td>${r.amt==null?'On request':rm(r.amt)}</td></tr>`; }).join('');
+    const more=[tour&&gSub(d).length?gSub(d).map(gClean).join(', '):'', tour?'Pick-up '+startOf(d):'', d.place?'Hotel: '+d.place:'', d.flight?'Flight or train: '+d.flight:''].filter(Boolean);
+    return `<tr><td>${S.start?gDate(k):'Day '+(k+1)}</td><td><b>${esc(d.name||(tour?gTitleOf(d):gItem(d).label))}${tour&&d.air?' + airport or station':''}${d.van||r.van?' + luggage van':''}</b>${more.length?'<br><small>'+more.map(esc).join('<br>')+'</small>':''}</td><td>${r.amt==null?'On request':rm(r.amt)}</td></tr>`; }).join('');
   $('gPrint').innerHTML=`<h1>Korea private car plan</h1><p>ARBA Travel Korea · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</p>`
     +`<p>${nm?'<b>'+esc($('gTitle').value+' '+nm)+'</b> · ':''}${gWho().map(esc).join(' · ')} <small>(${P.a} adults, ${P.c} children, ${P.i} infants)</small>${S.start?'<br>'+gDate(0)+(n>1?' to '+gDate(n-1):'')+' '+gIso(n-1).slice(0,4):''}</p>`
     +`<table>${rows}<tr class="tot"><td>Total</td><td>${t.open?t.open+' part on request':''}</td><td>${rm(t.sum)}<br><small>${won(t.sum)}</small></td></tr></table>`
