@@ -498,7 +498,7 @@ function gPack(){ const K=Object.keys(window.PLACES||{});
   return ['1',(S.start||'').replace(/-/g,''),S.party.a,S.party.c,S.party.i,S.vehicle||'auto',S.staria||'',S.driver,G_LUG.map(k=>S.lug[k]||0).join('.').replace(/(\.0)+$/,'')].join(',')+';'
     +W.days.map((d,k)=>[({air:'a',tour:'t',none:'n'})[d.kind]||'u',G_R[d.region],d.kind==='air'||d.kind==='tour'?d.ref:'',d.part||0,d.air?1:0,d.van?1:0,gEnc(d.stn||''),(d.go||'').replace(':',''),gEnc(d.place||''),gEnc(d.flight||''),d.places.length?'p'+d.places.map(p=>{ const i=K.indexOf(p); return i<0?'x'+gEnc(p):i; }).join('!'):'', gMove(k)&&(d.mvFrom||d.mvTo)?'m'+gBy(d,gMove(k))[0]+(d.mvFrom?1:0)+(d.mvTo?1:0):''].join(',').replace(/(,0?)+$/,'')).join(';')+';z'; }
 function gLoad(str){ try{
-  const K=Object.keys(window.PLACES||{}), A=decodeURIComponent(str).split(';'), H=A[0].split(','); if(H[0]!=='1'||A[A.length-1]!=='z') return false;
+  const K=Object.keys(window.PLACES||{}), A=(str.includes(';')?str:decodeURIComponent(str)).split(';'), H=A[0].split(','); if(H[0]!=='1'||A[A.length-1]!=='z') return false;
   const days=A.slice(1,-1).map(x=>{ if(/^n[sbj]?$/.test(x)) return Object.assign(gNewDay('tour',G_RR[x[1]]||'seoul'),{kind:'none',touched:true});
     const F=x.split(','), kind=({a:'air',t:'tour',n:'none'})[F[0]]||'', g=G_RR[F[1]]; if(!g) throw 0; const ref=F[2]||DEST[g][0].id; if(!(kind==='air'?ROUTES:DEST)[g].some(q=>q.id===ref)) throw 0;
     const d=Object.assign(gNewDay(kind==='air'?'air':'tour',g,ref),{kind}), mine=[]; d.part=+F[3]||0; for(let i=4;i<12;i++) F[i]=F[i]||''; if(G_PARTS[ref]&&!G_PARTS[ref][d.part]) d.part=0;
