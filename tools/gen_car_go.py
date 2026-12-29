@@ -522,7 +522,7 @@ function gRender(){
   const got=W.days.filter((d,k)=>d.kind==='none'||gEntries(k).length).length, n=W.days.length, free=W.days.map((d,k)=>gEntries(k).length?'':gDate(k)).filter(Boolean);
   if(S.days.length){ const t=tripTotal(chosen()), all=t.open===S.days.length; $('barTotal').textContent=all?'On request':RM(t.rm);
     $('barInfo').textContent=$('barInfo').style.color?'Your bags need a bigger vehicle':W.step===1&&got<n?got+' of '+n+' days chosen':(all?'':t.open?'+ '+t.open+' on request · ':won(t.sum)+' · ')+gPpl()+(W.step===last?'':' · '+n+' day'+(n>1?'s':'')); }
-  $('gNoCar').textContent=n>1&&free.length?'No car on '+free.join(', ')+'.':'';
+  $('gNoCar').textContent=n>1&&free.length?'No car on '+free.join(', ')+'.':''; $('gNoCar').hidden=!$('gNoCar').textContent;
   if(W.step>0&&!$('gResume').hidden){ $('gResume').hidden=true; gReady=true; }
   if(!S.days.length&&W.step>0){ $('barTotal').textContent='RM 0'; $('barInfo').textContent='Your price adds up as you choose'; }
   else if(!S.days.length){ const v=chosen()||'staria', g=W.regions[0]||'seoul', a=DEST[g][0].p[v]; $('barTotal').textContent=a==null?'Price on request':'From '+rm(a); $('barInfo').textContent=VEH.find(x=>x.id===v).name+' · one day in '+REGION[g]; }
