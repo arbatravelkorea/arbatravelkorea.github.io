@@ -16,7 +16,7 @@
 <script>
 (function(){
 var API='https://script.google.com/macros/s/AKfycbysvuoEsBZzKvuVvfSqg3P7rqQcaaLyUz1U-gwm11YwkIaC86-v5vQRE9Kb2WPoGvzfRA/exec',KP='atk-ski-k',KD='atk-ski-d1';
-var GRP=[['card','가이드 법인카드 결제','스키 패키지 손님 — 가이드가 한 번에 결제한 인원'],['direct','손님 직접 렌탈','손님이 카운터에서 직접 결제하고 빌린 인원'],['extra','추가 렌탈','손님이 직접 결제하고 빌린 수량'],['sale','판매 물품','손님이 직접 구매한 수량']];
+var GRP=[['card','가이드 법인카드 결제','스키 패키지 손님 — 가이드가 한 번에 결제한 인원'],['direct','손님 직접 렌탈','손님이 카운터에서 직접 결제하고 빌린 인원'],['extra','추가 렌탈','손님이 직접 결제하고 빌린 수량. 일반 헬멧을 바이저 헬멧으로 바꾼 손님은 고글이 아니라 「바이저 헬멧으로 변경」에 적어 주세요'],['sale','판매 물품','손님이 직접 구매한 수량']];
 var $=function(i){return document.getElementById(i)},num=function(n){return n.toLocaleString('ko-KR')},won=function(n){return num(n)+'원'},n=function(v){v=parseInt(v,10);return v>0?v:0};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var K='',ITEMS=[],teams=[],seq=0;
