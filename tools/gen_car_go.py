@@ -262,8 +262,9 @@ BODY = r"""<div class="wrap">
 <dialog class="sheet" id="sheet" aria-labelledby="shT"><div id="sheetBody"></div></dialog>
 <div hidden><input id="startDate"><div id="trips"></div><div id="zones"></div><div id="plan"></div><div id="days"></div><div id="driver"></div><p id="vehHint"></p><div id="vehicles"></div><details id="seatmap"><summary id="seatTitle"></summary><div id="seatBody"></div></details></div>
 <p class="fine" id="fine"></p>
+<details class="pcred"><summary>Photo credits</summary>
 """ + credits + r"""
-<details class="pcred"><summary>Place photos and authors</summary><p id="gCred"></p></details>
+<p id="gCred"></p></details>
 </div>
 <div class="bar"><div><p><strong id="barTotal"></strong><span id="barInfo"></span></p><button type="button" class="gnext" id="gBarNext" data-wnext>Next</button><a id="wa2" target="_blank" rel="noopener" href="#" hidden>Send on WhatsApp</a></div></div>
 <div id="gPrint"></div>
