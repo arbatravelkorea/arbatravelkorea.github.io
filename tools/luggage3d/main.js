@@ -3,7 +3,7 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {toCreasedNormals} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {CAR,SHELL,split,pack,BAG} from './pack.js';
-const C={l:'#F2B90F',m:'#BE1E2D',c:'#2F6F9F',s:'#7C8794',sl:'#5B3F8C',sm:'#7A5BB0',sc:'#9C84C9',w:'#1F8A70'};
+const C={l:'#F2B90F',m:'#BE1E2D',c:'#2F6F9F',s:'#E07A2F',sl:'#5B3F8C',sm:'#7A5BB0',sc:'#9C84C9',w:'#1F8A70'};
 const MC=new Map(), GC=new Map();
 const mat=(c,o=1,r=.75,m=0)=>{ const k=c+o+r+m; if(!MC.has(k)) MC.set(k,new MeshStandardMaterial({color:new Color(c),transparent:o<1,opacity:o,depthWrite:o>=1,roughness:r,metalness:m})); return MC.get(k); };
 const geo=(k,f)=>{ if(!GC.has(k)) GC.set(k,f()); return GC.get(k); };
@@ -119,7 +119,7 @@ function build(o){
   if(G) S.remove(G); G=new Group(); S.add(G); drvEn=o.drv==='en';
   // 한국 차는 운전석이 왼쪽(+z), 타는 문이 오른쪽(-z). pack.js 좌표는 반대로 적혀 있어 여기서 뒤집는다
   const fz=([x,z])=>[x,-z], v={...CAR[o.v]}; v.seats=v.seats.map(fz); v.driver=fz(v.driver); if(v.off) v.off=v.off.map(fz);
-  const W=v.W, z0=-W/2, fl=v.deck||0, base=v.base, f=base+fl, sp=split(o.lug,o.cap,o.units,o.all);
+  const W=v.W, z0=-W/2, fl=v.deck||0, base=v.base, f=base+fl, sp=split({...o.lug,s:0},o.cap,o.units,o.all), small=o.lug.s||0;
   // 그림자, 바닥, 차체
   const sh=new Mesh(geo('shadow'+o.v,()=>new PlaneGeometry(v.L+200,W+200)),new MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,opacity:.55})); sh.rotation.x=-Math.PI/2; sh.position.set(v.L/2,.4,0); G.add(sh);
   box(G,10,base-8,z0+10,v.L-20,8,W-20,mat('#CFCBC4',1,.9));
@@ -141,7 +141,10 @@ function build(o){
   const P=o.party||{a:o.pax,c:0,i:0}; let occ=[...'a'.repeat(P.a),...'c'.repeat(P.c),...'i'.repeat(P.i)].slice(0,seats.length);
   if(v.frontFirst&&more0.length) occ=[...Array(Math.min(more0.length,seats.length-occ.length)).fill(null),...occ];
   seats.forEach((s,i)=>{ if(s[0]<200&&occ[i]&&occ[i]!=='a'&&occ[0]==='a'){ const j=occ.indexOf('a'); occ[j]=occ[i]; occ[i]='a'; } });
-  const empty=[]; seats.forEach(([x,z],i)=>{ seat(G,x,z,f,sw); occ[i]?person(G,x,z,f,occ[i],i+1):empty.push([x,z]); });
+  const empty=[], who=[]; seats.forEach(([x,z],i)=>{ seat(G,x,z,f,sw); occ[i]?(person(G,x,z,f,occ[i],i+1),who.push([x,z,occ[i]])):empty.push([x,z]); });
+  // 작은 가방: 손님이 안고 타거나 발 앞에 둔다. 짐칸 자리를 쓰지 않는다 (12/30 14:36 MOON). 안은 가방은 얼굴을 가리지 않게 조금 작게 그린다
+  { const [w,d,h]=[28,14,34], laps=who.filter(p=>p[2]==='a').concat(who.filter(p=>p[2]==='c')).map(([x,z,k])=>[x-(k==='c'?16:20),f+32+(k==='c'?10:14),z-w/2]), feet=who.map(([x,z])=>[x-44,f+1,z-w/2]), at=laps.concat(feet), n=at.length;
+    for(let i=0;n&&i<small;i++){ const p=at[i%n]; bag(G,{k:'s',w,d,h},p[0],p[1]+Math.floor(i/n)*(h+1),p[2]); } }
   // 안 쓰는 자리. 카운티 접이식 의자는 옆 의자에 붙여 접힌 모양으로
   (v.off||[]).forEach(([x,z])=>v.sh==='county'?box(G,x-14,f+16,z-Math.sign(z)*21-4,36,46,8,mat('#A9ADB3',1,.9),3):box(G,x+14,f,z-18,12,62,36,mat('#A9ADB3',1,.9),4));
   // 가방
@@ -155,17 +158,16 @@ function build(o){
     if(v.rearUnits&&fs&&fs[0]<200){ empty.pop(); [[-26,32],[4,32],[-26,100],[4,100]].slice(0,v.frontBags||4).forEach(([dx,yy])=>slot.push([fs[0]+dx,f+yy,fs[1]])); }
     if(!v.frontFirst) empty.sort((a,b)=>b[0]-a[0]);
     empty.forEach(e=>slot.push([e[0]-14,f+32,e[1]]));
-    // 한 자리 = 24인치 1개분(1단위): 큰 가방 1개, 기내용 2개, 작은 가방 4개. 빈 자리에는 1단위보다 큰 가방도 1개 놓는다
-    const S2=slot.map(p=>({p,left:1,top:0,pair:null}));
+    // 한 자리 = 24인치 1개분(1단위): 캐리어 1개, 기내용 2개. 빈 자리에는 1단위보다 큰 가방도 1개 놓는다
+    const S2=slot.map(p=>({p,left:1,top:0}));
     more.forEach(k=>{ const [w,d,h]=BAG[k], u=o.units[k], s=S2.find(q=>q.left+1e-9>=u)||S2.find(q=>q.left===1)||S2.slice().sort((a,b)=>a.top-b.top)[0];   // 자리가 다 차면 가장 낮게 쌓인 자리 위에: 그림 속 개수를 페이지 계산과 맞춘다
       if(!s){ out.push(k); return; } s.left=Math.max(0,s.left-u);
-      if(k==='s'&&s.pair){ bag(G,{k,w,d,h},s.p[0]+d+3,s.pair,s.p[2]-w/2); s.pair=null; return; }
-      bag(G,{k,w,d,h},s.p[0],s.p[1]+s.top,s.p[2]-w/2); if(k==='s') s.pair=s.p[1]+s.top; s.top+=h+1; });
+      bag(G,{k,w,d,h},s.p[0],s.p[1]+s.top,s.p[2]-w/2); s.top+=h+1; });
   }
   // 못 싣는 가방: 차 뒤 바닥
   let z=-150,x=v.L+70,row=0; out.slice(0,40).forEach(k=>{ const [w,d,h]=BAG[k]; if(z+w>150){z=-150;x+=row+16;row=0;} bag(G,{k,w,d,h},x,0,z); z+=w+10; row=Math.max(row,d); });
   if(out.length) box(G,v.L+50,-1.5,-165,Math.max(x+row-v.L,60),2,330,mat('#F6D5D9',1,.9));
-  stat={inside:sp.inn.length+sp.out.length-out.length,outside:out.length};
+  stat={inside:sp.inn.length+sp.out.length-out.length+small,outside:out.length};
   const endX=out.length?x+row+30:v.L;
   view.t.set(endX/2,v.deck?120:90,0);
   const zz=out.length?165:W/2+14, top=Math.max(...SHELL[v.sh].top.map(p=>p[1])); view.pts=[0,endX].flatMap(X=>[0,X===endX&&out.length?80:top].flatMap(Y=>[-zz,zz].map(Z=>new Vector3(X,Y,Z))));

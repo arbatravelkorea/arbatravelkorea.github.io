@@ -1,5 +1,5 @@
 // 단위 cm. 가방 크기: [폭, 두께, 높이]
-// sl 큰 유모차 = 28인치, sm 접이식 유모차 = 24인치, sc 기내용 유모차 = 기내용, w 접은 휠체어 = 28인치 2개 (12/28 MOON)
+// sl 큰 유모차, sm 접이식 유모차 = 캐리어 1개, sc 기내용 유모차 = 기내용, w 접은 휠체어 = 캐리어 2개 (12/28, 12/30 MOON). 작은 가방(s)은 짐칸에 싣지 않고 손님이 가지고 탄다 (12/30 MOON)
 export const BAG={l:[50,30,75],m:[45,27,65],c:[38,22,55],s:[32,18,42],sl:[50,30,75],sm:[45,27,65],sc:[38,22,55],w:[80,32,90]};
 export const ORDER=['w','l','sl','m','sm','c','sc','s'];
 const G=2;
@@ -76,6 +76,8 @@ export function pack(list,c){
     }
     // 카운티 뒷줄: 세울 자리가 없으면 위에 눕혀 쌓는다
     if(!done&&c.flat){ const fw=h,fd=w,fh=d; for(let zz=0;zz+fw<=c.w&&!done;zz+=2){ const y=under(0,zz,fw,fd); if(y+fh<=c.h){ put.push({k,x:0,z:zz,y,w:fw,d:fd,h:fh,flat:1}); done=true; } } }
+    // 세울 높이가 없으면 옆으로 뉘어 위에 얹는다 (쏠라티 28인치 10개 = 세워서 6 + 뉘어서 4)
+    if(!done&&h>w){ const [fw,fh]=[h,w]; for(let xx=0;xx+d<=c.d&&!done;xx+=2) for(let zz=0;zz+fw<=c.w&&!done;zz+=2){ const y=under(xx,zz,fw,d); if(y+fh<=c.h){ put.push({k,x:xx,z:zz,y,w:fw,d,h:fh,flat:1}); done=true; } } }
     if(!done) left.push(k);
   }
   return {put,left};

@@ -314,7 +314,7 @@ button.opt:hover{border-color:var(--ink)}.opt.on{border-color:var(--good);cursor
 // ---------- Prices: per vehicle, all included (driver lunch, tolls, parking, 10% VAT). Guests pay in ringgit; won = ringgit x FX.
 // PRICES:BEGIN  written by tools/gen_car_prices.py from tools/car_prices.json. Change prices there, never here.
 const FX = 310;            // KRW per MYR. Guests pay in ringgit: each price is a whole number of ringgit x FX
-const PRICE = {"routes":{"icn":{"rate":124000,"more":111600},"icnd":{"rate":111600},"gmp":{"rate":124000,"more":111600},"gmpd":{"rate":111600},"ktxs":{"rate":102300},"pus":{"rate":124000},"ktxb":{"rate":111600},"cju":{"rate":62000}},"big":{"icn":{"solati":279000,"county":331700,"bus":520800},"icnd":{"solati":279000,"county":331700,"bus":520800},"cju":{"solati":124000,"county":124000}},"dest":{"seoul":{"p":{"staria":306900,"solati":458800,"county":458800,"bus":740900},"en":477400},"seoulh":{"p":{"staria":257300},"en":null},"gg":{"p":{"staria":344100,"solati":502200,"county":502200,"bus":833900},"en":477400},"nami":{"p":{"staria":353400,"solati":520800,"county":567300,"bus":833900},"en":511500},"viv":{"p":{"staria":378200,"solati":567300,"county":567300},"en":548700},"alp":{"p":{"staria":378200,"solati":567300,"county":567300},"en":548700},"yp":{"p":{"staria":474300,"solati":663400,"county":663400},"en":644800},"gn":{"p":{"staria":554900,"solati":709900,"county":709900},"en":740900},"jj":{"p":{"staria":492900,"solati":768800,"county":768800},"en":null},"sb":{"p":{"staria":700600,"solati":957900,"county":957900},"en":1112900},"busan":{"p":{"staria":337900,"solati":520800,"county":520800,"bus":700600},"en":477400},"jeju":{"p":{"staria":337900,"solati":452600,"county":508400},"en":477400},"jejue":{"p":{"staria":337900,"solati":452600,"county":508400},"en":477400},"jejus":{"p":{"staria":337900,"solati":452600,"county":508400},"en":477400}},"air":{"seoul":{"staria":68200,"solati":68200,"county":68200,"bus":136400},"busan":{"staria":37200,"solati":37200,"county":37200,"bus":37200},"jeju":{"staria":37200,"solati":37200,"county":37200}},"air_en":{"seoul":62000,"busan":37200,"jeju":37200},"guide":347200,"van":{"seoul":111600,"busan":124000,"jeju":62000},"van_at":{"seoul":{"stn":102300,"gmp":111600},"busan":{"stn":111600}}};
+const PRICE = {"routes":{"icn":{"rate":124000,"more":111600},"icnd":{"rate":111600},"gmp":{"rate":124000,"more":111600},"gmpd":{"rate":111600},"ktxs":{"rate":102300},"pus":{"rate":124000},"ktxb":{"rate":111600},"cju":{"rate":62000}},"big":{"icn":{"solati":279000,"county":331700,"bus":520800},"icnd":{"solati":279000,"county":331700,"bus":520800},"cju":{"solati":124000,"county":124000}},"dest":{"seoul":{"p":{"staria":306900,"solati":458800,"county":458800,"bus":740900},"en":477400},"seoulh":{"p":{"staria":257300},"en":null},"gg":{"p":{"staria":344100,"solati":502200,"county":502200,"bus":833900},"en":477400},"nami":{"p":{"staria":353400,"solati":520800,"county":567300,"bus":833900},"en":511500},"viv":{"p":{"staria":378200,"solati":567300,"county":567300},"en":548700},"alp":{"p":{"staria":378200,"solati":567300,"county":567300},"en":548700},"yp":{"p":{"staria":474300,"solati":663400,"county":663400},"en":644800},"gn":{"p":{"staria":585900,"solati":709900,"county":709900},"en":740900},"jj":{"p":{"staria":492900,"solati":768800,"county":768800},"en":null},"sb":{"p":{"staria":700600,"solati":957900,"county":957900},"en":1112900},"busan":{"p":{"staria":337900,"solati":520800,"county":520800,"bus":700600},"en":477400},"jeju":{"p":{"staria":337900,"solati":452600,"county":508400},"en":477400},"jejue":{"p":{"staria":337900,"solati":452600,"county":508400},"en":477400},"jejus":{"p":{"staria":337900,"solati":452600,"county":508400},"en":477400}},"air":{"seoul":{"staria":68200,"solati":68200,"county":68200,"bus":136400},"busan":{"staria":37200,"solati":37200,"county":37200,"bus":37200},"jeju":{"staria":37200,"solati":37200,"county":37200}},"air_en":{"seoul":62000,"busan":37200,"jeju":37200},"guide":347200,"van":{"seoul":111600,"busan":124000,"jeju":62000},"van_at":{"seoul":{"stn":102300,"gmp":111600},"busan":{"stn":111600}}};
 // PRICES:END
 const WA = '821097444574';
 // Anyone may pick a bigger vehicle than we suggest; only too few seats blocks it (12/29 01:34 MOON)
@@ -324,17 +324,16 @@ const VEH = [
   {id:'county', name:'Hyundai County', seats:'25-seat mini coach', min:1, max:18, from:14},
   {id:'bus',    name:'45-seat coach',  seats:'full-size coach', min:1,  max:42, from:19}
 ];
-// Luggage counted in 24-inch pieces
-// Strollers and wheelchairs count as suitcases (28 Dec 2026): full-size stroller = 28 inch, folding stroller = 24 inch, cabin-size stroller = cabin bag, folded wheelchair = two 28 inch
-const UNITS = {l:1.5, m:1, c:.5, s:.25, sl:1.5, sm:1, sc:.5, w:3};
+// Luggage counted in suitcases. A 28 inch counts the same as a 24 inch, and small bags take no space: they ride on a lap, at the feet or in the aisle, so they never call a luggage van (12/30 14:36 MOON)
+// Strollers and wheelchairs count as suitcases (28 Dec 2026): full-size and folding stroller = one suitcase, cabin-size stroller = cabin bag, folded wheelchair = two suitcases
+const UNITS = {l:1, m:1, c:.5, s:0, sl:1, sm:1, sc:.5, w:2};
 // 45-seat coach counts bags, not sizes: 3 hold bays x 12 bags of any size (12/28 MOON)
-const BUS_UNITS = {l:1, m:1, c:1, s:.25, sl:1, sm:1, sc:1, w:2};
+const BUS_UNITS = {l:1, m:1, c:1, s:0, sl:1, sm:1, sc:1, w:2};
 const unitsOf = v => v==='bus' ? BUS_UNITS : UNITS;
 const LUG0 = {l:0,m:0,c:0,s:0,sl:0,sm:0,sc:0,w:0};
 const eq = () => { const L=S.lug; return {l:L.l+L.sl+2*L.w, m:L.m+L.sm, c:L.c+L.sc, s:L.s}; };
-// 11-seat Staria (3+3+2 seats in front of a folding fourth row): up to 6 people with the fourth row folded, 4 big suitcases + 2 small ones (12/28 17:53 MOON)
+// 11-seat Staria (3+3+2 seats in front of a folding fourth row): up to 6 people with the fourth row folded, 4 suitcases + 2 cabin bags (12/28 17:53 MOON)
 const is11 = p => p===9||S.staria==='11';
-const altFit = (v,p,el=is11(p)) => { const e=eq(); return v==='staria'&&e.m===0&&((p<=(el?6:5)&&e.l<=3&&e.c+e.s*.5<=3)||(el&&p<=6&&e.l<=4&&e.c+e.s*.5<=2)); };   // 5 people: 3 x 28" + 3 cabin also fits
 const cap = (v,p,el=is11(p)) => cap0(v,p,el,onboard(v));
 function cap0(v,p,el=is11(p),g=false){   // g: a guide on board sits in the front passenger seat, so no bags there
   // Staria: 5 behind the folded back row (4 x 24" + 2 cabin) + one 24" on every empty seat (12/29 01:08 MOON). In front of that row the 9-seat has 5 seats, the 11-seat 6.
@@ -345,9 +344,9 @@ function cap0(v,p,el=is11(p),g=false){   // g: a guide on board sits in the fron
   return 36+(44-p-(g?1:0));                  // 45-seat: 36 bags in the hold + one bag on each empty seat (44 seats). No headcount rule: bags decide (12/28 14:03 MOON)
 }
 const VAN_BAGS = 15;   // one luggage van (call van) takes 15 bags (12/28 MOON)
-// Vans needed = bags left over after the vehicle is full, 15 to a van. A wheelchair counts as two, four small bags as one.
+// Vans needed = bags left over after the vehicle is full, 15 to a van. A wheelchair counts as two, small bags are not counted.
 function vanCount(v){
-  const p=pax(), c=cap(v,p), U=unitsOf(v); if(altFit(v,p)) return 1;
+  const p=pax(), c=cap(v,p), U=unitsOf(v);
   let used=0,out=0; ['w','l','sl','m','sm','c','sc','s'].forEach(k=>{ for(let i=0;i<S.lug[k];i++){ if(used+U[k]<=c+1e-9) used+=U[k]; else out+=BUS_UNITS[k]; } });
   return Math.max(1,Math.ceil(out/VAN_BAGS-1e-9));
 }
@@ -358,23 +357,21 @@ function bagVans(v,p){ const c=cap0(v,p), U=unitsOf(v), E=eq(); let used=0,out=0
 // Which vehicle: the one the guest picked, or the cheapest that takes the people and bags. The coach is considered from 16 people (12/29 01:34 MOON).
 // Call vans on a one-way ride, up to 10 people. A Staria takes up to 8 people; bags that do not fit go in a luggage van, 15 to a van, shown and charged as its own line (12/29 11:03 MOON).
 // Bags not entered yet: from 6 people a luggage van is counted, because so many people leave no room. The bot does the same sum in atk/car.py ride_vans.
-const KB = ['l','m','c','s'], bagN = L => L.l+L.m+L.c+L.s*.25;
-function fillVan(size,left,small){   // what goes in next to `size` people; the larger of two ways to load
+const KB = ['l','m','c','s'], bagN = L => L.l+L.m+L.c+L.s, vanN = L => L.l+L.m+L.c;   // bagN: anything entered at all. vanN: what a luggage van has to carry
+function fillVan(size,left,small){   // what goes in next to `size` people, big bags first or small ones first
   const c=cap0('staria',size,false), A={l:0,m:0,c:0,s:0}; let u=0;
   (small?[...KB].reverse():KB).forEach(k=>{ while(A[k]<left[k]&&u+UNITS[k]<=c+1e-9){ A[k]++; u+=UNITS[k]; } });
-  if(size>5) return {load:A};
-  const B={l:Math.min(3,left.l),m:0,c:0,s:0}; let v=0; ['c','s'].forEach(k=>{ const w=UNITS[k]*2; while(B[k]<left[k]&&v+w<=3+1e-9){ B[k]++; v+=w; } });
-  return KB.reduce((t,k)=>t+B[k]*UNITS[k],0)>u ? {load:B,all:true} : {load:A};
+  return {load:A};
 }
 function loadVans(p,E=eq()){
   const k=Math.ceil(p/8); let best=null;
-  for(const small of [false,true]){ const left={...E}, cars=[];
-    for(let i=0;i<k;i++){ const size=Math.floor(p/k)+(i<p%k?1:0), f=fillVan(size,left,small); KB.forEach(x=>left[x]-=f.load[x]); cars.push({v:'staria9',size,...f}); }
-    const n=Math.ceil(bagN(left)/VAN_BAGS-1e-9); if(!best||n<best.n) best={n,cars,left}; }
+  for(const small of [false,true]){ const left={...E,s:0}, cars=[];
+    for(let i=0;i<k;i++){ const size=Math.floor(p/k)+(i<p%k?1:0), f=fillVan(size,left,small); KB.forEach(x=>left[x]-=f.load[x]); f.load.s=Math.floor(E.s/k)+(i<E.s%k?1:0); cars.push({v:'staria9',size,...f}); }
+    const n=Math.ceil(vanN(left)/VAN_BAGS-1e-9); if(!best||n<best.n) best={n,cars,left}; }
   if(!bagN(E)&&p>5&&k===1) best.n=1;
   return [...best.cars,...bagCars(best.left,best.n)];
 }
-function bagCars(left,n){ const out=[]; for(let i=0;i<n;i++){ const load={l:0,m:0,c:0,s:0}; let u=0; KB.forEach(k=>{ const w=k==='s'?.25:1; while(left[k]>0&&u+w<=VAN_BAGS+1e-9){ load[k]++; left[k]--; u+=w; } }); out.push({v:'stariaL',size:0,load,all:true}); } return out; }
+function bagCars(left,n){ const out=[]; for(let i=0;i<n;i++){ const load={l:0,m:0,c:0,s:0}; let u=0; KB.forEach(k=>{ while(left[k]>0&&u<VAN_BAGS){ load[k]++; left[k]--; u++; } }); out.push({v:'stariaL',size:0,load,all:true}); } return out; }
 // Every vehicle of a one-way ride with its people and bags, for the drawing
 function rideCars(R,p){
   let cars; if(R.n) cars=loadVans(p); else { const c=cap0(R.v,p), U=unitsOf(R.v), left=eq(), load={l:0,m:0,c:0,s:0}; let u=0; KB.forEach(k=>{ while(left[k]>0&&u+U[k]<=c+1e-9){ load[k]++; left[k]--; u+=U[k]; } }); cars=[{v:R.v,size:p,load},...bagCars(left,R.bags)]; }
@@ -555,9 +552,8 @@ function fit0(v){
   const p=pax(), c=cap(v,p), n=need(v), V=VEH.find(x=>x.id===v);
   if(p>maxOf(V)) return {k:'bad',t:onboard(v)&&p<=V.max?'Not enough seats with the guide':'Not enough seats',c,n};
   if(p<V.min) return {k:'bad',t:'For '+V.min+' people or more',c,n};
-  if(n===0) return {k:'good',t:c>=1?'Room for about '+Math.floor(c)+(v==='bus'?' bags':' medium suitcases'):'Seats only, no room for bags',c,n};
+  if(n===0) return {k:'good',t:c>=1?'Room for about '+Math.floor(c)+(v==='bus'?' bags':' suitcases'):'Seats only, no room for bags',c,n};
   if(c===0) return {k:'bad',t:noVanDay()?'Seats only · no room for bags':'Seats only · luggage van on airport days',c,n};
-  if(altFit(v,p)) return {k:'good',t:'Luggage fits',c:Math.max(c,n),n};
   if(n<=c) return {k:'good',t:'Luggage fits',c,n};
   return {k:'bad',t:noVanDay()?'Luggage does not fit':'Luggage van needed on airport days',c,n};
 }
@@ -611,7 +607,7 @@ const isHalf = d => d.svc==='charter'&&d.ref==='seoulh';
 
 // ---------- Real photo and 3D luggage view ----------
 function photo(v){ return PHOTO[v]?`<figure class="photo"><img loading="lazy" src="seats/photo-${v}.webp" width="800" height="500" alt="${VEH.find(x=>x.id===v).name}"></figure>`:''; }   // hosted here; originals and licences in PHOTO and in the footer
-const BAGS=[['l','Large suitcase','28 inch or bigger','#F2B90F'],['m','Medium suitcase','24 inch','#BE1E2D'],['c','Cabin bag','20 inch carry-on','#2F6F9F'],['s','Small bag','Backpack, tote','#7C8794'],
+const BAGS=[['l','Large suitcase','28 inch or bigger','#F2B90F'],['m','Medium suitcase','24 inch','#BE1E2D'],['c','Cabin bag','20 inch carry-on','#2F6F9F'],['s','Small bag','Backpack, tote. Stays with you','#E07A2F'],
   ['sl','Full-size stroller','Counts as a 28 inch suitcase','#5B3F8C'],['sm','Folding stroller','Counts as a 24 inch suitcase','#7A5BB0'],['sc','Cabin-size stroller','Counts as a cabin bag','#9C84C9'],['w','Wheelchair, folded','Counts as two 28 inch suitcases','#1F8A70']];
 let simV='', sim3d=null, simAsk=false, moreOpen=false;
 // What to do when the bags do not fit: add a luggage van, or move to a bigger vehicle. Shown right under the result.
@@ -638,7 +634,7 @@ function lugOptions(cur,d){
   return `<div class="opts"><p>${alt?'Choose one':'What you can do'}</p><button type="button" class="opt" data-act="van-on"><span><b>Add ${vc>1?vc+' luggage vans':'a luggage van'}${tag('van')}</b><small>${vanTxt}${per}.</small></span><span class="amt">+${RM(vanRM)}${tot(base.rm)}</span></button>${altCard}</div>`;
 }
 function simData(v){
-  const p=pax(), on=hasLug(), lug=carries()?S.lug:LUG0, c=cap(v,p), all=on&&altFit(v,p), UNITS=unitsOf(v);
+  const p=pax(), on=hasLug(), lug=carries()?S.lug:LUG0, c=cap(v,p), all=false, UNITS=unitsOf(v);
   let used=0,out=0,total=0; const inn={...LUG0}; ['w','l','sl','m','sm','c','sc','s'].forEach(k=>{ for(let i=0;i<lug[k];i++){ total++; if(all||used+UNITS[k]<=c+1e-9){ used+=UNITS[k]; inn[k]++; } else out++; } });
   return {inn,v:v==='staria'?(is11(p)?'staria11':'staria9'):v,pax:p,party:{...S.party},lug:{...lug},cap:c,all,units:UNITS,used,out,total,on,guide:onboard(v),drv:S.driver==='en'&&!onboard(v)?'en':'kr'};   // drv: who drives, for the name tag and the hello in the drawing
 }
@@ -684,13 +680,13 @@ function renderSim(cur){
     else if(!d.out){ k='good'; t=(d.total===1?'Your bag fits':'All '+d.total+' bags fit')+' with '+ppl; }
     else if(vanAll){ const inn=d.total-d.out; k=''; t=d.out===d.total?(d.total===1?'Your bag travels':'All '+d.total+' bags travel')+' in the luggage van'+(vc>1?'s':''):inn+(inn===1?' bag rides':' bags ride')+' with you, '+d.out+(d.out===1?' goes':' go')+' in the luggage van'+(vc>1?'s':''); }
     else { const nv=stuck?'a bigger vehicle':vc>1?vc+' luggage vans':'a luggage van'; k='bad'; t=d.out===d.total?'No room for bags with '+ppl+'. You need '+nv:d.out+' of '+d.total+(d.out===1?' bags does not fit':' bags do not fit')+'. You need '+nv; }
-    const room=left>=1?' Room for about '+Math.floor(left)+(cur==='bus'?' more bag':' more medium suitcase')+(left>=2?'s':'')+'.':left>=.5&&cur!=='bus'?' Room for one more cabin bag.':d.cap&&!d.out&&d.total?' The space is full.':'';
-    t+='.<small>'+seats+room+'</small>'; }
+    const room=left>=1?' Room for about '+Math.floor(left)+(cur==='bus'?' more bag':' more suitcase')+(left>=2?'s':'')+'.':left>=.5&&cur!=='bus'?' Room for one more cabin bag.':d.cap&&!d.out&&d.total?' The space is full.':'';
+    t+='.<small>'+seats+(d.lug.s?' Small bags stay with you, on your lap or at your feet.':'')+room+'</small>'; }
   E.className='verdict '+k; E.innerHTML=t;
   bagRows(carries());
   $('simOpts').innerHTML=lugOptions(cur,d);
   const T=$('simType'); T.hidden=cur!=='staria';
-  if(cur==='staria'){ const el=is11(p), n11=!el&&d.on&&d.out>0&&(altFit('staria',p,true)||need('staria')<=cap('staria',p,true));
+  if(cur==='staria'){ const el=is11(p), n11=!el&&d.on&&d.out>0&&need('staria')<=cap('staria',p,true);
     T.innerHTML=`<div class="pick" role="group" aria-label="Staria type"><button type="button" data-staria="9" aria-pressed="${!el}" ${p===9?'disabled':''}>9-seat</button><button type="button" data-staria="11" aria-pressed="${el}">11-seat</button></div><small>${p===9?'Nine people always get the 11-seat.':el?'Up to 6 people, the fourth row folds for your bags. 11-seat vans are few, so we check that one is free before you pay.':n11?'<b>The 11-seat takes all these bags.</b> 11-seat vans are few, so we check that one is free before you pay.':'Tap to see each layout. 11-seat vans are few, so ask for one only if you need it.'}</small>`; }
   $('simFoot').textContent='Swipe to turn the vehicle. Drawing for guidance, based on usual sizes.'+(d.on?' Electric wheelchair or mobility scooter? Tell us on WhatsApp first.':'');
   const {used,out,total,on,inn,...o}=d; if(vanAll) o.lug=inn; draw3d(o);
@@ -699,7 +695,7 @@ function draw3d(o){
   if(sim3d) return sim3d.update(o);
   if(simAsk) return; simAsk=true;
   new IntersectionObserver((e,ob)=>{ if(!e.some(x=>x.isIntersecting)) return; ob.disconnect();
-    import('./luggage3d.js?v=1229h').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
+    import('./luggage3d.js?v=1230a').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
   },{rootMargin:'300px'}).observe($('simView'));
 }
 
@@ -721,7 +717,7 @@ function bay(f){
       h+=`<i class="${over?'over':cls}" style="width:${u/span*100}%"></i>`; used+=u; }
   });
   return `<div class="bay" role="img" aria-label="Luggage space used">${h}</div>
-  <div class="baycap">${f.v==='bus'?`You have ${num(f.n)} bags. Space for ${num(f.c)}`:`Your luggage equals ${num(f.n)} medium suitcases. Space for ${num(f.c)}`} with ${pax()} people.</div>`;
+  <div class="baycap">${f.v==='bus'?`You have ${num(f.n)} bags. Space for ${num(f.c)}`:`Your luggage equals ${num(f.n)} suitcases. Space for ${num(f.c)}`} with ${pax()} people.</div>`;
 }
 function render(){
   $('party').innerHTML = stepper('party','a','Adults')+stepper('party','c','Children','2 to 11 years')+stepper('party','i','Infants','Under 2');
