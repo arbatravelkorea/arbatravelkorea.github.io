@@ -469,6 +469,7 @@
   // 12/26: 영수증별 값 (카드는 끝 4자리만, 현금영수증 번호는 종류만 — 번호 자체는 보내지 않음)
   function rcBrief(k) { var r = RC[k] || {}, o = { k: k, pic: picId(k), amt: +r.amt || 0, d: r.date || '', t: r.time || '', shop: String(r.shop || '').slice(0, 40), pay: r.pay || '', src: r.paysrc || '', ai: r.ai ? 1 : 0 };
     if (/^\d{4}$/.test(r.c4 || '')) o.c4 = r.c4; if (r.bz) o.bz = r.bz; if (r.aicat) o.cat = r.aicat; if (r.amt0 != null && +r.amt0 !== +r.amt) o.a0 = +r.amt0; else if (r.chk) o.chk = r.chk; if (r.noRc) o.norc = 1; if (r.noRc || r.pay === 'cash') o.note = String(r.note || '').slice(0, 60);
+    if (r.mark) o.mark = r.mark; if (r.ov) { o.ov = 1; o.ovwhy = String(r.ovwhy || '').slice(0, 60); }
     var ok = [].concat(r.okflag || []).length + (r.okdup ? 1 : 0); if (ok) o.ok = ok; if (r.multi > 1) o.multi = r.multi; return o; }
   function atLine(x) { var f = x.fields, a = f[AT.f.amt], kd = { card: EN ? 'corp. card' : '법인카드', cashrc: EN ? 'cash receipt' : '현금영수증', own: EN ? 'own money' : '개인 사비', cash: EN ? 'cash, no receipt' : '현금·영수증 없음', fee: EN ? 'daily fee' : '일비' }[x.kind] || '';
     return f[AT.f.purpose] + ' · ' + f[AT.f.pm] + (f[AT.f.last4] ? ' ' + f[AT.f.last4] : '') + ' · ' + a.toLocaleString() + (EN ? ' KRW' : '원') + ' (' + kd + '' + (x.n - x.norc ? (EN ? ', ' + (x.n - x.norc) + ' receipt(s)' : ', 영수증 ' + (x.n - x.norc) + '장') : '') + (x.norc ? (EN ? ', ' + x.norc + ' without receipt' : ', 영수증 없음 ' + x.norc) : '') + ')' + (x.miss.filter(function (m) { return m !== 'Last 4 Digit'; }).length ? ' ⚠️ ' + (EN ? 'missing: ' : '빠짐: ') + x.miss.filter(function (m) { return m !== 'Last 4 Digit'; }).join(', ') : '') + (x.miss.indexOf('Last 4 Digit') >= 0 ? (EN ? ' — type the card\'s last 4 digits in the form' : ' — 양식에서 카드 뒤 4자리를 넣어 주세요') : ''); }
@@ -505,16 +506,17 @@
     return (Q && Q.st === 'fail' ? '<div class="picbar bad"><b>⚠️ ' + (EN ? 'Could not send to the company — press Submit again, or upload below yourself.' : '회사로 보내지 못했어요 — 「정산 제출」을 다시 누르거나, 아래에서 직접 올려 주세요.') + '</b></div>' : '') + man; }
   document.addEventListener('click', function (ev) { var a = ev.target.closest('[data-atf]'); if (!a) return; var L2 = atfLoad() || [], x = L2[+a.dataset.atf]; if (x) { x.done = true; LS('atk:atf:' + SLUG, JSON.stringify(L2)); setTimeout(stlFill, 300); } });
   function gross(a) { return Math.round((+a || 0) / 0.967); }
-  function autoPay(o, x) { var pm = x.payment, cn = String(x.card_no || '').replace(/[^0-9*]/g, ''), bz = String(x.biz_no || '').replace(/[^0-9*]/g, ''), C = corp4();
-    o.paysrc = 'auto'; delete o.payAmb; delete o.c4; delete o.bz;
-    if (pm === 'card') { var l4 = cn.slice(-4);
-      if (l4.length < 4 || vis(l4, '0000').n < 2) { o.pay = ''; o.payAmb = EN ? 'Card number hidden — pick corp. card or own card' : '카드번호 뒷자리가 가려져 있어요 — 법인카드인지 개인카드인지 골라주세요'; return; }
-      o.c4 = l4;
-      if (!C.length) { o.pay = ''; o.payAmb = EN ? 'No corp. card on file for this guide — pick how it was paid' : '등록된 법인카드가 없어서 판단을 못 했어요 — 결제 방법을 골라주세요'; return; }
-      var hit = C.filter(function (c) { return vis(l4, c).bad === 0; });
-      if (hit.length && vis(l4, '0000').n < 3) { o.pay = ''; o.payAmb = EN ? 'Only part of the card number shows (' + l4 + ') — if it is corp. card ' + hit[0] + ', pick Corp. card' : '카드 뒷번호가 일부만 보여요 (' + l4 + ') — 회사 카드 ' + hit[0] + '가 맞으면 「법인카드」를 골라주세요'; return; }
-      var nr = hit.length ? '' : c4Near(l4); if (nr) { o.pay = ''; o.payAmb = EN ? 'Card read as ' + l4 + ' — if it is corp. card ' + nr + ', pick Corp. card' : '카드 뒷번호를 ' + l4 + '로 읽었어요 — 회사 카드 ' + nr + '가 맞으면 「법인카드」를 골라주세요'; return; }
-      if (hit.length) o.c4 = hit[0]; o.pay = hit.length ? 'card' : 'own'; o.payWhy = hit.length ? (EN ? 'card ending ' + l4 + ' matches corp. card ' + hit[0] : '카드 끝 ' + l4 + ' → 우리 법인카드 (끝 ' + hit[0] + ')') : (EN ? 'card ending ' + l4 + ' is not our corp. card' : '카드 끝 ' + l4 + ' — 우리 법인카드가 아니에요'); return; }
+  function autoPay(o, x) { var pm = x.payment, bz = String(x.biz_no || '').replace(/[^0-9*]/g, ''), C = corp4();
+    o.paysrc = 'auto'; delete o.payAmb; delete o.c4; delete o.bz; delete o.mark; delete o.markLabel; delete o.ov; delete o.ovwhy;
+    if (pm === 'card') {
+      // 서버가 붙인 표시가 있으면 그대로 쓴다. 없으면 같은 순서(끝 4자리 → 앞 6자리 → 카드 알림)로 화면이 정한다.
+      // 가려지거나 못 읽은 번호는 개인 결제로 넣지 않는다. 확인 안 됨이면 가이드가 고른다.
+      var lab = (x.mark && x.label) ? { mark: x.mark, label: x.label, pay: x.payAs || (x.mark === 'corp' ? 'card' : x.mark === 'own' ? 'own' : ''), c4: x.c4 || '' }
+        : (window.atkLabelCard ? atkLabelCard(x, C, null) : { mark: 'unknown', label: '확인 안 됨', pay: '', c4: '' });
+      o.mark = lab.mark; o.markLabel = lab.label; o.payWhy = lab.label;
+      if (lab.mark === 'corp') { o.pay = 'card'; if (lab.c4) o.c4 = lab.c4; else if (C.length === 1) o.c4 = C[0]; return; }
+      if (lab.mark === 'own') { o.pay = 'own'; if (lab.c4) o.c4 = lab.c4; return; }
+      o.pay = ''; o.payAmb = EN ? 'Could not confirm the card — pick corp. card or own card' : '확인 안 됨 — 법인카드인지 개인카드인지 골라주세요'; return; }
     // 12/26 대표: 회사 사업자번호(10자리)가 찍힌 현금영수증만 「현금영수증」. 휴대폰 번호(01x, 11자리)·주민번호 자리(13자리)·다른 사업자번호는 개인 결제 → 개인 사비
     // 번호가 4자리 넘게 보이는데 회사 번호가 아니면 개인 사비. 덜 보이거나 회사 번호처럼 보이는데(239…, …1134) 자릿수가 안 맞으면 가이드가 고름
     if (pm === 'cash_receipt') { var shown = bz.replace(/\*/g, '').length, ten = bz.length === 10 && !/^01/.test(bz), v = ten ? vis(bz, BIZ) : { n: 0, bad: 0 };
@@ -666,6 +668,7 @@
     if (!puOf(r)) F.push(EN ? 'Pick the category' : '항목을 골라주세요');
     if (!(+r.amt > 0)) F.push(!RDR() ? (EN ? 'Enter the amount' : '금액을 넣어주세요') : (EN ? 'Amount not read — enter it' : '금액을 못 읽었어요 — 금액을 넣어주세요'));
     if (!r.pay) F.push(r.payAmb || (EN ? 'Pick how it was paid' : '결제 방법을 골라주세요'));
+    if (r.mark === 'corp' && r.pay && r.pay !== 'card' && !String(r.ovwhy || '').trim()) F.push(EN ? 'This receipt was confirmed as the corp. card — write why you changed it' : '법인카드로 확인된 영수증이에요 — 다른 결제로 바꾼 이유를 적어주세요');
     if (r.pay === 'cashrc' && (r.bz === 'other' || r.bz === 'phone')) F.push(EN ? 'This cash receipt does not show our business no. (239-88-01134) — switch to Own money unless it was issued to the company' : '이 현금영수증에는 회사 사업자번호(239-88-01134)가 안 보여요 — 회사 번호로 받은 게 아니면 「개인 사비」로 바꿔주세요');
     if (r.pay && (r.noRc || r.pay === 'cash') && !String(r.note || '').trim()) F.push(EN ? 'Write why there is no receipt' : '영수증이 없는 이유를 적어주세요');
     if (+r.amt > 0 && (r.why || r.st === 'err')) F.push(EN ? 'Blurry — check the amount' : '흐리게 읽혔어요 — 금액이 맞는지 봐주세요');
@@ -687,7 +690,8 @@
       '<div class="rr-b"><div class="rr-1"><input type="text" placeholder="' + (EN ? 'Shop' : '가게') + '" value="' + esc(r.shop || r.sum || '') + '" data-rcf="shop" data-id="' + k + '"><input type="number" inputmode="numeric" class="rr-a" placeholder="' + (EN ? 'Amount' : '금액') + '" value="' + esc(r.amt || '') + '" data-rcf="amt" data-id="' + k + '"></div>' +
       '<div class="rr-2"><span>' + (r.date ? md(r.date) : '') + '</span><select data-rcf="pay" data-id="' + k + '"><option value="">' + (EN ? 'Paid by?' : '결제 방법') + '</option>' + PAYS.map(function (p) { return '<option value="' + p[0] + '"' + (r.pay === p[0] ? ' selected' : '') + '>' + (EN ? p[2] : ({ cash: '현금·영수증 없음' })[p[0]] || p[1]) + '</option>'; }).join('') + '</select><select data-rcf="pu" data-id="' + k + '"><option value="">' + (EN ? 'Category' : '항목') + '</option>' + PURP.map(function (P) { return '<option value="' + P[0] + '"' + (puOf(r) === P[0] ? ' selected' : '') + '>' + P[3] + ' ' + (EN ? P[2] : P[1]) + '</option>'; }).join('') + '</select><button type="button" class="rr-x" data-rcdel="' + k + '" aria-label="' + (EN ? 'Delete' : '삭제') + '">🗑</button></div>' + c4Box(r, k) +
       ((r.noRc || r.pay === 'cash') ? '<input type="text" class="rr-n" placeholder="' + (EN ? 'Why no receipt? (e.g. EV bus, transit card)' : '영수증이 없는 이유 (예: 남산 EV버스 교통카드)') + '" value="' + esc(r.note || '') + '" data-rcf="note" data-id="' + k + '">' : '') +
-      ((r.paysrc === 'auto' && r.payWhy) || r.pay === 'own' ? '<small class="rr-o">' + (r.paysrc === 'auto' && r.payWhy ? (EN ? 'Auto: ' : '자동: ') + esc(r.payWhy) : '') + (r.pay === 'own' ? (r.paysrc === 'auto' && r.payWhy ? ' → ' : '') + (EN ? 'own money — paid back in full' : '개인 사비 · 쓴 금액 그대로 돌려드려요') : '') + '</small>' : '') +
+      (r.markLabel ? '<small class="rr-o">' + esc(r.markLabel) + (r.pay === 'own' && r.mark !== 'corp' ? (EN ? ' · paid back in full' : ' · 쓴 금액 그대로 돌려드려요') : '') + '</small>' : '') +
+      (r.mark === 'corp' && r.pay && r.pay !== 'card' ? '<input type="text" class="rr-n" placeholder="' + (EN ? 'Why not the corp. card?' : '법인카드가 아닌 이유') + '" value="' + esc(r.ovwhy || '') + '" data-rcf="ovwhy" data-id="' + k + '">' : '') +
       (f ? '<div class="rr-f">⚠️ ' + esc(f) + (/금액을|Amount|결제 방법|paid|이유|Why|항목을|category|골라주세요|Pick/.test(f) ? '' : ' <button type="button" class="lnk" data-okflag="' + k + '">' + (EN ? 'It is fine' : '괜찮아요') + '</button>') + '</div>' : '') + '</div></li>'; }
   function settleFull(D) {
     var E = D.expect || []; if (!E.length) return ''; rcLoad(); phLoad();
@@ -732,7 +736,7 @@
     var f = ev.target.closest('input[data-rc]'); if (f) { var tgt = f.dataset.rc === 'all' ? -1 : +f.dataset.rc, n = (f.files || []).length; if (!n) return; if (f.dataset.thenopen) openSettle(); addFiles(f.files, tgt); try { f.value = ''; } catch (e) { } toast(tgt === -1 ? (EN ? n + ' photo(s) received ✓' : '사진 ' + n + '장 받았어요 ✓') : (EN ? 'Receipt attached ✓' : '영수증을 붙였어요 ✓')); return; }
     var sh = ev.target.closest('input[data-shot]'); if (sh) { if (sh.files && sh.files[0]) addPhoto(sh.dataset.shot, sh.files[0]); return; }
     var x = ev.target.closest('[data-rcx]'); if (x) { RC[x.dataset.rcx].exp = +x.value; var E2 = CUR.expect || []; if (E2[+x.value] && !RC[x.dataset.rcx].cat) RC[x.dataset.rcx].cat = E2[+x.value].cat || ''; LS('atk:rc:' + SLUG, JSON.stringify(RC)); return; }
-    var a = ev.target.closest('[data-rcf]'); if (a) { var r = RC[a.dataset.id]; if (r) { var fk = a.dataset.rcf; r[fk] = fk === 'amt' ? (+a.value || '') : fk === 'c4' ? a.value.replace(/\D/g, '').slice(0, 4) : a.value; if (fk === 'pay') { r.paysrc = 'man'; delete r.payAmb; delete r.payWhy; c4Pick(r); } if (fk === 'amt') { delete r.why; if (r.st === 'err') r.st = 'check'; } rcSave(a.dataset.id); if (fk !== 'shop' && fk !== 'note') rcRefresh(); else if (fk === 'note') rcRefresh(); } }
+    var a = ev.target.closest('[data-rcf]'); if (a) { var r = RC[a.dataset.id]; if (r) { var fk = a.dataset.rcf; r[fk] = fk === 'amt' ? (+a.value || '') : fk === 'c4' ? a.value.replace(/\D/g, '').slice(0, 4) : a.value; if (fk === 'pay') { r.paysrc = 'man'; delete r.payAmb; delete r.payWhy; c4Pick(r); if (r.mark === 'corp' && r.pay && r.pay !== 'card') r.ov = 1; else { delete r.ov; delete r.ovwhy; } } if (fk === 'ovwhy') r.ov = 1; if (fk === 'amt') { delete r.why; if (r.st === 'err') r.st = 'check'; } rcSave(a.dataset.id); if (fk !== 'shop' && fk !== 'note' && fk !== 'ovwhy') rcRefresh(); else if (fk === 'note' || fk === 'ovwhy') rcRefresh(); } }
   });
   document.addEventListener('click', function (ev) {
     var ru = ev.target.closest('[data-rowup]'); if (ru) { upSheet(+ru.dataset.rowup); return; }
