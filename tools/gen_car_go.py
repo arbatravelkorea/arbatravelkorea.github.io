@@ -374,7 +374,7 @@ function gItems(d,full){
   const cur=chosen(), r=price(d,cur), P=k=>(r.parts||[]).find(p=>p[0]===k), out=[], sub=[];
   if(d.svc==='charter'){
     if(gSub(d).length) sub.push(gSub(d).map(gClean).join(' > '));
-    if(full){ sub.push(arrives(d)?'Starts when you '+(gHubW(d)==='station'?'arrive':'land')+', 10 hours':'Starts at '+startOf(d)+' from your hotel, 10 hours'); if(d.place) sub.push('Hotel: '+d.place); }
+    if(full){ sub.push(arrives(d)?'10 hours from when you meet your '+(S.driver==='en'&&!onboard(chosen())?'guide':'driver'):'Starts at '+startOf(d)+' from your hotel, 10 hours'); if(d.place) sub.push('Hotel: '+d.place); }
     out.push({t:gTitleOf(d),s:sub,a:r.amt==null?null:rmN(P('car')[1])});
     if(r.amt==null) return out;
     if(P('guide')) out.push({t:'English-speaking guide on board',s:[],a:rmN(P('guide')[1]),ex:1});
@@ -479,7 +479,7 @@ function gEditor(d,k){
     if(d.places.length>max) h+=`<p class="gwarn">About ${max} places fit in one day. We check the timing with you on WhatsApp.</p>`;
     // The day's details: when it starts (a pick-up day starts when the flight or train arrives), the flight or train, the hotel
     const goSel=`<p class="gq">Start time <small>From your hotel.</small></p><select class="gin" data-wgo="${k}" aria-label="Start time">${startsOf(d).map(x=>`<option ${startOf(d)===x?'selected':''}>${x}</option>`).join('')}</select>`;
-    h+=(ak==='pick'?fl(rail,'Number and arrival time.',rail?'KTX 021, arrives 10:42':'MH66, lands 06:30')+`<p class="gnote">We start when you ${rail?'arrive':'land'}. The day ends by 20:00 at the latest.${d.region==='seoul'&&!d.stn&&chosen()!=='staria'?' '+BUSPARK:''}</p>`
+    h+=(ak==='pick'?fl(rail,'Number and arrival time.',rail?'KTX 021, arrives 10:42':'MH66, lands 06:30')+`<p class="gnote">Your 10 hours start when you meet your ${S.driver==='en'&&!onboard(chosen())?'guide':'driver'}, not when you ${rail?'arrive':'land'}. The day ends by 20:00 at the latest.${d.region==='seoul'&&!d.stn&&chosen()!=='staria'?' '+BUSPARK:''}</p>`
         :goSel+(ak==='drop'?fl(rail,'Number and departure time.',rail?'KTX 046, leaves 17:00':'MH67, departs 23:10'):''))
       +hotel+(d.region==='jeju'?'<p class="gnote">The price is for a hotel in Jeju city.</p>':'')
       +`<p class="gnote"><button type="button" class="glink" data-open="${[d.region,'charter',d.ref].join(',')}">See an example day and other vehicles</button></p>`;

@@ -885,7 +885,7 @@ function render(){
     const r=price(d,cur), name=listOf(d).find(x=>x.id===d.ref).label;
     return `<tr><td>${dayLabel(i)}<br><span>${name}${d.svc==='charter'&&d.air?' · airport':''}${d.van?' · luggage van':''}</span></td><td>${r.amt==null?'On request':won(r.amt)}</td></tr>`;
   }).join('') + `<tr class="total"><td>Total</td><td>${RM(t.rm)}<br><span style="font-size:13px">${won(t.sum)}${t.open?' + '+t.open+' on request':''}</span></td></tr>`;
-  const tour=S.days.some(d=>d.svc==='charter'), night=(cur==='staria'||cur==='solati')&&S.driver==='kr';
+  const tour=S.days.some(d=>d.svc==='charter'), night=cur==='staria'&&S.driver==='kr';      // Solati, County and coach have no night charge (12/30 11:17 MOON)
   // Included and not included, in the style of the package pages on arbatravel.com (12/29 07:42 MOON).
   // The words follow the plan: airport or station, pick-up or drop-off, and nothing about Seoul on a Busan or Jeju plan (12/29 18:27 MOON)
   const D1=S.days.filter(d=>d.svc==='charter'), n1=D1.length, dy=n=>n+' day'+(n>1?'s':''), half=S.days.some(isHalf), en=S.driver==='en', ob=onboard(cur), vn=cur?VEH.find(v=>v.id===cur).name:'Vehicle';
@@ -907,6 +907,7 @@ function render(){
   // Gone from the page: the price without suitcases on a day with no airport, and two areas in one day. The WhatsApp answers still follow the rules.
   $('terms').innerHTML = [
     ...(tour?['A day with the car is '+(half&&n1===1?'5':'10')+' hours and ends by 20:00.']:[]),
+    ...(picks?['On the day you arrive, the hours start when you meet your '+(S.driver==='en'&&!onboard(cur)?'guide':'driver')+', not when you land.']:[]),
     ...(rides?['Transfers cost the same at night. A late flight costs nothing extra.']:[]),
     ...(tour&&night&&picks?['A pick-up between midnight and 05:00 costs 20% more.']:[]),
     ...(tour&&S.driver==='en'&&!onboard(cur)&&D1.some(d=>d.region==='seoul')?['At Myeongdong, Hongdae, Seongsu, Bukchon, Ikseon-dong and N Seoul Tower, your guide drops you off and picks you up.']:[]),
