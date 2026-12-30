@@ -767,9 +767,47 @@ document.querySelectorAll('a[data-wa]').forEach(a=>{ a.href='https://wa.me/'+WA+
 norm(); render();
 """
 
+LANG = '<a class="glang" href="/car/bm/" hreflang="ms" lang="ms" data-glang="/car/bm/">Bahasa Melayu</a>'
+assert BODY.count('<span>Korea private car</span>') == 1
+BODY = BODY.replace('<span>Korea private car</span>', LANG)
+CSS += '\n.nav .glang{color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;border:1.5px solid var(--line);border-radius:99px;padding:8px 13px;white-space:nowrap}\n'
+EXTRA += '''// The other language opens with the same plan
+document.querySelector('[data-glang]').addEventListener('click',e=>{ e.preventDefault(); location.href=e.currentTarget.dataset.glang+(W.days.some(d=>d.touched)||S.start?'#p='+gPack():''); });
+'''
 out = head + CSS + '</style>\n' + BODY + '<script>' + script + EXTRA + '</script>\n</body>\n</html>\n'
 (ROOT / 'car/index.html').write_text(out)
 print('car/index.html', len(out))
+# 말레이어 페이지 /car/bm/ (12/30 MOON). 같은 페이지이고 화면의 말만 car/ms.js 가 바꾼다. 장소·차·상품 이름은 영어 그대로다. 가격과 계산은 한 곳(위의 out)에서만 고친다
+def one(s, a, b):
+    assert s.count(a) == 1, (s.count(a), a[:70])
+    return s.replace(a, b)
+bm = out
+for a, b in [
+    ('<html lang="en">', '<html lang="ms">'),
+    (LANG, '<a class="glang" href="/car/" hreflang="en" lang="en" data-glang="/car/">English</a>'),
+    ('<script src="/car/places.js?v=3"></script>\n', '<script src="/car/places.js?v=3"></script>\n<script src="/car/ms.js?v=1230a"></script>\n'),
+    ('src="jordan.webp"', 'src="/car/jordan.webp"'), ("import('./luggage3d.js", "import('/car/luggage3d.js"),
+    ("'Hi Jordan, we are '+p+' people and need a private car in Korea.'", "'Hai Jordan, kami '+p+' orang dan perlukan private car di Korea.'"),
+    ('data-wa="Hi Jordan, I need a private car in Korea in less than 3 days."', 'data-wa="Hai Jordan, saya perlukan private car di Korea dalam masa kurang 3 hari."'),
+    ("S.days=[]; gShape();\nconst gHash", '''// Bahasa Melayu: the words on the screen, the WhatsApp message and the shared text (car/ms.js). The plan link says l=bm, so it opens this page again
+{ const s0=gShort, h0=gHead, l0=gLink, r0=render; gShort=()=>MS.msg(s0()); gLink=()=>l0().replace('/car/plan/#','/car/plan/?l=bm#'); render=function(){ r0(); MS.tr(document.body); }; window.gHeadMs=()=>MS.msg(h0()); const s1=sheet; sheet=function(k){ s1(k); MS.tr($('sheet')); }; }
+MS.watch();
+S.days=[]; gShape();
+const gHash'''),
+    ("gPrinted=false; window.print();", "MS.tr($('gPrint')); gPrinted=false; window.print();"),
+    ("const text=gHead()+", "const text=gHeadMs()+"), ("title:'My Korea car plan'", "title:'Pelan private car Korea'"), ("prompt('Copy your plan link'", "prompt('Salin link pelan anda'"),
+]:
+    bm = one(bm, a, b)
+bm = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Private car dengan driver di Seoul, Busan dan Jeju. Lihat harga ikut orang dan beg anda, kemudian hantar pelan di WhatsApp. Termasuk senarai restoran halal dan singgah solat.">', bm, count=1)
+bm = re.sub(r'img/og_car\.png\?v=\w+', 'img/og_car_ms.png?v=20261230a', bm)
+bm = bm.replace('src="seats/', 'src="/car/seats/')
+T_EN, D_EN = 'Korea private car with driver · ARBA Travel', 'Seoul · Busan · Jeju. Price your trip in a minute. Halal restaurant list and prayer stops included.'
+T_MS, D_MS = 'Private car Korea dengan driver · ARBA Travel', 'Seoul · Busan · Jeju. Kira harga trip anda dalam seminit. Termasuk senarai restoran halal dan singgah solat.'
+assert T_EN in bm and D_EN in bm
+bm = bm.replace(T_EN, T_MS).replace(D_EN, D_MS).replace('https://arbatravelkorea.github.io/car/"', 'https://arbatravelkorea.github.io/car/bm/"')
+(ROOT / 'car/bm').mkdir(exist_ok=True)
+(ROOT / 'car/bm/index.html').write_text(bm)
+print('car/bm/index.html', len(bm))
 # 옛 주소 /car/go/ 와 /car/k/ 는 /car/ 로 넘긴다. 이미 보낸 플랜 링크(#p=…)도 그대로 열린다 (12/30 12:34 MOON: 주소는 /car 하나만 쓴다)
 card = '\n'.join(re.findall(r'<meta (?:property="og:|name="twitter:)[^>]*>', out))
 moved = f'''<!DOCTYPE html>

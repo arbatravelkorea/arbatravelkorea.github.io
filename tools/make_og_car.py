@@ -6,7 +6,9 @@ import base64, pathlib, json, subprocess
 here = pathlib.Path(__file__).parent; root = here.parent
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
 fonts, logo = here / 'fonts', here / 'logo_red.png'
-html = f"""<html><head><meta charset="utf-8"><style>
+CARDS = [('og_car.png', 'Korea private car', 'with driver', ['Price your trip in a minute', 'Halal list', 'Prayer stops']),
+         ('og_car_ms.png', 'Private car Korea', 'dengan driver', ['Kira harga dalam seminit', 'Senarai halal', 'Singgah solat'])]   # 말레이어 페이지 /car/bm/ (12/30 MOON)
+def card(name, t1, t2, tags): return f"""<html><head><meta charset="utf-8"><style>
 @font-face {{ font-family:P; font-weight:800; src:url(data:font/woff2;base64,{b64(fonts/'Pretendard-ExtraBold.woff2')}) }}
 @font-face {{ font-family:P; font-weight:700; src:url(data:font/ttf;base64,{b64(fonts/'Pretendard-Bold.ttf')}) }}
 *{{margin:0;box-sizing:border-box}} body{{width:1200px;height:630px;background:#fff;font-family:P;font-weight:700;color:#1B1B1B;position:relative;overflow:hidden;white-space:nowrap}}
@@ -18,8 +20,9 @@ html = f"""<html><head><meta charset="utf-8"><style>
 .t{{font-size:88px;font-weight:800;line-height:1.08;letter-spacing:-.025em}} .t em{{font-style:normal;color:#BE1E2D}}
 .apps{{display:flex;gap:14px;margin-top:34px}} .app{{border:2.5px solid #E4E2DE;border-radius:999px;padding:12px 28px;font-size:29px}}
 </style></head><body><div class="sun"></div><div class="bar"></div><div class="wrap"><img class="logo" src="data:image/png;base64,{b64(logo)}">
-<div class="body"><div class="reg">Seoul · Busan · Jeju</div><div class="t">Korea private car<br><em>with driver</em></div>
-<div class="apps"><div class="app">Price your trip in a minute</div><div class="app">Halal list</div><div class="app">Prayer stops</div></div></div></div></body></html>"""
-f = root / 'img' / '_og_car.html'; f.write_text(html, encoding='utf-8'); o = root / 'img' / 'og_car.png'
-js = "const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:630}});await p.goto('file://'+" + json.dumps(str(f)) + ");await p.evaluate(()=>Promise.all([document.fonts.load('800 20px P'),document.fonts.load('700 20px P')]));await p.waitForTimeout(150);await p.screenshot({path:" + json.dumps(str(o)) + "});await b.close()})()"
-subprocess.run(['node', '-e', js], check=True); f.unlink(); print(o)
+<div class="body"><div class="reg">Seoul · Busan · Jeju</div><div class="t">{t1}<br><em>{t2}</em></div>
+<div class="apps">{''.join(f'<div class="app">{x}</div>' for x in tags)}</div></div></div></body></html>"""
+for c in CARDS:
+    f = root / 'img' / '_og_car.html'; f.write_text(card(*c), encoding='utf-8'); o = root / 'img' / c[0]
+    js = "const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:630}});await p.goto('file://'+" + json.dumps(str(f)) + ");await p.evaluate(()=>Promise.all([document.fonts.load('800 20px P'),document.fonts.load('700 20px P')]));await p.waitForTimeout(150);await p.screenshot({path:" + json.dumps(str(o)) + "});await b.close()})()"
+    subprocess.run(['node', '-e', js], check=True); f.unlink(); print(o)
