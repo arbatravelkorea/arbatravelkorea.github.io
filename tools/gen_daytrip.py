@@ -79,7 +79,7 @@ UI = {
     'exc3': ('Child car seats (we cannot provide them)', 'Kerusi keselamatan kanak-kanak (kami tak sediakan)'),
     'over': ('Extra hours: {w} an hour, in cash to the driver', 'Jam tambahan: {w} sejam, bayar tunai kepada driver'),
     'nobook': ('Nothing is booked or paid yet. We reply on WhatsApp, in Bahasa Melayu or English.', 'Belum ada tempahan atau bayaran. Kami balas di WhatsApp, dalam Bahasa Melayu atau Inggeris.'),
-    'more_q': ('More days, or an airport transfer too?', 'Nak tambah hari, atau transfer airport juga?'), 'more_a': ('Add them to this plan', 'Tambah dalam pelan ini'),
+    'more_q': ('Need more days or an airport transfer too? Just tell us on WhatsApp.', 'Nak tambah hari atau transfer airport juga? Beritahu saja kami di WhatsApp.'),
     'send': ('Send on WhatsApp', 'Hantar di WhatsApp'),
     # 편도
     'ride_meta': ('Private van, one way', 'Van private, sehala'),
@@ -305,7 +305,7 @@ def build():
 
         def foot(shots):
             return (f'<p class="fine">{u("nobook")}</p>\n'
-                    f'<p class="own">{u("more_q")} <a id="own" data-base="{CAR[lang]}" href="{CAR[lang]}">{u("more_a")}</a></p>\n'
+                    f'<p class="own">{u("more_q")}</p>\n'
                     f'<p class="fine">{u("fine")}</p>\n{credits(shots)}</div>\n')
 
         for t in data['trips']:

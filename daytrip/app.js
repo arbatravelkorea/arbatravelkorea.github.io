@@ -78,7 +78,6 @@ function render() {
   const over = $('over'); if (over) over.textContent = fmt(T.over, {w: R.v && R.v.id === 'staria' ? D.over[0] : D.over[1]});
   const wa = $('wa'), ok = !soon && !shut;
   wa.setAttribute('aria-disabled', !ok); if (ok) wa.href = ask(message(R)); else wa.removeAttribute('href');
-  const own = $('own'); if (own) own.href = own.dataset.base + '#p=' + pack();
   const sign = $('sign'); if (sign) sign.hidden = !!R.v;      // the name sign comes with a call van, not with a Solati, County or coach
   $('less').disabled = P <= 1; $('more').disabled = P >= MAX;
   const see = $('see'); if (see) { see.href = D.home + slug + '/'; see.textContent = see.dataset[I.kind]; }
