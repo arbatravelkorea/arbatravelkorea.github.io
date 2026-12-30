@@ -5,6 +5,8 @@ export const ORDER=['w','l','sl','m','sm','c','sc','s'];
 const G=2;
 const col=(xs,x,zs)=>zs.map(z=>[x,z]);
 const van=[-60,0,60], sol=[-66,-22,22,66], cty=[-73,-25,25,73], bus=[-92,-47,0,47,92];
+const CALL={sh:'call',L:525,W:200,wheels:[98,424],base:46,deck:0,driver:[165,-60],wall:296,
+  seats:[[258,60],[258,-60],[258,0],[165,60],[165,0]],cargo:{x:304,d:198,w:160,h:128}};
 export const CAR={
   staria9:{sh:'staria',L:525,W:200,wheels:[98,424],base:46,deck:0,
     driver:[165,-60],seats:[[165,60],[250,-60],[250,60],[335,-60],[335,60]],
@@ -12,7 +14,8 @@ export const CAR={
   staria11:{sh:'staria',L:525,W:200,wheels:[98,424],base:46,deck:0,driver:[165,-60],
     seats:[[165,60],...col(0,255,van),[340,-60],[340,60]],off:[[165,0]],
     rear:{x:[-60,0,60],up:430,fold:402},foldTo:6,cargo:{x:432,d:66,w:160,h:128}},   // 앞 3열에 6명이 앉으므로 6명까지 4열을 접는다 (12/28 MOON)
-  stariaL:{sh:'staria',L:525,W:200,wheels:[98,424],base:46,deck:0,driver:[165,-60],seats:[],cargo:{x:215,d:285,w:160,h:128}},   // 짐만 싣는 콜밴: 가방 15개 (12/29)
+  // 콜밴(편도, 짐차): 앞 2석 · 뒤 3석 · 그 뒤 화물칸. 손님 5명까지, 가방 15개 (12/30 15:16 MOON). 짐차로 부를 때는 자리를 비워 둔다
+  call:{...CALL}, stariaL:{...CALL},
   solati:{sh:'solati',L:620,W:204,wheels:[100,467],base:62,deck:0,driver:[155,-66],
     seats:[[232,-66],[232,-22],[309,-66],[309,-22],[309,66],[386,-66],[386,-22],[386,66],...col(0,463,sol),[155,66]],off:[[232,22]],
     rearUnits:10,frontBags:2,cargo:{x:512,d:88,w:176,h:140}},
@@ -82,3 +85,5 @@ export function pack(list,c){
   }
   return {put,left};
 }
+// 콜밴은 화물칸 옆에 창이 없다
+SHELL.call={...SHELL.staria,win:SHELL.staria.win.slice(0,2)};

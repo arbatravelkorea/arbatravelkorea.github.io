@@ -355,21 +355,16 @@ function vanCount(v){
 const BIG = PRICE.big;
 function bagVans(v,p){ const c=cap0(v,p), U=unitsOf(v), E=eq(); let used=0,out=0; ['l','m','c','s'].forEach(k=>{ for(let i=0;i<E[k];i++){ if(used+U[k]<=c+1e-9) used+=U[k]; else out+=BUS_UNITS[k]; } }); return Math.ceil(out/VAN_BAGS-1e-9); }
 // Which vehicle: the one the guest picked, or the cheapest that takes the people and bags. The coach is considered from 16 people (12/29 01:34 MOON).
-// Call vans on a one-way ride, up to 10 people. A Staria takes up to 8 people; bags that do not fit go in a luggage van, 15 to a van, shown and charged as its own line (12/29 11:03 MOON).
-// Bags not entered yet: from 6 people a luggage van is counted, because so many people leave no room. The bot does the same sum in atk/car.py ride_vans.
+// Call vans on a one-way ride, up to 10 people. A call van is not the Staria of a touring day: two seats in front, three behind, then a cargo space. It seats 5 at most, children and infants counted,
+// so 6 to 10 people take two vans (12/30 15:16 MOON). The cargo space takes 15 bags of any size. Only bags beyond that need a luggage van. The bot does the same sum in atk/car.py ride_vans.
+const CALL_SEATS = 5;
 const KB = ['l','m','c','s'], bagN = L => L.l+L.m+L.c+L.s, vanN = L => L.l+L.m+L.c;   // bagN: anything entered at all. vanN: what a luggage van has to carry
-function fillVan(size,left,small){   // what goes in next to `size` people, big bags first or small ones first
-  const c=cap0('staria',size,false), A={l:0,m:0,c:0,s:0}; let u=0;
-  (small?[...KB].reverse():KB).forEach(k=>{ while(A[k]<left[k]&&u+UNITS[k]<=c+1e-9){ A[k]++; u+=UNITS[k]; } });
-  return {load:A};
-}
 function loadVans(p,E=eq()){
-  const k=Math.ceil(p/8); let best=null;
-  for(const small of [false,true]){ const left={...E,s:0}, cars=[];
-    for(let i=0;i<k;i++){ const size=Math.floor(p/k)+(i<p%k?1:0), f=fillVan(size,left,small); KB.forEach(x=>left[x]-=f.load[x]); f.load.s=Math.floor(E.s/k)+(i<E.s%k?1:0); cars.push({v:'staria9',size,...f}); }
-    const n=Math.ceil(vanN(left)/VAN_BAGS-1e-9); if(!best||n<best.n) best={n,cars,left}; }
-  if(!bagN(E)&&p>5&&k===1) best.n=1;
-  return [...best.cars,...bagCars(best.left,best.n)];
+  const k=Math.ceil(p/CALL_SEATS), left={...E,s:0}, cars=[...Array(k)].map((_,i)=>({v:'call',size:Math.floor(p/k)+(i<p%k?1:0),all:true,load:{l:0,m:0,c:0,s:Math.floor(E.s/k)+(i<E.s%k?1:0)}}));
+  const put=(x,n)=>{ const c=cars.reduce((a,b)=>vanN(b.load)<vanN(a.load)?b:a); if(left[x]<n||vanN(c.load)+n>VAN_BAGS) return false; c.load[x]+=n; left[x]-=n; return true; };   // always the van with the fewest bags
+  for(let i=0;i<S.lug.w&&put('l',2);i++);   // a wheelchair counts as two and stays in one van
+  KB.forEach(x=>{ while(put(x,1)); });
+  return [...cars,...bagCars(left,Math.ceil(vanN(left)/VAN_BAGS-1e-9))];
 }
 function bagCars(left,n){ const out=[]; for(let i=0;i<n;i++){ const load={l:0,m:0,c:0,s:0}; let u=0; KB.forEach(k=>{ while(left[k]>0&&u<VAN_BAGS){ load[k]++; left[k]--; u++; } }); out.push({v:'stariaL',size:0,load,all:true}); } return out; }
 // Every vehicle of a one-way ride with its people and bags, for the drawing
@@ -517,7 +512,7 @@ function sheet(key){
     <details><summary>Are tickets and meals included?</summary><p>No. Entrance tickets and your meals are paid by you. We send our halal restaurant list for your route.</p></details></div>`;
   } else {
     h+=`<p class="lead">A private van between ${g==='seoul'?'the airport or station and your Seoul hotel':g==='busan'?'the airport or station and your Busan hotel':'Jeju Airport and your hotel in Jeju city'}. One way.</p>
-    <h3>Price</h3><table><tr><td>1 to 5 people<small>1 van</small></td><td>${both(it.rate)}</td></tr><tr><td>6 to 10 people<small>With a luggage van, or 2 vans</small></td><td>${both(it.rate+(it.more||it.rate))}</td></tr>${BIG[it.id]?`<tr><td>11 to 18 people<small>Solati or County, by people and bags</small></td><td>${both(BIG[it.id].solati)}</td></tr>${BIG[it.id].bus?`<tr><td>19 to 42 people<small>45-seat coach</small></td><td>${both(BIG[it.id].bus)}</td></tr>`:''}`:''}</table>${BIG[it.id]?'<p class="lead" style="font-size:13px">If your bags do not fit, a luggage van is added to the price.</p>':'<p class="lead" style="font-size:13px">More than 10 people? We quote it on WhatsApp.</p>'}
+    <h3>Price</h3><table><tr><td>1 to 5 people<small>1 van</small></td><td>${both(it.rate)}</td></tr><tr><td>6 to 10 people<small>2 vans</small></td><td>${both(it.rate+(it.more||it.rate))}</td></tr>${BIG[it.id]?`<tr><td>11 to 18 people<small>Solati or County, by people and bags</small></td><td>${both(BIG[it.id].solati)}</td></tr>${BIG[it.id].bus?`<tr><td>19 to 42 people<small>45-seat coach</small></td><td>${both(BIG[it.id].bus)}</td></tr>`:''}`:''}</table>${BIG[it.id]?'<p class="lead" style="font-size:13px">If your bags do not fit, a luggage van is added to the price.</p>':'<p class="lead" style="font-size:13px">More than 10 people? We quote it on WhatsApp.</p>'}
     <h3>How it works</h3><ol>${(it.sign?[['1','Give us your flight or train number.'],['2',it.sign+(BIG[ref]&&ref==='icn'?' With 11 people or more: '+BUSPARK:'')],['3','The driver helps with your bags and takes you to your hotel.']]:[['1','Tell us your hotel and pick-up time.'],['2','Your driver waits at the hotel entrance.'],['3','The driver helps with your bags and takes you to the airport or station.']]).map(([t,x])=>`<li><b>${t}</b>${x}</li>`).join('')}</ol>
     <h3>Included</h3><ul class="tags"><li>Fuel</li><li>Tolls</li><li>Parking</li><li>10% tax</li>${it.sign?'<li>Name sign</li>':''}<li>Same price at night</li>${LATE.has(ref)?'<li>Late flight, no fee</li>':''}</ul><p class="lead" style="font-size:13px">Nothing to pay the driver.</p>`;
   }
@@ -647,7 +642,7 @@ function simViews(cur){
 const bagRow=([b,l,s,c])=>`<div class="row"><span class="lab"><i style="background:${c}"></i><span>${l}<small>${s}</small></span></span>${steps('lug',b,l)}</div>`;
 const bagRows=on=>{ $('simBags').innerHTML=on?BAGS.slice(0,4).map(bagRow).join('')+`<details class="more" id="moreBags" ${moreOpen||BAGS.slice(4).some(x=>S.lug[x[0]])?'open':''}><summary>Stroller or wheelchair?</summary>${BAGS.slice(4).map(bagRow).join('')}</details>`:''; };
 const lugRow = (why,amt,n,sum) => `<div class="lugrow"><b>✓ ${n>1?n+' luggage vans':'Luggage van'} added</b><em>+${amt}</em><small>${why}${sum?' '+sum+'.':''}</small></div>`;
-const lugWhy = p => bagN(eq()) ? 'Your bags do not all fit in the same van, so they travel in a second one.' : 'With '+p+' people the van has no room for suitcases. Only a few bags? Enter them and we check again.';
+const lugWhy = 'Your bags do not all fit with you, so the rest travel in a separate van.';
 function renderRide(view,views){
   const {car,R}=view, cars=views.filter(x=>x.car), p=pax(), T=Object.values(S.lug).reduce((a,b)=>a+b,0), n=R.n?R.lug:R.bags, ppl=n=>n+' '+(n===1?'person':'people'), bg=n=>n+' '+(n===1?'bag':'bags');
   const inside=c=>Object.values(c.lug).reduce((a,b)=>a+b,0), what=c=>[c.size?ppl(c.size):'',inside(c)||!c.size&&T?bg(inside(c)):''].filter(Boolean).join(', ');
@@ -657,9 +652,9 @@ function renderRide(view,views){
   $('simView').setAttribute('aria-label',view.label+' with '+what(car));
   const E=$('simVerdict'); E.className='verdict '+(n?'':T?'good':'');
   E.innerHTML=n?(T?`${n>1?n+' luggage vans carry':'A luggage van carries'} the bags that do not fit.<small>${cars.map(x=>x.label+': '+what(x.car)).join('. ')}.</small>`:'Tell us your bags and we check if they fit.'):T?(T===1?'Your bag fits.':'All '+T+' bags fit.'):'Tell us your bags to see if they fit.';
-  $('simOpts').innerHTML=n&&amt?lugRow(lugWhy(p)+(T1.length>1?' This is for your '+T1.length+' rides.':''),RM(amt),n):''; $('simType').hidden=true; bagRows(true);
+  $('simOpts').innerHTML=n&&amt?lugRow(lugWhy+(T1.length>1?' This is for your '+T1.length+' rides.':''),RM(amt),n):''; $('simType').hidden=true; bagRows(true);
   $('simFoot').textContent='A guide only, based on usual sizes. Electric wheelchair? Tell us on WhatsApp.';
-  draw3d({v:car.v,pax:car.size,party:car.party,lug:car.lug,cap:car.size?cap0(car.v==='staria9'?'staria':car.v,car.size,false):VAN_BAGS,all:!!car.all,units:unitsOf(R.v||'staria'),guide:false});
+  draw3d({v:car.v,pax:car.size,party:car.party,lug:car.lug,cap:car.all?VAN_BAGS:cap0(car.v,car.size,false),all:!!car.all,units:unitsOf(R.v||'staria'),guide:false});
 }
 function renderSim(cur){
   $('sim').hidden=!cur; if(!cur) return;
@@ -695,7 +690,7 @@ function draw3d(o){
   if(sim3d) return sim3d.update(o);
   if(simAsk) return; simAsk=true;
   new IntersectionObserver((e,ob)=>{ if(!e.some(x=>x.isIntersecting)) return; ob.disconnect();
-    import('./luggage3d.js?v=1230a').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
+    import('./luggage3d.js?v=1230b').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
   },{rootMargin:'300px'}).observe($('simView'));
 }
 
@@ -814,7 +809,7 @@ function render(){
     ...(rides?['Transfers cost the same at night. A late flight costs nothing extra.']:[]),
     ...(tour&&S.driver==='en'&&!onboard(cur)&&D1.some(d=>d.region==='seoul')?['At Myeongdong, Hongdae, Seongsu, Bukchon, Ikseon-dong and N Seoul Tower, your guide drops you off and picks you up.']:[]),
     'We send our halal restaurant list on WhatsApp once your driver is confirmed.',
-    ...((carries()||rides)&&!bagN(eq())?['Bags not counted yet? We check them with you on WhatsApp. A luggage van costs extra.']:[])].map(x=>`<li>${x}</li>`).join('');
+    ...((carries()||T1.some(d=>(ride(d.ref)||{}).v))&&!bagN(eq())?['Bags not counted yet? We check them with you on WhatsApp. A luggage van costs extra.']:[])].map(x=>`<li>${x}</li>`).join('');
   const fc=cur?fit(cur):null, open=!!fc&&fc.k==='bad'&&fc.n>0&&S.days.some(d=>d.svc==='charter'&&d.air&&!(d.van&&vanOK(d)));
   if(!S.days.length){ $('barTotal').textContent='Pick a trip'; $('barInfo').textContent='See your price in one tap'; $('barInfo').style.cssText=''; $('fine').textContent='Prices are in Malaysian ringgit, per vehicle, with 10% tax. Won amounts are for reference at 1 MYR = ₩'+FX+'.'; $('wa').href=$('wa2').href='https://wa.me/'+WA+'?text='+encodeURIComponent('Hi ARBA, I would like a private car in Korea.'); return; }
   $('barInfo').textContent = open ? 'Your bags do not fit yet' : p+(p===1?' person':' people')+' · '+S.days.length+' day'+(S.days.length>1?'s':'')+(cur?' · '+VEH.find(v=>v.id===cur).name:'');

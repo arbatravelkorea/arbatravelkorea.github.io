@@ -443,8 +443,8 @@ function gEditor(d,k){
     const it=gItem(d), n=pax(), R=ride(d.ref), bp=meetTxt(d,R), P=x=>price({region:d.region,svc:'transfer',ref:x.id},chosen()), A=x=>{ const r=P(x); return r.amt==null?'On request':RM(r.rm-(r.van?rmN(r.van):0)); }, me=P(it), rail=/^ktx/.test(it.id), out=/^Leaving/.test(it.label);
     // Big vehicles have no name sign: we tell the group on WhatsApp where the driver waits (12/29 01:34 MOON)
     const meet=bp||it.tip||(R&&R.v?'We tell you on WhatsApp where your driver waits.':rail?'Arriving by train? Your driver meets you on the platform with your name on a sign.':it.sign?(/⇄/.test(it.label)?'Arriving? ':'')+'Your driver waits at arrivals with your name on a sign.':'Your driver meets you at the airport, or at your hotel entrance.');
-    h+=`<p class="gq">Which transfer? <small>One way, for ${n===1?'1 person':'your group of '+n}.</small></p><div class="pills col">`+ROUTES[d.region].map(x=>gPill('data-wref',x.id,d.ref===x.id,x.label,A(x))).join('')+'</div>'
-      +(me.van?lugRow(lugWhy(n)+' <button type="button" class="glink" data-wbags>'+(bagN(eq())?'See how they fit':'Enter my bags')+'</button>',RM(rmN(me.van)),R.n?R.lug:R.bags):'')
+    h+=`<p class="gq">Which transfer? <small>One way, for ${n===1?'1 person':'your group of '+n}.${R&&R.n?(R.n-R.lug>1?' You travel in '+(R.n-R.lug)+' vans. Each seats up to '+CALL_SEATS+', with your suitcases behind.':n===CALL_SEATS&&S.party.a===n?' Five adults in one van is a tight fit.':''):''}</small></p><div class="pills col">`+ROUTES[d.region].map(x=>gPill('data-wref',x.id,d.ref===x.id,x.label,A(x))).join('')+'</div>'
+      +(me.van?lugRow(lugWhy+' <button type="button" class="glink" data-wbags>See how they fit</button>',RM(rmN(me.van)),R.n?R.lug:R.bags):'')
       +fl(rail,'Number and time.',rail?'KTX 021, arrives 10:42':out?'MH67, departs 23:10':'MH66, lands 06:30')+hotel
       +`<p class="gnote">${meet} The price is the same at night${LATE.has(it.id)?', and a late flight costs nothing extra':''}.</p>`;
   } else {
@@ -569,11 +569,11 @@ function gVans(){
     const rail=d.svc==='charter'?gHubW(d)==='station':/^ktx/.test(d.ref);
     L.push({k,n:v[2],rm:rmN(v[1]),hub:rail?'station':'airport',day:d.svc==='charter',t:d.svc==='charter'?(arrives(d)?'Pick-up at ':'Drop-off at ')+gAt(d):(d.name||gItem(d).label)}); }));
   if(!L.length){ E.innerHTML=''; return; }
-  const sum=L.reduce((t,x)=>t+x.rm,0), hubs=[...new Set(L.map(x=>x.hub))].sort().join(' or '), got=bagN(eq())>0;
+  const sum=L.reduce((t,x)=>t+x.rm,0), hubs=[...new Set(L.map(x=>x.hub))].sort().join(' or ');
   E.innerHTML=`<div class="gvan"><div class="gvh"><b>✓ Luggage van${L.some(x=>x.n>1)?'s':''}</b><em>+${RM(sum)}</em></div>`
-    +`<p>${!got?lugWhy(pax()):L.some(x=>x.day)?'Not all your bags fit in your vehicle. A second van carries the rest between the '+hubs+' and your hotel.':'Your transfer van cannot take all your bags. A second van carries the rest between the '+hubs+' and your hotel.'}${L.length>1?' You pay it on each of these '+L.length+' trips:':''}</p>`
+    +`<p>${L.some(x=>x.day)?'Not all your bags fit in your vehicle. A second van carries the rest between the '+hubs+' and your hotel.':'Your transfer van cannot take all your bags. A second van carries the rest between the '+hubs+' and your hotel.'}${L.length>1?' You pay it on each of these '+L.length+' trips:':''}</p>`
     +(L.length>1?'<ul>'+L.map(x=>`<li><span>${gDate(x.k)} · ${esc(x.t)}${x.n>1?' · '+x.n+' vans':''}</span><b>${RM(x.rm)}</b></li>`).join('')+'</ul>':'')
-    +(got?'<p class="tip">It comes off by itself when all your bags fit.</p>':'')+'</div>';
+    +'<p class="tip">It comes off by itself when all your bags fit.</p>'+'</div>';
 }
 // The drawing opens on the vehicle for the day when there is one. It moves to another vehicle only when the guest taps its name.
 let gSimPick=false; document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('[data-simv]')) gSimPick=true; },true);

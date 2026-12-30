@@ -125,6 +125,7 @@ function build(o){
   box(G,10,base-8,z0+10,v.L-20,8,W-20,mat('#CFCBC4',1,.9));
   if(v.deck){ box(G,40,f-6,z0+10,v.L-50,6,W-20,mat('#DAD6CF',.7,.9)); [v.cargo.x-12,v.cargo.x+v.cargo.d+8].forEach(x=>box(G,x,base,z0+10,4,fl-8,W-20,mat('#BDB8B0',.8,.9))); }
   shell(G,v,W);
+  if(v.wall){ box(G,v.wall,f,z0+14,3,78,W-28,mat('#8E8A84',.8,.9)); [0,1,2].forEach(i=>box(G,v.wall,f+90+i*16,z0+14,2,2.5,W-28,mat('#8E8A84',1,.6))); }   // 콜밴: 좌석과 화물칸 사이 칸막이
   // 좌석과 사람
   // 카운티: 짐이 있으면 맨 뒷줄 4석을 짐 자리로 쓴다 (12/28)
   const back=v.backCargo&&o.cap>0&&sp.inn.length>0; if(back) Object.assign(v,v.backCargo,{rearUnits:o.cap-(o.guide?0:2)});   // 뒷줄에 싣는 몫. 나머지 2개는 빈 조수석 (12/29 07:42 MOON)
