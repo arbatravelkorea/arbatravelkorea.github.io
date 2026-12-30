@@ -970,7 +970,7 @@ function render(){
     ...(rides?[rides>1?rides+' '+hubT+' transfers, one way each':cap1(hubT)+' transfer, one way']:[]),
     ...(AD.length?[cap1(hubOf(AD))+' '+(picks&&drops?'pick-up and drop-off':picks?'pick-up':'drop-off')+' by your car for the day']:[]),
     ...(vans?['Luggage van for the bags that do not fit']:[]), ...(meet?['Your driver meets you on arrival with your name on a sign']:[]),
-    'Fuel, tolls, parking and 10% tax', tour?'Halal restaurant list and prayer stops':'Halal restaurant list', 'WhatsApp help in Bahasa Melayu or English'];
+    'Fuel, tolls, parking and 10% tax', ...(rides?['No extra charge on '+(rides>1?'transfers':'your transfer')+' at night'+(T1.some(d=>LATE.has(d.ref))?' or if your flight is late':'')]:[]), tour?'Halal restaurant list and prayer stops':'Halal restaurant list', 'WhatsApp help in Bahasa Melayu or English'];
   // The driver's room is for a Seoul car that stays out overnight. Not on a one-day plan, and never in Busan or Jeju, where the driver is local (12/28, 12/29 18:27 MOON)
   const sleep=D1.filter(d=>d.region==='seoul').length>1&&D1.some(d=>d.region==='seoul'&&!['seoul','seoulh','sb'].includes(d.ref));
   const OUT=[...(tour?['Entrance tickets, your meals and drinking water','Extra hours: '+((S.driver==='kr'&&cur==='staria')?'₩20,000':'₩30,000')+' an hour, in cash to the driver',...(sleep?['Driver’s room if you sleep outside Seoul: ₩100,000 a night']:[])]:[]), 'Your hotel, flights and travel insurance', 'Child car seats (we cannot provide them)'];
