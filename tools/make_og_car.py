@@ -7,7 +7,10 @@ here = pathlib.Path(__file__).parent; root = here.parent
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
 fonts, logo = here / 'fonts', here / 'logo_red.png'
 CARDS = [('og_car.png', 'Korea private car', 'with driver', ['Price your trip in a minute', 'Halal list', 'Prayer stops']),
-         ('og_car_ms.png', 'Private car Korea', 'dengan driver', ['Kira harga dalam seminit', 'Senarai halal', 'Singgah solat'])]   # 말레이어 페이지 /car/bm/ (12/30 MOON)
+         ('og_car_ms.png', 'Private car Korea', 'dengan driver', ['Kira harga dalam seminit', 'Senarai halal', 'Singgah solat']),   # 말레이어 페이지 /car/bm/ (12/30 MOON)
+         # 당일 투어 페이지 /daytrip/ 와 /daytrip/bm/ (12/30 MOON 시안). 그림을 바꾸면 tools/gen_daytrip.py 의 OGV 를 올린다
+         ('og_daytrip.png', 'Private day trips', 'in Korea', ['Your own car and driver', 'Halal list', 'Prayer stops']),
+         ('og_daytrip_ms.png', 'Private day trip', 'di Korea', ['Kereta dan driver sendiri', 'Senarai halal', 'Singgah solat'])]
 def card(name, t1, t2, tags): return f"""<html><head><meta charset="utf-8"><style>
 @font-face {{ font-family:P; font-weight:800; src:url(data:font/woff2;base64,{b64(fonts/'Pretendard-ExtraBold.woff2')}) }}
 @font-face {{ font-family:P; font-weight:700; src:url(data:font/ttf;base64,{b64(fonts/'Pretendard-Bold.ttf')}) }}

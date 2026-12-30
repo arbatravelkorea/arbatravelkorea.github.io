@@ -1,4 +1,5 @@
 """차량 페이지에 값 넣기: tools/car_prices.json → tools/car_base.html 의 PRICES 칸 → 손님 페이지 car/index.html 다시 만들기.
+당일 투어 페이지(/daytrip, tools/gen_daytrip.py)도 같은 표에서 금액을 읽으므로 같이 다시 만든다.
 
 tools/car_prices.json 은 판매가만 든 표다. 원가는 이 저장소에 두지 않는다 (공개 저장소).
 원본은 Rate Hub 의 Car Sales 표다. 값을 바꿀 때는 Rate Hub 를 먼저 고치고, 저장소 atk-system 에서
@@ -54,10 +55,11 @@ def main():
         ok = new == src
         for name in ('car/index.html',):
             ok = ok and block(P) in (ROOT / name).read_text(encoding='utf-8')
+        ok = ok and subprocess.run([sys.executable, str(ROOT / 'tools/gen_daytrip.py'), '--check'], capture_output=True).returncode == 0     # 당일 투어 페이지도 같은 표에서 나온다
         print('페이지 값이 tools/car_prices.json 과 같음' if ok else '페이지 값이 tools/car_prices.json 과 다름: python3 tools/gen_car_prices.py 를 돌릴 것')
         return 0 if ok else 1
     PAGE.write_text(new, encoding='utf-8')
-    for tool in ('gen_car_go.py',):
+    for tool in ('gen_car_go.py', 'gen_daytrip.py'):
         subprocess.run([sys.executable, str(ROOT / 'tools' / tool)], check=True)
     print(f"값을 넣음: 1 MYR = ₩{P['fx']}, 서울 시내 스타리아 ₩{P['dest']['seoul']['p']['staria']:,} = RM {P['dest']['seoul']['p']['staria'] / P['fx']:,.0f}")
     return 0
