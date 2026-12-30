@@ -74,7 +74,7 @@ CSS = r"""
 """
 
 BODY = r"""
-<div class="ribbon">Head office preview · Klook-style layout, trial · cost prices, margin not added yet</div>
+<div class="ribbon">Trial layout in the style of Klook, kept for comparison</div>
 <div class="wrap">
 """ + nav + r"""
 <nav class="crumb" aria-label="Where you are"><span>ARBA Travel</span><span>›</span><span>South Korea</span><span>›</span><b>Private car charter</b></nav>
@@ -155,7 +155,7 @@ BODY = r"""
       </details>
       <details><summary>Terms</summary>
         <h4>Confirmation</h4><ul><li>We answer on WhatsApp and confirm your vehicle within 24 hours of payment.</li></ul>
-        <h4>Cancellation and changes</h4><ul><li>Head office preview: cancellation and change terms are not set yet. They go here before this page is shown to customers.</li></ul>
+        <h4>Cancellation and changes</h4><ul><li>Ask us on WhatsApp for the cancellation and change terms before you pay.</li></ul>
       </details>
       <details><summary>How to use</summary>
         <ul><li>After payment you get a trip page on WhatsApp with your driver, vehicle, meeting time and place, and the halal restaurant list.</li><li>Show the page to your driver, or just say your name.</li></ul>

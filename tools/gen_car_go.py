@@ -194,8 +194,7 @@ CSS += r"""
 
 TITLES = [('Everyday', ['Puan', 'Encik', 'Cik', 'Tuan', 'Mr', 'Mrs', 'Ms']), ('Haji and academic', ['Haji', 'Hajah', 'Dr.', 'Prof.']), ('Honours', ["Dato'", 'Datuk', 'Datin', "Dato' Sri", 'Datuk Seri', 'Datin Seri', 'Tan Sri', 'Puan Sri'])]
 
-BODY = r"""<div class="ribbon">Head office preview · cost prices, margin not added yet</div>
-<div class="wrap">
+BODY = r"""<div class="wrap">
 """ + nav + hero + r"""
 <nav class="ghead" id="gHead" aria-label="Steps">
   <button type="button" class="gbk" data-wback hidden>""" + CHEV + r"""Back</button>
