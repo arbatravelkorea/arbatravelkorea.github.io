@@ -119,6 +119,9 @@ MON = {'en': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oc
 OVER = ['₩20,000', '₩30,000']       # 10시간을 넘긴 시간: 스타리아 한국어 기사 2만원, 그 밖 3만원 (/car 와 같다)
 SNOW = '<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"><g id="sn"><path d="M50 12v76M50 26l-10-9M50 26l10-9M50 74l-10 9M50 74l10 9"/></g><use href="#sn" transform="rotate(60 50 50)"/><use href="#sn" transform="rotate(120 50 50)"/></g></svg>'
 ART = {'snow': SNOW}
+# 사진은 위키미디어에서 바로 불러온다. 가끔 한 번에 안 열려서(요청이 몰릴 때) 조금 뒤 다시 부르고, 큰 사진이 안 되면 작은 사진, 그래도 안 되면 사진 없는 칸으로 둔다
+PH_ERR = ("function phErr(i){var n=+i.dataset.n||0,u=i.dataset.u||(i.dataset.u=i.src);if(n<3){i.dataset.n=n+1;if(n&&i.dataset.s)u=i.dataset.u=i.dataset.s;"
+          "setTimeout(function(){i.src=u+'#'+n},600+900*n)}else{i.parentNode.classList.add('none');i.remove()}}")
 
 
 def load():
@@ -201,6 +204,7 @@ def build():
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/daytrip/app.css?v={css_v}">
+<script>{PH_ERR}</script>
 </head>
 '''
 
@@ -228,7 +232,7 @@ def build():
             cards = ''
             for i, t in enumerate(trips):
                 ph = photo(t.get('photo'), places); shots.append(ph)
-                pic = (f'<span class="ph"><img {"" if c is data["cities"][0] and i < 3 else "loading=\"lazy\" "}src="{e(ph["s"])}" width="216" height="216" alt="" onerror="this.parentNode.classList.add(\'none\');this.remove()"></span>'
+                pic = (f'<span class="ph"><img {"" if c is data["cities"][0] and i < 3 else "loading=\"lazy\" "}src="{e(ph["s"])}" width="216" height="216" alt="" onerror="phErr(this)"></span>'
                        if ph else f'<span class="ph none">{ART.get(t.get("art"), "")}</span>')
                 a, b = band(veh[0])
                 cards += (f'<li><a class="card" href="{home}{t["slug"]}/"{" data-ski=\"" + t["ski"] + "\"" if t.get("ski") else ""}>{pic}<span class="in">'
@@ -271,10 +275,9 @@ def build():
         for t in data['trips']:
             c, z = cities[t['city']], P['dest'][t['zone']]
             ph = photo(t.get('photo'), places)
-            pic = (f'<figure class="ph"><img src="{e(ph["l"])}" data-s="{e(ph["s"])}" width="960" height="600" alt="" '
-                   'onerror="if(this.dataset.s){this.src=this.dataset.s;delete this.dataset.s}else{this.parentNode.classList.add(\'none\');this.remove()}"></figure>\n'
+            pic = (f'<figure class="ph"><img src="{e(ph["l"])}" data-s="{e(ph["s"])}" width="960" height="600" alt="" onerror="phErr(this)"></figure>\n'
                    if ph else f'<figure class="ph none">{ART.get(t.get("art"), "")}</figure>\n')
-            plan = ''.join(f'<li><b>{a}</b>{e(x[lang])}</li>' for a, x in t['plan'])
+            plan = ''.join(f'<li><b>{a}</b> {e(x[lang])}</li>' for a, x in t['plan'])
             rows = ''
             for v in veh:
                 a, b = band(v)
@@ -336,6 +339,13 @@ def build():
                     + tail({'lang': lang, 'kind': 'ride', 'wa': wa, 'fx': fx, 'name': r['name'], 'g': c['g'], 'ref': r['route'], 'rate': q['rate'], **({'more': q['more']} if q.get('more') else {}),
                             **({'big': {k: v for k, v in big.items() if v is not None}} if big else {}), 'seats': seats, 'veh': veh, **({'buspark': u('buspark')} if r.get('buspark') else {}), 't': t_js}))
             out[path + 'index.html'] = page
+    shots = [(t['name'], photo(t.get('photo'), places)) for t in data['trips'] if t.get('photo')]
+    out['/daytrip/photos.html'] = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Day trip photos and authors · ARBA Travel</title>\n'
+        '<style>body{font:14px/1.4 system-ui,sans-serif;margin:16px;color:#1b1b1b}h1{font-size:20px}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;background:#eee;display:block}small{color:#666}a{color:inherit}</style></head>\n'
+        '<body><h1>Day trip photos and authors</h1><p><small>Photos from Wikimedia Commons, cropped on the pages. One photo loads at a time.</small></p><main>'
+        + ''.join(f'<div><img data-src="{e(s["l"])}" alt=""><b>{e(n)}</b><br><small>{e(s["of"])}: <a href="{e(s["p"])}">{e(s["by"])}</a>, {e(s["lic"])} · <span>waiting</span></small></div>' for n, s in shots)
+        + "</main><script>(function next(L){var i=L.shift();if(!i)return;var s=i.parentNode.querySelector('span'),go=function(t){s.textContent=t;setTimeout(function(){next(L)},500)};"
+          "i.onload=function(){go(i.naturalWidth+'x'+i.naturalHeight)};i.onerror=function(){go('did not load')};i.src=i.dataset.src})([].slice.call(document.images))</script></body></html>\n")
     return out
 
 
@@ -346,12 +356,12 @@ def main():
         print('당일 투어 페이지가 지금 값과 같음' if not bad else f'당일 투어 페이지가 지금 값과 다름 ({len(bad)}개): python3 tools/gen_daytrip.py 를 돌릴 것')
         return 1 if bad else 0
     keep = {(ROOT / p.lstrip('/')).resolve() for p in out}
-    for old in (ROOT / 'daytrip').rglob('index.html'):       # 없앤 상품의 옛 페이지는 지운다
+    for old in (ROOT / 'daytrip').rglob('*.html'):       # 없앤 상품의 옛 페이지는 지운다
         if old.resolve() not in keep:
             old.unlink()
     for p, text in out.items():
         f = ROOT / p.lstrip('/'); f.parent.mkdir(parents=True, exist_ok=True); f.write_text(text, encoding='utf-8')
-    print(f'daytrip: {len(out)}쪽 (영어·말레이어 각 {len(out) // 2}쪽)')
+    print(f'daytrip: {len(out)}쪽 (영어·말레이어 각 {(len(out) - 1) // 2}쪽 + 사진 출처 1쪽)')
     return 0
 
 
