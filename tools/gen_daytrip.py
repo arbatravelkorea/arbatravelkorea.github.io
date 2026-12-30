@@ -119,6 +119,7 @@ MON = {'en': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oc
 OVER = ['₩20,000', '₩30,000']       # 10시간을 넘긴 시간: 스타리아 한국어 기사 2만원, 그 밖 3만원 (/car 와 같다)
 SNOW = '<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"><g id="sn"><path d="M50 12v76M50 26l-10-9M50 26l10-9M50 74l-10 9M50 74l10 9"/></g><use href="#sn" transform="rotate(60 50 50)"/><use href="#sn" transform="rotate(120 50 50)"/></g></svg>'
 ART = {'snow': SNOW}
+SIGN = object()
 # 사진은 위키미디어에서 바로 불러온다. 가끔 한 번에 안 열려서(요청이 몰릴 때) 조금 뒤 다시 부르고, 큰 사진이 안 되면 작은 사진, 그래도 안 되면 사진 없는 칸으로 둔다
 PH_ERR = ("function phErr(i){var n=+i.dataset.n||0,u=i.dataset.u||(i.dataset.u=i.src);if(n<3){i.dataset.n=n+1;if(n&&i.dataset.s)u=i.dataset.u=i.dataset.s;"
           "setTimeout(function(){i.src=u+'#'+n},600+900*n)}else{i.parentNode.classList.add('none');i.remove()}}")
@@ -324,7 +325,7 @@ def build():
                 for a, b, vs, amt in merged:
                     label = name[vs[0]] if len(set(vs)) == 1 else u('or', a=name[vs[0]], b=name[vs[-1]])
                     rows += f'<tr data-a="{a}" data-b="{b}"><td>{u("band", a=a, b=b)}<small>{e(label)}</small></td><td>{rm(amt) if amt is not None else u("on_req")}</td></tr>'
-            tags = [u('t_fuel'), u('t_tolls'), u('t_parking'), u('t_tax')] + ([u('t_sign')] if r['sign'] else []) + [u('t_night')] + ([u('t_late')] if r['late'] else [])
+            tags = [u('t_fuel'), u('t_tolls'), u('t_parking'), u('t_tax')] + ([SIGN] if r['sign'] else []) + [u('t_night')] + ([u('t_late')] if r['late'] else [])       # 이름판은 콜밴만: 큰 차에는 없다 (app.js 가 숨긴다)
             path = home + r['slug'] + '/'
             page = (head(f'{r["name"]} · {u("ride_meta")} · ARBA Travel', c['ride_lead'][lang], f'{r["name"]} · ARBA Travel', c['ride_lead'][lang], path)
                     + f'<body class="item">\n<div class="wrap">\n{nav(other + r["slug"] + "/")}'
@@ -334,7 +335,7 @@ def build():
                     + f'<section class="sec"><h2>{u("h_ride_price")}</h2>\n<table class="price">{rows}</table>\n<p class="fine">{u("ride_fine", s=seats, b=bags)}{"" if big else " " + u("ride_big_none")}</p>\n'
                     + (f'<p class="fine">{e(r["note"][lang])}</p>\n' if r.get('note') else '') + '</section>\n'
                     f'<section class="sec"><h2>{u("h_how")}</h2>\n<ol class="steps">{"".join("<li>" + e(s[lang]) + "</li>" for s in r["steps"])}</ol>\n</section>\n'
-                    f'<section class="sec"><h2>{u("h_inc")}</h2>\n<ul class="tags">{"".join("<li>" + x + "</li>" for x in tags)}</ul>\n<p class="fine">{u("nopay")}</p>\n</section>\n'
+                    f'<section class="sec"><h2>{u("h_inc")}</h2>\n<ul class="tags">{"".join((f'<li id="sign">{u("t_sign")}</li>' if x is SIGN else "<li>" + x + "</li>") for x in tags)}</ul>\n<p class="fine">{u("nopay")}</p>\n</section>\n'
                     + foot([]) + bar(u('from', rm=rm(q['rate'])))
                     + tail({'lang': lang, 'kind': 'ride', 'wa': wa, 'fx': fx, 'name': r['name'], 'g': c['g'], 'ref': r['route'], 'rate': q['rate'], **({'more': q['more']} if q.get('more') else {}),
                             **({'big': {k: v for k, v in big.items() if v is not None}} if big else {}), 'seats': seats, 'veh': veh, **({'buspark': u('buspark')} if r.get('buspark') else {}), 't': t_js}))
