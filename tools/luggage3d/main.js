@@ -142,7 +142,9 @@ function build(o){
   const P=o.party||{a:o.pax,c:0,i:0}; let occ=[...'a'.repeat(P.a),...'c'.repeat(P.c),...'i'.repeat(P.i)].slice(0,seats.length);
   if(v.frontFirst&&more0.length) occ=[...Array(Math.min(more0.length,seats.length-occ.length)).fill(null),...occ];
   seats.forEach((s,i)=>{ if(s[0]<200&&occ[i]&&occ[i]!=='a'&&occ[0]==='a'){ const j=occ.indexOf('a'); occ[j]=occ[i]; occ[i]='a'; } });
-  const empty=[], who=[]; seats.forEach(([x,z],i)=>{ seat(G,x,z,f,sw); occ[i]?(person(G,x,z,f,occ[i],i+1),who.push([x,z,occ[i]])):empty.push([x,z]); });
+  const empty=[], who=[], tight=v.squeeze&&o.pax>seats.length;
+  if(tight){ const all=[...'a'.repeat(P.a),...'c'.repeat(P.c),...'i'.repeat(P.i)], fr=seats.find(s=>s[0]<200); seats.forEach(s=>seat(G,...s,f,sw)); [fr,...v.squeeze].forEach(([x,z],i)=>{ if(all[i]){ person(G,x,z,f,all[i],i+1); who.push([x,z,all[i]]); } }); }   // 콜밴 5명: 앞에 1명, 뒷줄 3석에 4명
+  else seats.forEach(([x,z],i)=>{ seat(G,x,z,f,sw); occ[i]?(person(G,x,z,f,occ[i],i+1),who.push([x,z,occ[i]])):empty.push([x,z]); });
   // 작은 가방: 손님이 안고 타거나 발 앞에 둔다. 짐칸 자리를 쓰지 않는다 (12/30 14:36 MOON). 안은 가방은 얼굴을 가리지 않게 조금 작게 그린다
   { const [w,d,h]=[28,14,34], laps=who.filter(p=>p[2]==='a').concat(who.filter(p=>p[2]==='c')).map(([x,z,k])=>[x-(k==='c'?16:20),f+32+(k==='c'?10:14),z-w/2]), feet=who.map(([x,z])=>[x-44,f+1,z-w/2]), at=laps.concat(feet), n=at.length;
     for(let i=0;n&&i<small;i++){ const p=at[i%n]; bag(G,{k:'s',w,d,h},p[0],p[1]+Math.floor(i/n)*(h+1),p[2]); } }

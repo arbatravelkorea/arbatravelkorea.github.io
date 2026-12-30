@@ -356,12 +356,12 @@ const BIG = PRICE.big;
 function bagVans(v,p){ const c=cap0(v,p), U=unitsOf(v), E=eq(); let used=0,out=0; ['l','m','c','s'].forEach(k=>{ for(let i=0;i<E[k];i++){ if(used+U[k]<=c+1e-9) used+=U[k]; else out+=BUS_UNITS[k]; } }); return Math.ceil(out/VAN_BAGS-1e-9); }
 // Which vehicle: the one the guest picked, or the cheapest that takes the people and bags. The coach is considered from 16 people (12/29 01:34 MOON).
 // Call vans on a one-way ride, up to 10 people. A call van is not the Staria of a touring day: two seats in front, three behind, then a cargo space. It seats 5 at most, children and infants counted,
-// so 6 to 10 people take two vans (12/30 15:16 MOON). The cargo space takes 15 bags of any size. Only bags beyond that need a luggage van. The bot does the same sum in atk/car.py ride_vans.
-const CALL_SEATS = 5;
+// so 6 to 10 people take two vans (12/30 15:16 MOON). With people on board it takes 10 bags of any size (15:26 MOON), 15 when it carries bags only. Only bags beyond that need a luggage van. The bot does the same sum in atk/car.py ride_vans.
+const CALL_SEATS = 5, CALL_BAGS = 10;
 const KB = ['l','m','c','s'], bagN = L => L.l+L.m+L.c+L.s, vanN = L => L.l+L.m+L.c;   // bagN: anything entered at all. vanN: what a luggage van has to carry
 function loadVans(p,E=eq()){
   const k=Math.ceil(p/CALL_SEATS), left={...E,s:0}, cars=[...Array(k)].map((_,i)=>({v:'call',size:Math.floor(p/k)+(i<p%k?1:0),all:true,load:{l:0,m:0,c:0,s:Math.floor(E.s/k)+(i<E.s%k?1:0)}}));
-  const put=(x,n)=>{ const c=cars.reduce((a,b)=>vanN(b.load)<vanN(a.load)?b:a); if(left[x]<n||vanN(c.load)+n>VAN_BAGS) return false; c.load[x]+=n; left[x]-=n; return true; };   // always the van with the fewest bags
+  const put=(x,n)=>{ const c=cars.reduce((a,b)=>vanN(b.load)<vanN(a.load)?b:a); if(left[x]<n||vanN(c.load)+n>CALL_BAGS) return false; c.load[x]+=n; left[x]-=n; return true; };   // always the van with the fewest bags
   for(let i=0;i<S.lug.w&&put('l',2);i++);   // a wheelchair counts as two and stays in one van
   KB.forEach(x=>{ while(put(x,1)); });
   return [...cars,...bagCars(left,Math.ceil(vanN(left)/VAN_BAGS-1e-9))];
@@ -654,7 +654,7 @@ function renderRide(view,views){
   E.innerHTML=n?(T?`${n>1?n+' luggage vans carry':'A luggage van carries'} the bags that do not fit.<small>${cars.map(x=>x.label+': '+what(x.car)).join('. ')}.</small>`:'Tell us your bags and we check if they fit.'):T?(T===1?'Your bag fits.':'All '+T+' bags fit.'):'Tell us your bags to see if they fit.';
   $('simOpts').innerHTML=n&&amt?lugRow(lugWhy+(T1.length>1?' This is for your '+T1.length+' rides.':''),RM(amt),n):''; $('simType').hidden=true; bagRows(true);
   $('simFoot').textContent='A guide only, based on usual sizes. Electric wheelchair? Tell us on WhatsApp.';
-  draw3d({v:car.v,pax:car.size,party:car.party,lug:car.lug,cap:car.all?VAN_BAGS:cap0(car.v,car.size,false),all:!!car.all,units:unitsOf(R.v||'staria'),guide:false});
+  draw3d({v:car.v,pax:car.size,party:car.party,lug:car.lug,cap:car.all?(car.size?CALL_BAGS:VAN_BAGS):cap0(car.v,car.size,false),all:!!car.all,units:unitsOf(R.v||'staria'),guide:false});
 }
 function renderSim(cur){
   $('sim').hidden=!cur; if(!cur) return;
@@ -690,7 +690,7 @@ function draw3d(o){
   if(sim3d) return sim3d.update(o);
   if(simAsk) return; simAsk=true;
   new IntersectionObserver((e,ob)=>{ if(!e.some(x=>x.isIntersecting)) return; ob.disconnect();
-    import('./luggage3d.js?v=1230b').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
+    import('./luggage3d.js?v=1230c').then(m=>{ m.mount($('simView')); sim3d=m; renderSim(chosen()); }).catch(()=>{ $('simView').style.display='none'; });
   },{rootMargin:'300px'}).observe($('simView'));
 }
 
