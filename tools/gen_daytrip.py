@@ -25,7 +25,6 @@ OGV = '20261231a'                 # 링크 카드 그림(img/og_daytrip*.png)을
 e = html.escape
 LANGS = ('en', 'ms')
 PREFIX = {'en': '/daytrip/', 'ms': '/daytrip/bm/'}
-CAR = {'en': '/car/', 'ms': '/car/bm/'}
 
 # ── 화면 문구 (영어, 말레이어). 상품 문구는 tools/daytrips.json ──
 UI = {
@@ -46,8 +45,7 @@ UI = {
     'per_car': ('per car, up to {n} people', 'satu kereta, sampai {n} orang'),
     'rides_h': ('Airport and station transfers', 'Transfer airport dan stesen'),
     'per_van': ('one van, up to {n} people', 'satu van, sampai {n} orang'),
-    'own_q': ('Several days, or your own route?', 'Beberapa hari, atau laluan sendiri?'), 'own_a': ('Build your own plan', 'Buat pelan sendiri'),
-    'ask_q': ('Not sure which trip?', 'Tak pasti nak pilih trip mana?'), 'ask_a': ('Ask us on WhatsApp', 'Tanya kami di WhatsApp'),
+    'ask_q': ('Not sure, or need the car for several days?', 'Tak pasti, atau perlu kereta untuk beberapa hari?'), 'ask_a': ('Ask us on WhatsApp', 'Tanya kami di WhatsApp'),
     'ask_text': ("Hi Jordan, I'd like a private car in Korea", 'Hai Jordan, saya nak private car di Korea'),
     'fine': ('Prices are in Malaysian ringgit, per vehicle, with 10% tax.', 'Harga dalam ringgit Malaysia, untuk satu kenderaan, termasuk cukai 10%.'),
     'credits': ('Photo credits', 'Kredit foto'), 'credits_lead': ('Photos from Wikimedia Commons, cropped:', 'Foto dari Wikimedia Commons, dipotong:'),
@@ -79,7 +77,6 @@ UI = {
     'exc3': ('Child car seats (we cannot provide them)', 'Kerusi keselamatan kanak-kanak (kami tak sediakan)'),
     'over': ('Extra hours: {w} an hour, in cash to the driver', 'Jam tambahan: {w} sejam, bayar tunai kepada driver'),
     'nobook': ('Nothing is booked or paid yet. We reply on WhatsApp, in Bahasa Melayu or English.', 'Belum ada tempahan atau bayaran. Kami balas di WhatsApp, dalam Bahasa Melayu atau Inggeris.'),
-    'more_q': ('Need more days or an airport transfer too? Just tell us on WhatsApp.', 'Nak tambah hari atau transfer airport juga? Beritahu saja kami di WhatsApp.'),
     'send': ('Send on WhatsApp', 'Hantar di WhatsApp'),
     # 편도
     'ride_meta': ('Private van, one way', 'Van private, sehala'),
@@ -290,7 +287,6 @@ def build():
                 f'<p>{u("hero")}</p>\n</header>\n{form}'
                 f'<h2 class="pick" id="pick">{u("pick")}</h2>\n<div class="tabs" role="group" aria-labelledby="pick">{tabs}</div>\n{body}'
                 f'<p class="own">{u("ask_q")} <a target="_blank" rel="noopener" href="https://wa.me/{wa}?text={urllib.parse.quote(u("ask_text"))}">{u("ask_a")}</a></p>\n'
-                f'<p class="own">{u("own_q")} <a href="{CAR[lang]}">{u("own_a")}</a></p>\n'
                 f'<p class="fine">{u("fine")}</p>\n{credits(shots)}</div>\n'
                 + tail({**base_dt, 'kind': 'list', 'home': home, 'items': items}, live=True))
         out[home + 'index.html'] = page
@@ -305,7 +301,6 @@ def build():
 
         def foot(shots):
             return (f'<p class="fine">{u("nobook")}</p>\n'
-                    f'<p class="own">{u("more_q")}</p>\n'
                     f'<p class="fine">{u("fine")}</p>\n{credits(shots)}</div>\n')
 
         for t in data['trips']:
