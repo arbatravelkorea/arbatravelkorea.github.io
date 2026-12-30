@@ -13,6 +13,6 @@ S = 'https://arbatravelkorea.github.io'
 <meta property="og:title" content="My Korea car plan · ARBA Travel"><meta property="og:description" content="Tap to see the days, the car and the total price, or to change the plan.">
 <meta property="og:url" content="{S}/car/plan/"><meta property="og:image" content="{S}/img/og_plan.png?v={V}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<script>location.replace('/car/go/'+location.hash)</script></head>
-<body><p><a href="/car/go/">Open the plan</a></p></body></html>
+<script>location.replace('/car/'+location.hash)</script></head>
+<body><p><a href="/car/">Open the plan</a></p></body></html>
 """, encoding='utf-8')

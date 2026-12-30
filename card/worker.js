@@ -1,5 +1,5 @@
 // 손님 플랜 링크의 카드 서버 (Cloudflare Workers 무료 범위). 저장하는 것은 없다.
-//   /p?n=이름&d=날짜&w=인원&t=합계#p=플랜  →  이름·날짜·인원·합계가 든 카드, 사람이 열면 /car/go/#p=플랜
+//   /p?n=이름&d=날짜&w=인원&t=합계#p=플랜  →  이름·날짜·인원·합계가 든 카드, 사람이 열면 /car/#p=플랜
 //   /i?…                                     →  카드 그림 (PNG)
 // '#p=' 뒤는 서버로 오지 않는다. 금액은 카드에 보이는 글일 뿐이고, 봇은 요금표로 다시 계산한다.
 import BG from './bg.bin';
@@ -41,7 +41,7 @@ function page(c, url) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><meta name="robots" content="noindex">
 <meta property="og:type" content="website"><meta property="og:site_name" content="ARBA Travel"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}">
 <meta property="og:image" content="${img}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="${W}"><meta property="og:image:height" content="${H}"><meta name="twitter:card" content="summary_large_image">
-<script>location.replace('${SITE}/car/go/'+location.hash)</script></head><body><p><a href="${SITE}/car/go/">Open the plan</a></p></body></html>`;
+<script>location.replace('${SITE}/car/'+location.hash)</script></head><body><p><a href="${SITE}/car/">Open the plan</a></p></body></html>`;
 }
 fonts(); text(new Uint8Array(BG.slice(768)), 'My Korea trip', 60, 264, 0, 0);      // 켜질 때 미리 준비해 첫 요청의 CPU를 줄인다
 export default {
@@ -50,6 +50,6 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/i') return new Response(await picture(read(url)), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
     if (url.pathname === '/p') return new Response(page(read(url), url), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff' } });
-    return Response.redirect(SITE + '/car/go/', 302);
+    return Response.redirect(SITE + '/car/', 302);
   }
 };

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """전용차량(Korea private car) 페이지 링크 카드: img/og_car.png
 모양은 2026-12-25 대표 승인 ARBA 디자인(흰 바탕 · 빨간 로고 · 오른쪽 위 노란 원 · 아래 빨간 줄 · 제목 둘째 줄 빨강).
-카드를 바꾸면 car/index.html 의 og:image ?v= 값도 같이 올릴 것 (왓츠앱·인스타가 옛 그림을 기억함)"""
+카드를 바꾸면 tools/car_base.html 의 og:image ?v= 값도 같이 올릴 것 (왓츠앱·인스타가 옛 그림을 기억함)"""
 import base64, pathlib, json, subprocess
 here = pathlib.Path(__file__).parent; root = here.parent
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()

@@ -1,22 +1,20 @@
 #!/usr/bin/env python3
-"""car/go/index.html 만들기: 단계별 예약 화면 (12/28 23:48 MOON, 12/29 18:27 MOON 점검).
+"""car/index.html (손님 주소 /car) 만들기: 단계별 예약 화면 (12/28 23:48 MOON, 12/29 18:27 MOON 점검).
 
 1 Trip: 날짜·지역·인원·차량 → 2 Days: 날마다 필요한 것·기사·짐 → 3 Plan: 줄마다 금액·이름·공유·PDF·왓츠앱.
 맨 위 단계 줄(Back + 1·2·3)은 화면 위에 붙어 다닌다. 휴대폰 뒤로가기도 한 단계씩 돌아간다.
-가격·계산·왓츠앱 문장은 car/index.html 의 <script> 를 그대로 가져다 쓴다 (따로 적지 않는다).
-car/index.html 을 고친 뒤에는 이 파일을 다시 돌린다:  python3 tools/gen_car_go.py
+가격·계산·왓츠앱 문장은 tools/car_base.html 의 <script> 를 그대로 가져다 쓴다 (따로 적지 않는다).
+tools/car_base.html 을 고친 뒤에는 이 파일을 다시 돌린다:  python3 tools/gen_car_go.py
 """
 import re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-src = (ROOT / 'car/index.html').read_text()
+src = (ROOT / 'tools/car_base.html').read_text()
 head, rest = src.split('</style>\n<div class="ribbon">', 1)
 body, script = rest.split('<script>', 1)
 script = script.rsplit('</script>', 1)[0]
 nav = re.search(r'<div class="nav">.*?</div>\n', body, re.S).group(0)
 hero = re.search(r'<header class="hero">.*?</header>\n', body, re.S).group(0)
 credits = re.search(r'<p class="credits">.*?</p>', body, re.S).group(0)
-head = head.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="../">', 1)
-assert '<base href="../">' in head
 hero = hero.replace('Halal food and prayer stops are planned for you. Pick a trip to see your price.', 'We plan your days around halal restaurants and prayer times. Answer a few questions and see your price.')
 assert 'Answer a few questions' in hero
 
@@ -770,6 +768,17 @@ norm(); render();
 """
 
 out = head + CSS + '</style>\n' + BODY + '<script>' + script + EXTRA + '</script>\n</body>\n</html>\n'
-(ROOT / 'car/go').mkdir(exist_ok=True)
-(ROOT / 'car/go/index.html').write_text(out)
-print('car/go/index.html', len(out))
+(ROOT / 'car/index.html').write_text(out)
+print('car/index.html', len(out))
+# 옛 주소 /car/go/ 와 /car/k/ 는 /car/ 로 넘긴다. 이미 보낸 플랜 링크(#p=…)도 그대로 열린다 (12/30 12:34 MOON: 주소는 /car 하나만 쓴다)
+card = '\n'.join(re.findall(r'<meta (?:property="og:|name="twitter:)[^>]*>', out))
+moved = f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea private car with driver · ARBA Travel</title><link rel="canonical" href="https://arbatravelkorea.github.io/car/">
+{card}
+<script>location.replace('/car/'+location.search+location.hash)</script></head>
+<body><p><a href="/car/">Open the page</a></p></body></html>
+'''
+for old in ('go', 'k'):
+    (ROOT / 'car' / old).mkdir(exist_ok=True)
+    (ROOT / 'car' / old / 'index.html').write_text(moved)

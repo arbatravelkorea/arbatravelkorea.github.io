@@ -1,19 +1,19 @@
-"""차량 페이지에 값 넣기: tools/car_prices.json → car/index.html 의 PRICES 칸 → /car/go/ 와 /car/k/ 다시 만들기.
+"""차량 페이지에 값 넣기: tools/car_prices.json → tools/car_base.html 의 PRICES 칸 → 손님 페이지 car/index.html 다시 만들기.
 
 tools/car_prices.json 은 판매가만 든 표다. 원가는 이 저장소에 두지 않는다 (공개 저장소).
 원본은 Rate Hub 의 Car Sales 표다. 값을 바꿀 때는 Rate Hub 를 먼저 고치고, 저장소 atk-system 에서
     python3 -m atk.car_pricing check <Car Sales 줄.json>            (규칙을 지키는지)
     python3 -m atk.car_pricing page  <Car Sales 줄.json> > car_prices.json
-으로 이 파일을 다시 만든 뒤 이 도구를 돌린다. car/index.html 의 숫자를 손으로 고치지 않는다.
+으로 이 파일을 다시 만든 뒤 이 도구를 돌린다. 페이지의 숫자를 손으로 고치지 않는다.
 
 쓰는 법
-    python3 tools/gen_car_prices.py           값을 넣고 두 페이지를 다시 만든다
-    python3 tools/gen_car_prices.py --check   페이지 세 개가 표와 같은지만 본다 (다르면 1로 끝난다)
+    python3 tools/gen_car_prices.py           값을 넣고 페이지를 다시 만든다
+    python3 tools/gen_car_prices.py --check   페이지가 표와 같은지만 본다 (다르면 1로 끝난다)
 """
 import json, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-SRC, PAGE = ROOT / 'tools/car_prices.json', ROOT / 'car/index.html'
+SRC, PAGE = ROOT / 'tools/car_prices.json', ROOT / 'tools/car_base.html'
 BLOCK = re.compile(r'(// PRICES:BEGIN[^\n]*\n).*?(// PRICES:END)', re.S)
 NEED = {'routes': ['icn', 'icnd', 'gmp', 'gmpd', 'ktxs', 'pus', 'ktxb', 'cju'],
         'dest': ['seoul', 'seoulh', 'gg', 'nami', 'viv', 'alp', 'yp', 'gn', 'jj', 'sb', 'busan', 'jeju', 'jejue', 'jejus'],
@@ -48,16 +48,16 @@ def block(P):
 def main():
     P = load()
     src = PAGE.read_text(encoding='utf-8')
-    assert len(BLOCK.findall(src)) == 1, 'car/index.html 에 PRICES 칸이 하나가 아님'
+    assert len(BLOCK.findall(src)) == 1, 'tools/car_base.html 에 PRICES 칸이 하나가 아님'
     new = BLOCK.sub(lambda m: m.group(1) + block(P) + m.group(2), src)
     if '--check' in sys.argv:
         ok = new == src
-        for name in ('car/go/index.html', 'car/k/index.html'):
+        for name in ('car/index.html',):
             ok = ok and block(P) in (ROOT / name).read_text(encoding='utf-8')
         print('페이지 값이 tools/car_prices.json 과 같음' if ok else '페이지 값이 tools/car_prices.json 과 다름: python3 tools/gen_car_prices.py 를 돌릴 것')
         return 0 if ok else 1
     PAGE.write_text(new, encoding='utf-8')
-    for tool in ('gen_car_go.py', 'gen_car_k.py'):
+    for tool in ('gen_car_go.py',):
         subprocess.run([sys.executable, str(ROOT / 'tools' / tool)], check=True)
     print(f"값을 넣음: 1 MYR = ₩{P['fx']}, 서울 시내 스타리아 ₩{P['dest']['seoul']['p']['staria']:,} = RM {P['dest']['seoul']['p']['staria'] / P['fx']:,.0f}")
     return 0
