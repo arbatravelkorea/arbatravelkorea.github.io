@@ -3,7 +3,8 @@
 
 왜: /car 는 손님이 날마다 구역·관광지·기사·짐을 골라야 해서 복잡하다는 본사 의견이 있었다 ("당일 투어처럼 팔자, 양식처럼 단순하게").
     /car 는 그대로 두고(여러 날을 직접 짜는 손님용), 새 주소에 상품을 고르는 페이지를 만든다.
-무엇: 목록 /daytrip/ (도시별 당일 투어와 공항·역 편도) → 상품 /daytrip/<slug>/ (날짜·인원 두 칸) → 왓츠앱.
+무엇: 첫 화면 /daytrip/ 은 짧은 신청서다(공항 픽업·당일 투어를 나란히 고르고 → 어디 → 날짜·인원 → 금액 → 왓츠앱). 그 아래에서 도시별로 둘러본다.
+      상품 /daytrip/<slug>/ 에도 같은 날짜·인원 칸이 있다. #airport, #daytrip 을 붙이면 그 쪽이 열린 채로 시작하고 #<slug> 는 그 상품이 골라져 있다 (12/31 MOON).
       말레이어는 /daytrip/bm/ 아래에 같은 모양으로 만든다. 장소·차·상품 이름은 영어다.
 값이 나오는 곳 (손으로 적지 않는다)
     - 금액: tools/car_prices.json (판매가만, /car 와 같은 표). 금액을 바꾸면 tools/gen_car_prices.py 가 이 도구도 돌린다.
@@ -20,7 +21,7 @@ import hashlib, html, json, pathlib, re, sys, urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SITE = 'https://arbatravelkorea.github.io'
-OGV = '20261230a'                 # 링크 카드 그림(img/og_daytrip*.png)을 바꾸면 올린다
+OGV = '20261231a'                 # 링크 카드 그림(img/og_daytrip*.png)을 바꾸면 올린다
 e = html.escape
 LANGS = ('en', 'ms')
 PREFIX = {'en': '/daytrip/', 'ms': '/daytrip/bm/'}
@@ -29,14 +30,18 @@ CAR = {'en': '/car/', 'ms': '/car/bm/'}
 # ── 화면 문구 (영어, 말레이어). 상품 문구는 tools/daytrips.json ──
 UI = {
     'title': ('Private day trips in Korea', 'Private day trip di Korea'),
-    'desc': ('Private day trips in Seoul, Busan and Jeju with your own car and driver. Pick a trip, add the date and how many people, and send it on WhatsApp. Halal restaurant list and prayer stops included.',
-             'Private day trip di Seoul, Busan dan Jeju dengan kereta dan driver sendiri. Pilih trip, masukkan tarikh dan berapa orang, kemudian hantar di WhatsApp. Termasuk senarai restoran halal dan singgah solat.'),
-    'og_desc': ('Seoul · Busan · Jeju. Your own car and driver for the day. Halal restaurant list and prayer stops included.',
-                'Seoul · Busan · Jeju. Kereta dan driver sendiri untuk sehari. Termasuk senarai restoran halal dan singgah solat.'),
-    'hero': ('Hi, apa khabar? Saya Jordan. Every trip here is your own car and driver for the day. We plan your days around halal restaurants and prayer times.',
-             'Hai, apa khabar? Saya Jordan. Setiap trip di sini guna kereta dan driver sendiri untuk sehari. Kami susun hari anda ikut restoran halal dan waktu solat.'),
-    'how1': ('Pick a trip', 'Pilih trip'), 'how2': ('Date and people', 'Tarikh dan orang'), 'how3': ('Send on WhatsApp', 'Hantar di WhatsApp'),
-    'pick': ('Where are you staying?', 'Anda menginap di mana?'),
+    'home': ('Airport transfers and day trips in Korea', 'Transfer airport dan day trip di Korea'),
+    'desc': ('Private airport transfers and day trips in Seoul, Busan and Jeju with your own car and driver. Choose where, add the date and how many people, see the price and send it on WhatsApp.',
+             'Transfer airport dan day trip private di Seoul, Busan dan Jeju dengan kereta dan driver sendiri. Pilih tempat, masukkan tarikh dan berapa orang, lihat harga dan hantar di WhatsApp.'),
+    'og_desc': ('Seoul · Busan · Jeju. Your own car and driver. See the price and send it on WhatsApp.',
+                'Seoul · Busan · Jeju. Kereta dan driver sendiri. Lihat harga dan hantar di WhatsApp.'),
+    'hero': ('Hi, apa khabar? Saya Jordan. Your own car and driver, with halal restaurants and prayer times in mind.',
+             'Hai, apa khabar? Saya Jordan. Kereta dan driver sendiri, ikut restoran halal dan waktu solat anda.'),
+    'k_ask': ('What do you need?', 'Apa yang anda perlukan?'), 'k_ride': ('Airport transfer', 'Transfer airport'), 'k_trip': ('Day trip', 'Day trip'),
+    'where_ride': ('From and to', 'Dari dan ke'), 'where_trip': ('Where to go', 'Nak pergi mana'),
+    'see_ride': ('How this transfer works', 'Cara transfer ini berjalan'), 'see_trip': ('See the day plan', 'Lihat jadual'),
+    'form_fine': ('Fuel, tolls, parking and 10% tax included. Nothing is booked or paid yet.', 'Termasuk minyak, tol, parking dan cukai 10%. Belum ada tempahan atau bayaran.'),
+    'pick': ('Or look around first', 'Atau lihat-lihat dulu'),
     'from': ('From {rm}', 'Dari {rm}'),
     'per_car': ('per car, up to {n} people', 'satu kereta, sampai {n} orang'),
     'rides_h': ('Airport and station transfers', 'Transfer airport dan stesen'),
@@ -50,8 +55,8 @@ UI = {
     'back': ('All day trips', 'Semua day trip'),
     'hours': ('10 hours', '10 jam'),
     'date': ('Date', 'Tarikh'),
-    'date_hint': ('We need 3 days to arrange your driver. Not sure yet? Leave it empty.', 'Kami perlukan 3 hari untuk uruskan driver. Belum pasti? Biarkan kosong.'),
-    'people': ('People', 'Bilangan orang'), 'people_hint': ('Count everyone, babies too.', 'Kira semua orang, bayi juga.'),
+    'date_hint': ('At least 3 days ahead. Not sure? Leave it empty.', 'Sekurangnya 3 hari awal. Belum pasti? Kosongkan.'),
+    'people': ('People', 'Bilangan orang'), 'people_hint': ('Babies too', 'Bayi pun kira'),
     'fewer': ('Fewer people', 'Kurangkan orang'), 'more': ('More people', 'Tambah orang'),
     'h_day': ('Your day', 'Jadual hari anda'),
     'plan_fine': ('Times are a guide. The day is 10 hours and ends by 20:00 at the latest.', 'Masa sebagai panduan. Sehari ialah 10 jam dan paling lewat tamat pukul 20:00.'),
@@ -225,7 +230,28 @@ def build():
                     + ('<script src="/season/live.js?v=1"></script>\n' if live else '')
                     + f'<script src="/daytrip/app.js?v={js_v}"></script>\n</body>\n</html>\n')
 
-        # ── 목록 ──
+        # 상품 하나의 값 (daytrip/app.js 가 읽는다). 상품 페이지와 첫 화면 신청서가 같은 값을 쓴다
+        def trip_dt(t):
+            z = P['dest'][t['zone']]
+            return {'kind': 'trip', 'name': t['name'], 'g': cities[t['city']]['g'], 'ref': t['zone'], 'part': t['part'], 'go': t['start'].replace(':', ''),
+                    'places': [order.index(p) for p in t['places']], 'p': {k: v for k, v in z['p'].items() if v is not None},
+                    **({'ski': t['ski']} if t.get('ski') else {}), **({'wd': {'day': t['weekday_note']['day'], 'txt': t['weekday_note'][lang]}} if t.get('weekday_note') else {})}
+
+        def ride_dt(r):
+            q, big = P['routes'][r['route']], P['big'].get(r['route'])
+            return {'kind': 'ride', 'name': r['name'], 'g': cities[r['city']]['g'], 'ref': r['route'], 'rate': q['rate'], **({'more': q['more']} if q.get('more') else {}),
+                    **({'big': {k: v for k, v in big.items() if v is not None}} if big else {}), **({'buspark': u('buspark')} if r.get('buspark') else {})}
+
+        base_dt = {'lang': lang, 'wa': wa, 'fx': fx, 'seats': seats, 'veh': veh, 'over': OVER, 't': t_js}
+
+        # 날짜와 인원 칸 (첫 화면 신청서와 상품 페이지가 같이 쓴다)
+        def fields():
+            return (f'<div class="f"><label for="date">{u("date")}</label><input type="date" id="date" name="date"><small>{u("date_hint")}</small></div>\n'
+                    f'<div class="f row"><span class="lab" id="pplLab">{u("people")}<small>{u("people_hint")}</small></span>'
+                    f'<span class="stepper"><button type="button" id="less" aria-label="{u("fewer")}">−</button><input id="ppl" type="number" inputmode="numeric" min="1" max="42" value="4" aria-labelledby="pplLab"><button type="button" id="more" aria-label="{u("more")}">+</button></span></div>\n'
+                    f'<div class="say" id="say" role="status"></div>\n')
+
+        # ── 첫 화면: 신청서 + 둘러보기 ──
         shots, body = [], ''
         for c in data['cities']:
             trips = [t for t in data['trips'] if t['city'] == c['id']]
@@ -238,31 +264,40 @@ def build():
                 a, b = band(veh[0])
                 cards += (f'<li><a class="card" href="{home}{t["slug"]}/"{" data-ski=\"" + t["ski"] + "\"" if t.get("ski") else ""}>{pic}<span class="in">'
                           + ('<span class="season" hidden></span>' if t.get('ski') else '')
-                          + f'<h3>{e(t["name"])}</h3><p>{e(t["lead"][lang])}</p>'
+                          + f'<h4>{e(t["name"])}</h4><p>{e(t["lead"][lang])}</p>'
                           f'<span class="pr"><b>{u("from", rm=rm(P["dest"][t["zone"]]["p"]["staria"]))}</b><span>{u("per_car", n=b)}</span></span></span></a></li>\n')
             rows = ''.join(f'<li><a href="{home}{r["slug"]}/"><span><b>{e(r["name"])}</b><small>{u("from", rm=rm(P["routes"][r["route"]]["rate"]))} · {u("per_van", n=seats)}</small></span></a></li>\n' for r in rides)
-            body += (f'<section class="city" id="{c["id"]}">\n<h2>{e(c["trips_h"][lang])}</h2>\n<ul class="cards">\n{cards}</ul>\n'
-                     f'<h2>{u("rides_h")}</h2>\n<ul class="rides">\n{rows}</ul>\n</section>\n')
+            body += (f'<section class="city" id="{c["id"]}">\n<h3>{u("rides_h")}</h3>\n<ul class="rides">\n{rows}</ul>\n'
+                     f'<h3>{e(c["trips_h"][lang])}</h3>\n<ul class="cards">\n{cards}</ul>\n</section>\n')
         tabs = ''.join(f'<button type="button" data-city="{c["id"]}" aria-pressed="{"true" if i == 0 else "false"}">{e(c["name"])}</button>' for i, c in enumerate(data['cities']))
-        page = (head(u('title') + ' · ARBA Travel', u('desc'), u('title') + ' · ARBA Travel', u('og_desc'), home)
+        def options(key):
+            return ''.join(f'<optgroup label="{e(c["name"])}">' + ''.join(f'<option value="{x["slug"]}">{e(x["name"])}</option>' for x in data[key] if x['city'] == c['id']) + '</optgroup>' for c in data['cities'])
+        r0 = data['rides'][0]
+        form = (f'<section class="book form">\n<h2 class="lab" id="kindLab">{u("k_ask")}</h2>\n'
+                f'<div class="kinds" role="group" aria-labelledby="kindLab"><button type="button" data-kind="ride" aria-pressed="true">{u("k_ride")}</button><button type="button" data-kind="trip" aria-pressed="false">{u("k_trip")}</button></div>\n'
+                f'<div class="f" data-for="ride"><label for="ride">{u("where_ride")}</label><select id="ride">{options("rides")}</select></div>\n'
+                f'<div class="f" data-for="trip" hidden><label for="trip">{u("where_trip")}</label><select id="trip">{options("trips")}</select></div>\n'
+                f'{fields()}'
+                f'<div class="total"><p><strong id="barTotal">{rm(P["routes"][r0["route"]]["rate"])}</strong><span id="barInfo"></span></p>'
+                f'<a id="see" href="{home}{r0["slug"]}/" data-ride="{u("see_ride")}" data-trip="{u("see_trip")}">{u("see_ride")}</a></div>\n'
+                f'<a id="wa" class="send" target="_blank" rel="noopener" href="https://wa.me/{wa}?text={urllib.parse.quote(u("ask_text"))}">{u("send")}</a>\n'
+                f'<p class="fine">{u("form_fine")}</p>\n</section>\n')
+        items = {x['slug']: ride_dt(x) for x in data['rides']} | {x['slug']: trip_dt(x) for x in data['trips']}
+        page = (head(u('home') + ' · ARBA Travel', u('desc'), u('home') + ' · ARBA Travel', u('og_desc'), home)
                 + f'<body class="list">\n<div class="wrap">\n{nav(other)}'
-                f'<header class="hero">\n<div class="host"><h1>{u("title")}</h1>\n'
+                f'<header class="hero">\n<div class="host"><h1>{u("home")}</h1>\n'
                 f'<a href="https://www.instagram.com/oppa_jordan/" target="_blank" rel="noopener" aria-label="Jordan on Instagram, oppa_jordan"><img src="/car/jordan.webp" width="84" height="84" alt="Jordan of ARBA Travel Korea"><span>Jordan</span></a></div>\n'
-                f'<p>{u("hero")}</p>\n</header>\n'
-                f'<ol class="how"><li><span>{u("how1")}</span></li><li><span>{u("how2")}</span></li><li><span>{u("how3")}</span></li></ol>\n'
-                f'<p class="pick" id="pick">{u("pick")}</p>\n<div class="tabs" role="group" aria-labelledby="pick">{tabs}</div>\n{body}'
+                f'<p>{u("hero")}</p>\n</header>\n{form}'
+                f'<h2 class="pick" id="pick">{u("pick")}</h2>\n<div class="tabs" role="group" aria-labelledby="pick">{tabs}</div>\n{body}'
                 f'<p class="own">{u("ask_q")} <a target="_blank" rel="noopener" href="https://wa.me/{wa}?text={urllib.parse.quote(u("ask_text"))}">{u("ask_a")}</a></p>\n'
                 f'<p class="own">{u("own_q")} <a href="{CAR[lang]}">{u("own_a")}</a></p>\n'
                 f'<p class="fine">{u("fine")}</p>\n{credits(shots)}</div>\n'
-                + tail({'lang': lang, 'kind': 'list', 'wa': wa, 'fx': fx, 't': t_js}, live=True))
+                + tail({**base_dt, 'kind': 'list', 'home': home, 'items': items}, live=True))
         out[home + 'index.html'] = page
 
         # ── 당일 투어 ──
         def book():
-            return (f'<section class="book">\n<div class="f"><label for="date">{u("date")}</label><input type="date" id="date" name="date"><small>{u("date_hint")}</small></div>\n'
-                    f'<div class="f row"><span class="lab" id="pplLab">{u("people")}<small>{u("people_hint")}</small></span>'
-                    f'<span class="stepper"><button type="button" id="less" aria-label="{u("fewer")}">−</button><input id="ppl" type="number" inputmode="numeric" min="1" max="42" value="4" aria-labelledby="pplLab"><button type="button" id="more" aria-label="{u("more")}">+</button></span></div>\n'
-                    f'<div class="say" id="say" role="status"></div>\n</section>\n')
+            return '<section class="book">\n' + fields() + '</section>\n'
 
         def bar(first):
             return (f'<div class="bar"><div><p><strong id="barTotal">{first}</strong><span id="barInfo"></span></p>'
@@ -299,10 +334,7 @@ def build():
                     f'<section class="sec"><h2>{u("h_inc")}</h2>\n<ul class="yn"><li>{u("inc1")}</li><li>{u("inc2")}</li><li>{u("inc3")}</li><li>{u("inc4")}</li></ul>\n'
                     f'<h3>{u("h_exc")}</h3>\n<ul class="yn"><li class="n">{u("exc1")}</li>{extra}<li class="n" id="over">{u("over", w=OVER[0])}</li><li class="n">{u("exc3")}</li></ul>\n</section>\n'
                     + foot([ph]) + bar(u('from', rm=rm(z['p']['staria'])))
-                    + tail({'lang': lang, 'kind': 'trip', 'wa': wa, 'fx': fx, 'name': t['name'], 'g': c['g'], 'ref': t['zone'], 'part': t['part'], 'go': t['start'].replace(':', ''),
-                            'places': [order.index(p) for p in t['places']], 'p': {k: v for k, v in z['p'].items() if v is not None}, 'veh': veh, 'over': OVER,
-                            **({'ski': t['ski']} if t.get('ski') else {}), **({'wd': {'day': t['weekday_note']['day'], 'txt': t['weekday_note'][lang]}} if t.get('weekday_note') else {}), 't': t_js},
-                           live=bool(t.get('ski'))))
+                    + tail({**base_dt, **trip_dt(t)}, live=bool(t.get('ski'))))
             out[path + 'index.html'] = page
 
         # ── 공항·역 편도 ──
@@ -337,8 +369,7 @@ def build():
                     f'<section class="sec"><h2>{u("h_how")}</h2>\n<ol class="steps">{"".join("<li>" + e(s[lang]) + "</li>" for s in r["steps"])}</ol>\n</section>\n'
                     f'<section class="sec"><h2>{u("h_inc")}</h2>\n<ul class="tags">{"".join((f'<li id="sign">{u("t_sign")}</li>' if x is SIGN else "<li>" + x + "</li>") for x in tags)}</ul>\n<p class="fine">{u("nopay")}</p>\n</section>\n'
                     + foot([]) + bar(u('from', rm=rm(q['rate'])))
-                    + tail({'lang': lang, 'kind': 'ride', 'wa': wa, 'fx': fx, 'name': r['name'], 'g': c['g'], 'ref': r['route'], 'rate': q['rate'], **({'more': q['more']} if q.get('more') else {}),
-                            **({'big': {k: v for k, v in big.items() if v is not None}} if big else {}), 'seats': seats, 'veh': veh, **({'buspark': u('buspark')} if r.get('buspark') else {}), 't': t_js}))
+                    + tail({**base_dt, **ride_dt(r)}))
             out[path + 'index.html'] = page
     shots = [(t['name'], photo(t.get('photo'), places)) for t in data['trips'] if t.get('photo')]
     out['/daytrip/photos.html'] = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Day trip photos and authors · ARBA Travel</title>\n'
