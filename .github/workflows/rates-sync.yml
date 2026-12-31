@@ -1,0 +1,47 @@
+# 요금 원본(Airtable)이 바뀌면 암호화한 요금 파일 ask/rates.bin을 다시 올린다 (2026-12-31 MOON).
+# 평일 09~19시(한국) 매시간, 주말은 하루 두 번. 바로 반영하려면 Actions에서 Run workflow.
+# 비밀값 AIRTABLE_TOKEN 하나만 쓴다. 요금은 로그에 찍지 않는다 (공개 저장소).
+name: rates-sync
+on:
+  schedule:
+    - cron: '23 0-10 * * 1-5'
+    - cron: '23 1,8 * * 0,6'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '공개 체크를 한꺼번에 많이 껐을 때만 true'
+        default: 'false'
+permissions:
+  contents: write
+concurrency:
+  group: rates-sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            ask
+            tools
+      - name: 요금 읽기
+        env:
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: node tools/rates_sync.mjs ask/rates.bin
+      - name: 올리기
+        run: |
+          git config user.name "ASK rates bot"
+          git config user.email "noreply@arbatravel.com"
+          [ -f ask/rates.bin ] || exit 0
+          git add ask/rates.bin
+          if git diff --cached --quiet; then echo "올릴 것 없음"; exit 0; fi
+          git commit -q -m "ASK DMC: rate file (automatic)"
+          for i in 1 2 3 4 5 6 7 8; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((RANDOM % 5 + 2))
+          done
+          exit 1
