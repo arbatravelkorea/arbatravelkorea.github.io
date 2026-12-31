@@ -9,7 +9,7 @@
 <form id="f"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><label class="k"><input type="checkbox" id="w">Show the password</label><button id="b">Open</button><p id="m" role="alert"></p></form></main>
 <script>
 (()=>{ // own scope: the calculator page declares the same names
-const $=i=>document.getElementById(i),K='askDmcKey'; let V="6fbad91905";
+const $=i=>document.getElementById(i),K='askDmcKey'; let V="88028bdf29";
 // A phone may hold an older copy of this small page: ask the site which version is the newest
 const newest=Promise.race([fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{ const m=t.match(/V="([0-9a-f]{10})"/); if(m) V=m[1]; }).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
 async function open1(raw,saved){ $('b').disabled=true; $('m').textContent=saved?'Opening':''; $('b').textContent='Opening';
