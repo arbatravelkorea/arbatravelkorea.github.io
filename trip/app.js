@@ -26,6 +26,13 @@ function kst(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10)}
 function inSeason(s,d){var m=d.slice(5); return s.dates?s.dates.some(function(w){return d>=w[0]&&d<=w[1]}):(s.win||[]).some(function(w){return w[0]<=w[1]?(m>=w[0]&&m<=w[1]):(m>=w[0]||m<=w[1])})}
 function nmap(q){return 'https://map.naver.com/p/search/'+encodeURIComponent(q)}
 function a(href,t,c){return '<a class="btn '+(c||'')+'" target="_blank" rel="noopener" href="'+e(href)+'">'+t+'</a>'}
+// Where that day goes. `to` {en,ko} is the exact place (Mona Yongpyong); without it the name of the zone is used
+function place(d){var p=P[d.ref]||[d.ref,d.ref], o=d.to||{}; return (KO?o.ko:o.en)||L(p)}
+// The guest's first WhatsApp message (12/31 MOON): who, which day, where, how many, booking number. The day is today, or the next one, or the last one after the trip
+function hello(D){
+  var t=kst(), d=D.days.filter(function(x){return x.d>=t})[0]||D.days[D.days.length-1], px=D.pax||{}, n=(px.a||0)+(px.c||0)+(px.i||0);
+  return 'Hi Jordan, this is '+D.guest+'.\n'+[day(d.d,1),place(d).replace(/\byour\b/gi,function(w){return w==='your'?'my':'My'}),n?n+(n>1?' people':' person'):''].filter(Boolean).join(' · ')+'\n'+(D.ref?'Booking '+D.ref+'\n':'')+'\nMy question: ';
+}
 function rows(x){x=x.filter(function(y){return y[1]});return x.length?'<dl class="kv">'+x.map(function(y){return '<dt>'+e(y[0])+'</dt><dd>'+e(y[1])+'</dd>'}).join('')+'</dl>':''}
 
 function picks(D){ // each place once, at most 3 a day
@@ -60,7 +67,7 @@ function render(D){
   h+='<h2>'+(KO?'날짜별 운행':'Day by day')+'</h2>';
   D.days.forEach(function(d,i){
     var p=P[d.ref]||[d.ref,d.ref], x=dr(d), tr=d.type==='transfer', m=d.meet||{};
-    var title=(!tr&&d.air)?(KO?'공항·역 픽업 후 '+p[1]:'Pick-up on arrival, then '+p[0]):L(p);
+    var title=(!tr&&d.air)?(KO?'공항·역 픽업 후 ':'Pick-up on arrival, then ')+place(d):place(d);
     h+='<section class="day'+(d.d===today?' today':'')+'"><div class="dh">'+day(d.d)+(d.d===today?'<span>'+(KO?'오늘':'Today')+'</span>':'')+'</div><div class="db"><h3>'+e(title)+'</h3>';
     h+='<div class="meet"><b'+(m.tm?'>'+e(m.tm):' class="tbc">'+(KO?'시간 확인 중':'Time to confirm'))+'</b><p>'+e(KO?(m.ko||m.en):m.en)+'</p>'+(d.sign?'<small>'+(KO?'이름판을 들고 기다려 주세요.':'Look for the sign with your name.')+'</small>':'')+'</div>';
     h+='<div class="rows">'+rows(KO?[['항공·열차',d.flight],['호텔',d.hotelKo||d.hotel],['주소',d.addrKo],['짐차',d.van?d.van+'대 따로 옴':''],['메모',d.noteKo]]
@@ -75,7 +82,7 @@ function render(D){
   h+='<h2>'+(KO?'할랄 식당':'Where to eat and pray')+'</h2><div class="box"><p style="margin:0">'+(KO?'무슬림 손님입니다. 식당은 아래 리스트에서 손님과 골라 주세요. 위쪽 “기도 가능”을 누르면 기도할 수 있는 식당만 나옵니다.':'These are the halal and Muslim-friendly restaurants we use ourselves. Some have a prayer room: tap “Prayer available” in the list.')+'</p><div class="btns">'+a(halal,KO?'할랄 식당 리스트':'Open the restaurant list','main')+'</div></div>';
   if(KO) h+='<h2>꼭 지켜 주세요</h2><div class="box y"><ul class="t"><li><b>유류비, 통행료, 주차비는 요금에 들어 있습니다.</b> 손님께 받지 마세요.</li>'+(tour&&D.over?'<li>'+(D.days.some(function(d){return d.ref==='seoulh'})?'종일은 10시간, 반일은 5시간 기준입니다.':'하루 10시간 기준입니다.')+' 늦어도 20:00에는 끝냅니다. 넘으면 시간당 '+won(D.over)+'원을 손님께 현금으로 받으시면 됩니다. 넘기 전에 먼저 알려 주세요.</li>':'')+(D.days.some(function(d){return d.sign&&d.flight})?'<li>비행기가 연착하면 회사가 새 도착 시각을 알려 드립니다. 손님께 추가 요금은 받지 않습니다.</li>':'')+'<li>일정이나 시간이 바뀌거나 손님과 말이 안 통하면 바로 회사로 연락 주세요.</li></ul></div>';
   else h+='<h2>Good to know</h2><div class="box y"><ul class="t"><li><b>Fuel, tolls and parking are paid.</b> '+(tour?(D.over?'You pay the driver only if a day goes over '+(D.days.some(function(d){return d.ref==='seoulh'})?'your booked hours':'10 hours')+': ₩'+won(D.over)+' an hour in cash. The day ends by 20:00 at the latest.':''):'There is nothing to pay the driver.')+'</li>'+(D.days.some(function(d){return d.sign&&d.flight})?'<li>If your flight is late, we tell your driver. No extra charge.</li>':'')+'<li>Naver Map works better than Google Maps in Korea.</li><li>Emergency in Korea: 119 for an ambulance or fire, 112 for police.</li></ul></div>';
-  h+='<p class="foot">ARBA Travel Korea</p></div><div class="bar"><div class="wrap">'+(KO?a(KK,'회사에 카톡하기','main'):a('https://wa.me/'+WA+'?text='+encodeURIComponent('Hi ARBA, booking '+(D.ref||'')+': '),'Message us on WhatsApp','main'))+'</div></div>';
+  h+='<p class="foot">ARBA Travel Korea</p></div><div class="bar"><div class="wrap">'+(KO?a(KK,'회사에 카톡하기','main'):a('https://wa.me/'+WA+'?text='+encodeURIComponent(hello(D)),'Message us on WhatsApp','main'))+'</div></div>';
   app.innerHTML=h;
   app.onclick=function(ev){ if(!ev.target.closest('[data-sign]')) return;
     var s=document.createElement('button'); s.className='sign'; s.type='button';
