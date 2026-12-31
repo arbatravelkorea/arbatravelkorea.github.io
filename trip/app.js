@@ -33,6 +33,10 @@ function hello(D){
   var t=kst(), d=D.days.filter(function(x){return x.d>=t})[0]||D.days[D.days.length-1], px=D.pax||{}, n=(px.a||0)+(px.c||0)+(px.i||0);
   return 'Hi Jordan, this is '+D.guest+'.\n'+[day(d.d,1),place(d).replace(/\byour\b/gi,function(w){return w==='your'?'my':'My'}),n?n+(n>1?' people':' person'):''].filter(Boolean).join(' · ')+'\n'+(D.ref?'Booking '+D.ref+'\n':'')+'\nMy question: ';
 }
+// The driver line for guests. Korean drivers have no English name (12/31 MOON): once one is set (Korean name or car number) it says only that
+function who(D){var r=D.driver||{}, en=D.lang==='en';
+  if(!r.en&&!en&&(r.ko||r.plate))return 'Korean-speaking driver';
+  return (r.en||'We will tell you soon')+', '+(en?'English-speaking guide':'speaks Korean')}
 function rows(x){x=x.filter(function(y){return y[1]});return x.length?'<dl class="kv">'+x.map(function(y){return '<dt>'+e(y[0])+'</dt><dd>'+e(y[1])+'</dd>'}).join('')+'</dl>':''}
 
 function picks(D){ // each place once, at most 3 a day
@@ -63,7 +67,7 @@ function render(D){
   var span=first===last?day(first,1):day(first)+' – '+day(last,1);
   if(KO) h+='<h1>'+e(D.guest)+' 손님 '+(D.lang==='en'?'가이드':'운행')+' 안내</h1><p class="sub">'+(first===last?day(first):day(first)+' ~ '+day(last))+' · '+e(D.ref)+'</p>';
   else h+='<h1>Your trip, '+e(D.guest)+'</h1><p class="sub">'+span+' · <span style="white-space:nowrap">Booking '+e(D.ref)+'</span>'+'</p>';
-  h+='<div class="box">'+rows(KO?[['인원',people],['짐',lug],['차량',car.ko],['이름판',D.sign]]:[['People',people],['Luggage',lug],['Vehicle',car.en],['Driver',[(D.driver||{}).en||'We will tell you soon',D.lang==='en'?'English-speaking guide':'speaks Korean'].join(', ')],['Car number',(D.driver||{}).plate]])+'</div>';
+  h+='<div class="box">'+rows(KO?[['인원',people],['짐',lug],['차량',car.ko],['이름판',D.sign]]:[['People',people],['Luggage',lug],['Vehicle',car.en],['Driver',who(D)],['Car number',(D.driver||{}).plate]])+'</div>';
   h+='<h2>'+(KO?'날짜별 운행':'Day by day')+'</h2>';
   D.days.forEach(function(d,i){
     var p=P[d.ref]||[d.ref,d.ref], x=dr(d), tr=d.type==='transfer', m=d.meet||{};
