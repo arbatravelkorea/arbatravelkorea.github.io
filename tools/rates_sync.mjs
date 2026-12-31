@@ -39,7 +39,8 @@ export async function readAll(token) {
       for (const r of j.records) {
         const f = r.fields || {}; if (f[T.pub] !== true) continue;
         if ([f[T.own], f[T.name]].some(x => /\[\s*default\s*\]/i.test(String(x ?? '')))) continue;   // 회사 계약값 묶음은 체크돼 있어도 내보내지 않는다
-        const p = f[T.rn] == null ? num(f[T.cost]) : num(f[T.rn]), n = String(f[T.name] ?? '').trim();
+        const raw = f[T.rn] == null ? f[T.cost] : f[T.rn], p = raw === 0 && f[T.ok] === 0 ? 0 : num(raw), n =   // 0원은 '다시 확인한 금액'에도 0을 적었을 때만
+          String(f[T.name] ?? '').trim();
         rows[r.id] = [p, p != null && f[T.ok] === p ? 1 : 0, ...(/^[\x20-\x7E]{3,80}$/.test(n) ? [n] : [])];
       }
       off = j.offset || '';
