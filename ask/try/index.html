@@ -6,7 +6,7 @@
 <form id="f"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><label class="k"><input type="checkbox" id="w">Show the password</label><button id="b">Open</button><p id="m" role="alert"></p></form></main>
 <script>
 (()=>{ // own scope: the calculator page declares the same names
-const $=i=>document.getElementById(i),K='askDmcKey',V="d7405d66ac";
+const $=i=>document.getElementById(i),K='askDmcKey',V="eb5e1ced45";
 async function open1(raw,saved){ $('b').disabled=true; $('m').textContent=saved?'Opening':''; $('b').textContent='Opening';
   const fail=t=>{ $('b').disabled=false; $('b').textContent='Open'; $('m').textContent=t; };
   if(!window.crypto||!crypto.subtle) return fail('Please open this page in an up-to-date Chrome or Safari.');
