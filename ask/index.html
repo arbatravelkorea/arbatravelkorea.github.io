@@ -6,17 +6,19 @@
 <form id="f"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><label class="k"><input type="checkbox" id="w">Show the password</label><button id="b">Open</button><p id="m" role="alert"></p></form></main>
 <script>
 (()=>{ // own scope: the calculator page declares the same names
-const $=i=>document.getElementById(i),K='askDmcKey',V="b871733f97";
+const $=i=>document.getElementById(i),K='askDmcKey'; let V="621718163a";
+// A phone may hold an older copy of this small page: ask the site which version is the newest
+const newest=Promise.race([fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{ const m=t.match(/V="([0-9a-f]{10})"/); if(m) V=m[1]; }).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
 async function open1(raw,saved){ $('b').disabled=true; $('m').textContent=saved?'Opening':''; $('b').textContent='Opening';
   const fail=t=>{ $('b').disabled=false; $('b').textContent='Open'; $('m').textContent=t; };
   if(!window.crypto||!crypto.subtle) return fail('Please open this page in an up-to-date Chrome or Safari.');
-  let d; try{ const r=await fetch('data.bin?v='+V); if(!r.ok) throw 0; d=new Uint8Array(await r.arrayBuffer()); }catch(e){ return fail('The page did not load. Check your connection and try again.'); }
+  await newest; let d; try{ const r=await fetch('data.bin?v='+V); if(!r.ok) throw 0; d=new Uint8Array(await r.arrayBuffer()); }catch(e){ return fail('The page did not load. Check your connection and try again.'); }
   const pw=(/#k=([^&]+)/.exec(raw)||[0,raw])[1].toUpperCase().replace(/[^A-Z0-9]/g,''); let html, bits;
   try{ const had=saved&&saved.v===V&&saved.b; bits=had?Uint8Array.from(saved.b):new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:2500000},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']),256)); const key=await crypto.subtle.importKey('raw',bits,'AES-GCM',false,['decrypt']);
     html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.slice(28))); }catch(e){ try{ if(saved) localStorage.removeItem(K); }catch(x){} return fail(saved?'The password has changed. Enter the new one.':'That password is not right.'); }
   try{ let a={}; try{ a=JSON.parse(localStorage.getItem(K+'2')||'{}'); }catch(x){} a[location.pathname]={v:V,b:[...bits]}; localStorage.setItem(K+'2',JSON.stringify(a)); localStorage.setItem(K,pw); localStorage.removeItem('askDmcPass'); }catch(e){}
   if(/^#k=/.test(location.hash)) history.replaceState(null,'',location.pathname+location.search);   // the key does not stay in the address bar
-  document.open(); document.write(html); document.close(); }
+  window.askV=V; document.open(); document.write(html); document.close(); }
 $('w').addEventListener('change',e=>{ $('p').type=e.target.checked?'text':'password'; });
 $('f').addEventListener('submit',e=>{ e.preventDefault(); open1($('p').value,false); });
 const go=()=>{ if(/^#k=/.test(location.hash)){ open1(location.hash,false); return 1; } }; addEventListener('hashchange',go);
