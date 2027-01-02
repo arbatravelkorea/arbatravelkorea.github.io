@@ -49,11 +49,13 @@ var Q={seoul:[['서울중앙성원 (이태원 모스크)','서울중앙성원'],
  gg:[['에버랜드 안 기도실 (위치는 입구 안내소에 문의)','에버랜드'],['서울로 돌아온 뒤: 서울중앙성원 (이태원 모스크)','서울중앙성원']],nami:[['남이섬 안 바플렉스 2층 기도실','남이섬'],['남이섬 안 동문 레스토랑','남이섬 동문']],
  viv:[['소노벨타워 A 세이지 Ⅰ (올해는 이곳만)','소노벨 비발디파크 A동']],busan:[['부산 이슬람성원 (금정구)','부산이슬람성원']],jeju:[['동문시장 자카르타 (식당 안)','자카르타 동문시장 제주']],jejus:[['제주미향 중문본점 (식당 안)','제주미향 중문본점']]};
 Q.seoulh=Q.seoul;
+// What the booking says about prayer goes in the prayer box, not in the memo (1/2 MOON: the two said different things). The memo is split at " / "
+function split(t){var a=String(t||'').split(/\s+\/\s+/);return {pray:a.filter(function(x){return /기도/.test(x)}).join(' '),memo:a.filter(function(x){return !/기도/.test(x)}).join(' / ')}}
 function prayer(d){
   if(!window.prayerTimes||d.type==='transfer') return '';
-  var l=PRAYER_LOC[(R[d.region]||R.seoul)[2]]||PRAYER_LOC.SEL, t=prayerTimes(l[0],l[1],d.d), q=Q[d.ref]||[];
-  return '<div class="pick pray"><strong>기도 시간</strong><div><b class="big">'+t.dhuhr+' ~ '+t.maghrib+'</b><p>이 사이에 한 번 기도할 곳에 들러 주세요. 언제 할지는 손님께 먼저 여쭤봐 주세요.</p><p>저녁 기도는 '+t.maghrib+' 이후이고, 보통 호텔에서 합니다.</p>'+(dt(d.d).getDay()===5?'<p><b>금요일:</b> 남자 손님은 점심 무렵 모스크 금요예배를 원하실 수 있습니다. 미리 여쭤봐 주세요.</p>':'')+'</div>'
-    +'<div><b>기도할 수 있는 곳</b>'+(q.length?q.map(function(x){return '<p>'+e(x[0])+' <a target="_blank" rel="noopener" href="'+nmap(x[1])+'">네이버지도</a></p>'}).join(''):'<p>이 구간에는 확인된 기도실이 없습니다. 아래 식당 리스트에서 “기도 가능” 식당을 이용하거나 회사로 연락 주세요.</p>')+'</div></div>';
+  var l=PRAYER_LOC[(R[d.region]||R.seoul)[2]]||PRAYER_LOC.SEL, t=prayerTimes(l[0],l[1],d.d), q=Q[d.ref]||[], own=split(d.noteKo).pray, room=q.length&&!own;
+  return '<div class="pick pray"><strong>기도 시간</strong><div><b class="big">'+t.dhuhr+' ~ '+t.maghrib+'</b><p>'+(room?'이 사이에 한 번 기도할 곳에 들러 주세요. 언제 할지는':'이 사이에 손님이 한 번 기도합니다. 시간만 내어 주시고, 언제 할지는')+' 손님께 먼저 여쭤봐 주세요.</p><p>저녁 기도는 '+t.maghrib+' 이후이고, 보통 호텔에서 합니다.</p>'+(dt(d.d).getDay()===5?'<p><b>금요일:</b> 남자 손님은 점심 무렵 모스크 금요예배를 원하실 수 있습니다. 미리 여쭤봐 주세요.</p>':'')+'</div>'
+    +'<div><b>기도할 수 있는 곳</b>'+(own?'<p>'+e(own)+'</p>':q.length?q.map(function(x){return '<p>'+e(x[0])+' <a target="_blank" rel="noopener" href="'+nmap(x[1])+'">네이버지도</a></p>'}).join(''):'<p>이 구간에는 확인된 기도실이 없어 손님이 쉬는 곳에서 각자 기도합니다.</p>')+'</div></div>';
 }
 function render(D){
   var px=D.pax||{}, car=D.car||{}, today=kst(), pk=picks(D), first=D.days[0].d, last=D.days[D.days.length-1].d, tour=D.days.some(function(d){return d.type!=='transfer'});
@@ -74,7 +76,7 @@ function render(D){
     var title=(!tr&&d.air)?(KO?'공항·역 픽업 후 ':'Pick-up on arrival, then ')+place(d):place(d);
     h+='<section class="day'+(d.d===today?' today':'')+'"><div class="dh">'+day(d.d)+(d.d===today?'<span>'+(KO?'오늘':'Today')+'</span>':'')+'</div><div class="db"><h3>'+e(title)+'</h3>';
     h+='<div class="meet"><b'+(m.tm?'>'+e(m.tm):' class="tbc">'+(KO?'시간 확인 중':'Time to confirm'))+'</b><p>'+e(KO?(m.ko||m.en):m.en)+'</p>'+(d.sign?'<small>'+(KO?'이름판을 들고 기다려 주세요.':'Look for the sign with your name.')+'</small>':'')+'</div>';
-    h+='<div class="rows">'+rows(KO?[['항공·열차',d.flight],['호텔',d.hotelKo||d.hotel],['주소',d.addrKo],['짐차',d.van?d.van+'대 따로 옴':''],['메모',d.noteKo]]
+    h+='<div class="rows">'+rows(KO?[['항공·열차',d.flight],['호텔',d.hotelKo||d.hotel],['주소',d.addrKo],['짐차',d.van?d.van+'대 따로 옴':''],['메모',split(d.noteKo).memo]]
       :[['Driver',d.driver&&x.en],['Car number',d.driver&&x.plate],['Flight / train',d.flight],['Hotel',d.hotel],['Luggage van',d.van?(d.van>1?d.van+' vans':'Yes, it carries the rest of your bags'):''],['Note',d.note]])+'</div>';
     if(KO) h+='<div class="btns">'+(d.sign?'<button class="btn main" type="button" data-sign>이름판 크게 띄우기</button>':'')+(d.addrKo||d.hotelKo?a(nmap(d.addrKo||d.hotelKo),'호텔 네이버지도'):'')+'</div>';
     if(KO) h+=prayer(d);

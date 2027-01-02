@@ -10,8 +10,11 @@ CARDS = [('og_car.png', 'Korea private car', 'with driver', ['Price your trip in
          ('og_car_ms.png', 'Private car Korea', 'dengan driver', ['Kira harga dalam seminit', 'Senarai halal', 'Singgah solat']),   # 말레이어 페이지 /car/bm/ (12/30 MOON)
          # 당일 투어 페이지 /daytrip/ 와 /daytrip/bm/ (12/30 MOON 시안). 그림을 바꾸면 tools/gen_daytrip.py 의 OGV 를 올린다
          ('og_daytrip.png', 'Airport transfers', 'and day trips', ['Your own car and driver', 'Halal list', 'Prayer stops']),
-         ('og_daytrip_ms.png', 'Transfer airport', 'dan day trip', ['Kereta dan driver sendiri', 'Senarai halal', 'Singgah solat'])]
-def card(name, t1, t2, tags): return f"""<html><head><meta charset="utf-8"><style>
+         ('og_daytrip_ms.png', 'Transfer airport', 'dan day trip', ['Kereta dan driver sendiri', 'Senarai halal', 'Singgah solat']),
+         # 예약한 손님의 여행 안내 /trip/ 와 기사님 운행 안내 /drive/ (2027-01-02 MOON). 그림을 바꾸면 두 index.html 의 ?v= 를 올린다
+         ('og_trip.png', 'Your Korea trip', 'car and driver', ['Pick-up times', 'Halal list', 'Places to see']),
+         ('og_drive.png', '손님 운행 안내', '기사님 확인용', ['만나는 시각과 장소', '기도 시간', '할랄 식당'], '서울 · 부산 · 제주')]
+def card(name, t1, t2, tags, reg='Seoul · Busan · Jeju'): return f"""<html><head><meta charset="utf-8"><style>
 @font-face {{ font-family:P; font-weight:800; src:url(data:font/woff2;base64,{b64(fonts/'Pretendard-ExtraBold.woff2')}) }}
 @font-face {{ font-family:P; font-weight:700; src:url(data:font/ttf;base64,{b64(fonts/'Pretendard-Bold.ttf')}) }}
 *{{margin:0;box-sizing:border-box}} body{{width:1200px;height:630px;background:#fff;font-family:P;font-weight:700;color:#1B1B1B;position:relative;overflow:hidden;white-space:nowrap}}
@@ -23,7 +26,7 @@ def card(name, t1, t2, tags): return f"""<html><head><meta charset="utf-8"><styl
 .t{{font-size:88px;font-weight:800;line-height:1.08;letter-spacing:-.025em}} .t em{{font-style:normal;color:#BE1E2D}}
 .apps{{display:flex;gap:14px;margin-top:34px}} .app{{border:2.5px solid #E4E2DE;border-radius:999px;padding:12px 28px;font-size:29px}}
 </style></head><body><div class="sun"></div><div class="bar"></div><div class="wrap"><img class="logo" src="data:image/png;base64,{b64(logo)}">
-<div class="body"><div class="reg">Seoul · Busan · Jeju</div><div class="t">{t1}<br><em>{t2}</em></div>
+<div class="body"><div class="reg">{reg}</div><div class="t">{t1}<br><em>{t2}</em></div>
 <div class="apps">{''.join(f'<div class="app">{x}</div>' for x in tags)}</div></div></div></body></html>"""
 for c in CARDS:
     f = root / 'img' / '_og_car.html'; f.write_text(card(*c), encoding='utf-8'); o = root / 'img' / c[0]
